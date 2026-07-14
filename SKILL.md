@@ -20,7 +20,9 @@ Use this skill as the shared operating procedure for EMPA AiiDA and AiiDAlab wor
 - When developing or configuring new HPC codes, especially for Daint/ALPS, check whether setup/config repositories such as `aiidalab-empa-setup` and `aiidalab-alps-files` also need updates.
 - Respect mature upstream projects such as `aiida-core`, `aiida-cp2k`, `aiida-qe`, and AiiDAlab core packages. Follow their style, public APIs, deprecation policy, and test expectations; avoid local hacks or broad dependency loosening.
 - Keep PRs small and reviewable. Split unrelated app, workflow, visualization, dependency, and HPC setup changes.
+- Use meaningful branch names and commit messages that describe the work, such as `fix/upload-structure`, `bug/stm-vacuum-slice`, `feature/new-stm-viewer`, or `docs/git-naming-conventions`. Do not use tool-centered names such as `codex/...` or mention Codex in commit messages.
 - For PR descriptions and public comments, do not cite local PKs as durable evidence. Use environment versions, smoke-test commands, code paths, and qualitative test notes.
+- Mention Codex assistance in PR descriptions when Codex helped prepare the change.
 - Watch dirty worktrees. Never revert user changes or unrelated generated files.
 - For reported bugs or proposed features, first analyze the situation and propose a concise action path. Then move toward focused branches, implementation, validation, and draft PRs when the change belongs in version control.
 
