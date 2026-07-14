@@ -18,3 +18,15 @@
 - Inspect failing CI logs before guessing.
 - For review comments, separate actionable fixes from design discussion.
 - Push follow-up commits rather than force-pushing unless the user asks for history cleanup.
+
+## Bug and Feature Intake
+
+When the AI user reports a bug or proposes a feature:
+
+1. Analyze the current state before editing: relevant repos, branches, dirty files, installed versions, logs, and failing commands.
+2. State a concise proposed action path, including whether the change is scientific, UI, workflow, dependency, or infrastructure work.
+3. Identify the repository or repositories that should own the change.
+4. Create focused branches only after the likely ownership and scope are clear.
+5. Implement the smallest coherent change, validate it, then prepare a draft PR when it should be reviewed or shared.
+
+Do not jump directly from a bug report to a patch in scientific or cross-repository code unless the failure mode is already clear and low risk.

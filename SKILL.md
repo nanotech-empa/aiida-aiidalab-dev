@@ -22,6 +22,7 @@ Use this skill as the shared operating procedure for EMPA AiiDA and AiiDAlab wor
 - Keep PRs small and reviewable. Split unrelated app, workflow, visualization, dependency, and HPC setup changes.
 - For PR descriptions and public comments, do not cite local PKs as durable evidence. Use environment versions, smoke-test commands, code paths, and qualitative test notes.
 - Watch dirty worktrees. Never revert user changes or unrelated generated files.
+- For reported bugs or proposed features, first analyze the situation and propose a concise action path. Then move toward focused branches, implementation, validation, and draft PRs when the change belongs in version control.
 
 ## Reference Routing
 
