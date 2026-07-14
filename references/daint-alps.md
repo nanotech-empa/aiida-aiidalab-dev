@@ -2,9 +2,11 @@
 
 ## Codes and Wrappers
 
+- SSH access to `daint.alps.cscs.ch` and other needed external computers is usually available from the AiiDAlab docker instance used for development. Verify access from the current container before assuming it works.
 - Use explicit suffixes for experimental codes, e.g. `-skew`, to avoid confusing them with production wrappers.
 - Verify each AiiDA code with `verdi code show` and `verdi code test`.
 - Smoke-test wrappers directly on Daint with the intended uenv and view before submitting from AiiDA.
+- If a new code or wrapper should become reproducible for future instances, update the corresponding setup/config repositories, typically `aiidalab-empa-setup` and `aiidalab-alps-files`.
 
 ## Scheduler Hygiene
 

@@ -8,6 +8,7 @@ For real-instance testing, first collect:
 - Versions and import paths for `aiida`, `aiidalab`, `ipywidgets`, and the target packages.
 - `pip check` before and after dependency changes.
 - Current editable installs with `python -m pip show <package>`.
+- The intended compatibility target before changing requirements: Python range, `aiida-core`, AiiDAlab, ipywidgets, and the relevant app/plugin versions.
 
 Stop before installing if dependency conflicts are already serious or directly relevant.
 
@@ -21,6 +22,8 @@ python -m pip install -e .
 
 Use extras only when required by the tested feature. Prefer minimal dependency changes, and avoid loosening unrelated pins.
 
+Discuss requirement changes before implementing them when they raise minimum Python, `aiida-core`, AiiDAlab, or ipywidgets versions. State why the new minimum is needed and which connected repositories must be checked.
+
 ## AiiDA Provenance
 
 - A WorkChain cannot take a WorkChain object as a normal input if the provenance connection must be a data node. Use stable data-node inputs, e.g. `RemoteData`, `Dict`, `StructureData`, `KpointsData`, and store external UUID strings only as metadata or `Str` inputs where appropriate.
@@ -33,3 +36,4 @@ Use extras only when required by the tested feature. Prefer minimal dependency c
 - Heavy scientific post-processing should run as an AiiDA CalcJob/WorkChain with a configured code, not in a viewer notebook.
 - Viewer notebooks should load completed results and do light parsing/plotting only.
 - Hide verbose logs in details/accordion areas, but keep warnings discoverable.
+- When an app submits workflows from another repository, check both sides before finishing: GUI inputs/defaults and workflow inputs/outputs/provenance must agree.

@@ -11,10 +11,14 @@ Use this skill as the shared operating procedure for EMPA AiiDA and AiiDAlab wor
 
 - Work in the real AiiDAlab environment when the user asks for instance testing. Do not create a separate virtualenv unless explicitly requested.
 - Inspect the current environment before installing or changing packages: Python executable/version, AiiDA, AiiDAlab, ipywidgets, relevant package paths, and `pip check`.
-- Protect scientific meaning. Before patching FFTs, extrapolation, coordinate transforms, periodic-boundary handling, pseudopotential/input generation, provenance semantics, HPC wrappers, or anything affecting physical results, explain the diagnosis and ask the user whether the change makes scientific sense.
+- Protect scientific meaning. Before patching FFTs, extrapolation, coordinate transforms, periodic-boundary handling, pseudopotential/input generation, provenance semantics, HPC wrappers, or anything affecting physical results, explain the diagnosis and ask the AI user whether the change makes scientific sense.
 - Distinguish defensive software guards from physical validity. A guard that prevents a crash must not hide a physically invalid input; warnings should say what scientific assumption may be violated.
+- Make the intended compatibility target explicit before changing requirements: Python version, `aiida-core`, AiiDAlab, ipywidgets, and the relevant plugin/app versions. Discuss changes such as requiring Python >=3.12, `aiida-core` >=2.8, or newer widget stacks before editing dependency pins.
 - Never modify, rewrite, migrate, or delete existing AiiDA nodes. New work should add new nodes with proper provenance.
 - Prefer UUIDs over PKs in persistent documentation, PR descriptions, and saved config. PKs are local convenience identifiers only.
+- Track repository boundaries. Workflows and calculation plugins usually live in repositories such as `aiida-nanotech-empa`, `aiida-qe`, `aiida-cp2k`, or domain packages; GUIs usually live in AiiDAlab app repositories such as `aiidalab-empa-surfaces` or `aiidalab-qe`. If one side changes, check the connected side.
+- When developing or configuring new HPC codes, especially for Daint/ALPS, check whether setup/config repositories such as `aiidalab-empa-setup` and `aiidalab-alps-files` also need updates.
+- Respect mature upstream projects such as `aiida-core`, `aiida-cp2k`, `aiida-qe`, and AiiDAlab core packages. Follow their style, public APIs, deprecation policy, and test expectations; avoid local hacks or broad dependency loosening.
 - Keep PRs small and reviewable. Split unrelated app, workflow, visualization, dependency, and HPC setup changes.
 - For PR descriptions and public comments, do not cite local PKs as durable evidence. Use environment versions, smoke-test commands, code paths, and qualitative test notes.
 - Watch dirty worktrees. Never revert user changes or unrelated generated files.
@@ -24,6 +28,7 @@ Use this skill as the shared operating procedure for EMPA AiiDA and AiiDAlab wor
 Read only the reference needed for the current task:
 
 - AiiDA/AiiDAlab apps, dependency installs, notebooks, widgets, and provenance: `references/aiida-aiidalab-workflow.md`.
+- Repository topology, cross-repository checks, and compatibility targets: `references/repository-ecosystem.md`.
 - Scientific code and physical-validity checks: `references/scientific-code-safety.md`.
 - CP2K STM/STS, skewed cells, cubes, and visualization assumptions: `references/cp2k-spm-tools.md`.
 - Daint/ALPS codes, wrappers, uenvs, and scheduler cleanup: `references/daint-alps.md`.

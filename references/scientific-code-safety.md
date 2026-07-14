@@ -8,7 +8,7 @@ Before changing scientific behavior, answer these questions explicitly:
 4. Should the code fail loudly, warn loudly, or continue?
 5. What minimal test distinguishes the scientific issue from a software crash?
 
-Ask the user before patching code that changes:
+Ask the AI user before patching code that changes:
 
 - FFT/interpolation/extrapolation math.
 - Coordinate transforms, lattice metrics, or PBC handling.
