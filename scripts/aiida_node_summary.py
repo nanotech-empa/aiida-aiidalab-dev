@@ -10,7 +10,8 @@ from aiida.orm import load_node
 
 
 def summarize(identifier: str) -> None:
-    node = load_node(identifier)
+    node_identifier = int(identifier) if identifier.isdecimal() else identifier
+    node = load_node(node_identifier)
     print(f"Node: PK={node.pk} UUID={node.uuid}")
     print(f"Type: {node.__class__.__name__}")
     print(f"Label: {node.label!r}")
