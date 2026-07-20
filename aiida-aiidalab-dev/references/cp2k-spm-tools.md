@@ -1,5 +1,11 @@
 # CP2K SPM Tools Notes
 
+## Package Identity
+
+- Use the `cp2k-spm-tools` distribution and the `cp2k_spm_tools` import package.
+- Inspect the active editable checkout and module path before testing; do not assume the installed distribution and source tree match.
+- Keep changes to post-processing, HRSTM, unfolding, and command-line tools in this repository unless an AiiDA workflow or app contract also needs a coordinated update.
+
 ## STM/STS Geometry Assumptions
 
 - The STM workflow treats x/y as periodic and z as non-periodic in the evaluated grid.

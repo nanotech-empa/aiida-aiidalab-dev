@@ -1,7 +1,8 @@
 # AiiDA/AiiDAlab development skill
 
 Codex skill for careful development across the EMPA AiiDA/AiiDAlab ecosystem,
-including Quantum ESPRESSO, CP2K, scientific post-processing, and Daint/ALPS.
+including Quantum ESPRESSO, aiidalab-qe-pp, CP2K SPM tools, scientific
+post-processing, and Daint/ALPS.
 
 ## Install
 

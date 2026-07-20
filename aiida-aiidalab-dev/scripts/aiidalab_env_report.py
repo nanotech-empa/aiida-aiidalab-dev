@@ -16,6 +16,8 @@ PACKAGE_MODULES = [
     ("aiidalab-widgets-base", "aiidalab_widgets_base"),
     ("aiida-nanotech-empa", "aiida_nanotech_empa"),
     ("aiidalab-qe", "aiidalab_qe"),
+    ("aiidalab-qe-pp", "aiidalab_qe_pp"),
+    ("cp2k-spm-tools", "cp2k_spm_tools"),
 ]
 
 

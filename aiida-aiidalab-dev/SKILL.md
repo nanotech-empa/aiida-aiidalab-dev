@@ -1,6 +1,6 @@
 ---
 name: aiida-aiidalab-dev
-description: Operational playbook for careful AiiDA, AiiDAlab, Quantum ESPRESSO, CP2K, cp2k-spm-tools, BandUPpy, Daint/ALPS, and EMPA app development. Use when Codex is asked to inspect, patch, test, install, submit, debug, or prepare PRs for AiiDA/AiiDAlab projects, scientific post-processing workflows, HPC wrappers/codes, or notebook/app tooling in this ecosystem.
+description: Operational playbook for careful AiiDA, AiiDAlab, Quantum ESPRESSO, aiidalab-qe-pp, CP2K, cp2k-spm-tools, BandUPpy, Daint/ALPS, and EMPA app development. Use when Codex is asked to inspect, patch, test, install, submit, debug, or prepare PRs for AiiDA/AiiDAlab projects, QE or CP2K scientific post-processing workflows, HPC wrappers/codes, or notebook/app tooling in this ecosystem.
 ---
 
 # AiiDA/AiiDAlab Development
@@ -16,7 +16,7 @@ Use this skill as the shared operating procedure for EMPA AiiDA and AiiDAlab wor
 - Make the intended compatibility target explicit before changing requirements: Python version, `aiida-core`, AiiDAlab, ipywidgets, and the relevant plugin/app versions. Discuss changes such as requiring Python >=3.12, `aiida-core` >=2.8, or newer widget stacks before editing dependency pins.
 - Never modify, rewrite, migrate, or delete existing AiiDA nodes. New work should add new nodes with proper provenance.
 - Prefer UUIDs over PKs in persistent documentation, PR descriptions, and saved config. PKs are local convenience identifiers only.
-- Track repository boundaries. Workflows and calculation plugins usually live in repositories such as `aiida-nanotech-empa`, `aiida-qe`, `aiida-cp2k`, or domain packages; GUIs usually live in AiiDAlab app repositories such as `aiidalab-empa-surfaces` or `aiidalab-qe`. If one side changes, check the connected side.
+- Track repository boundaries. Workflows and calculation plugins usually live in repositories such as `aiida-nanotech-empa`, `aiida-qe`, `aiida-cp2k`, or domain packages; GUIs and property plugins usually live in AiiDAlab repositories such as `aiidalab-empa-surfaces`, `aiidalab-qe`, or `aiidalab-qe-pp`. If one side changes, check the connected side.
 - When developing or configuring new HPC codes, especially for Daint/ALPS, check whether setup/config repositories such as `aiidalab-empa-setup` and `aiidalab-alps-files` also need updates.
 - Respect mature upstream projects such as `aiida-core`, `aiida-cp2k`, `aiida-qe`, and AiiDAlab core packages. Follow their style, public APIs, deprecation policy, and test expectations; avoid local hacks or broad dependency loosening.
 - Keep PRs small and reviewable. Split unrelated app, workflow, visualization, dependency, and HPC setup changes.
@@ -34,6 +34,7 @@ Read only the reference needed for the current task:
 - Repository topology, cross-repository checks, and compatibility targets: `references/repository-ecosystem.md`.
 - Scientific code and physical-validity checks: `references/scientific-code-safety.md`.
 - CP2K STM/STS, skewed cells, cubes, and visualization assumptions: `references/cp2k-spm-tools.md`.
+- Quantum ESPRESSO `pp.x`, QE property-plugin integration, PythonJob, Critic2, and post-processing viewers: `references/aiidalab-qe-pp.md`.
 - Daint/ALPS codes, wrappers, uenvs, and scheduler cleanup: `references/daint-alps.md`.
 - GitHub branches, draft PRs, comments, reviewers, and CI: `references/github-prs.md`.
 
