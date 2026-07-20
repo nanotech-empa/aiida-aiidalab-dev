@@ -40,6 +40,6 @@ Read only the reference needed for the current task:
 ## Useful Scripts
 
 - `scripts/aiidalab_env_report.py`: report the active Python/package environment and run `pip check`.
-- `scripts/aiida_node_summary.py`: summarize AiiDA nodes by PK/UUID without changing them.
+- `scripts/aiida_node_summary.py`: summarize user-supplied AiiDA UUIDs or local PKs without changing nodes. Prefer UUIDs; the script contains no default identifiers and is optional for an empty database.
 
 Run scripts with the same Python/environment that the user wants to test. If a script fails because the active environment is not loaded, inspect the failure before changing packages.

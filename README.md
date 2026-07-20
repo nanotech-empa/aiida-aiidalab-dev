@@ -27,4 +27,5 @@ python aiida-aiidalab-dev/scripts/aiida_node_summary.py --help
 ```
 
 Run the diagnostics with the same Python environment used by the AiiDAlab
-instance being tested.
+instance being tested. The node-summary help check does not query the database;
+the script contains no default node identifiers.
