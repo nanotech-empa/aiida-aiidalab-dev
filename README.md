@@ -10,8 +10,7 @@ Authenticate GitHub access for this private repository, then run:
 ```bash
 python "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/install-skill-from-github.py" \
   --repo nanotech-empa/aiida-aiidalab-dev \
-  --path . \
-  --name aiida-aiidalab-dev
+  --path aiida-aiidalab-dev
 ```
 
 The skill is available to Codex on the next turn. Invoke it explicitly with
@@ -22,9 +21,9 @@ The skill is available to Codex on the next turn. Invoke it explicitly with
 From the repository root, run:
 
 ```bash
-python "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-creator/scripts/quick_validate.py" .
-python scripts/aiidalab_env_report.py
-python scripts/aiida_node_summary.py --help
+python "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-creator/scripts/quick_validate.py" aiida-aiidalab-dev
+python aiida-aiidalab-dev/scripts/aiidalab_env_report.py
+python aiida-aiidalab-dev/scripts/aiida_node_summary.py --help
 ```
 
 Run the diagnostics with the same Python environment used by the AiiDAlab
