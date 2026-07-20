@@ -37,3 +37,4 @@ Discuss requirement changes before implementing them when they raise minimum Pyt
 - Viewer notebooks should load completed results and do light parsing/plotting only.
 - Hide verbose logs in details/accordion areas, but keep warnings discoverable.
 - When an app submits workflows from another repository, check both sides before finishing: GUI inputs/defaults and workflow inputs/outputs/provenance must agree.
+- For `aiidalab-qe` property plugins, verify the host extension entry point and API before changing settings, workchains, result models, or viewers.
