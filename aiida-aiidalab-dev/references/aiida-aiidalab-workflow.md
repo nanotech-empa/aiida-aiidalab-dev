@@ -8,9 +8,9 @@ For real-instance testing, first collect:
 - Versions and import paths for `aiida`, `aiidalab`, `ipywidgets`, and the target packages.
 - `pip check` before and after dependency changes.
 - Current editable installs with `python -m pip show <package>`.
-- The intended compatibility target before changing requirements: Python range, `aiida-core`, AiiDAlab, ipywidgets, and the relevant app/plugin versions.
+- Confirm that the environment satisfies the mandatory Python >=3.12 and `aiida-core` >=2.8 floors, then record AiiDAlab, ipywidgets, and the relevant app/plugin versions.
 
-Stop before installing if dependency conflicts are already serious or directly relevant.
+Treat an environment below Python 3.12 or `aiida-core` 2.8 as unsupported; report it instead of adapting the code or tests to preserve old-version compatibility. Stop before installing if dependency conflicts are already serious or directly relevant.
 
 ## Installs
 
@@ -22,7 +22,7 @@ python -m pip install -e .
 
 Use extras only when required by the tested feature. Prefer minimal dependency changes, and avoid loosening unrelated pins.
 
-Discuss requirement changes before implementing them when they raise minimum Python, `aiida-core`, AiiDAlab, or ipywidgets versions. State why the new minimum is needed and which connected repositories must be checked.
+Do not add test environments or constraints for Python <3.12 or `aiida-core` <2.8. Discuss other requirement changes before implementing them when they raise AiiDAlab, ipywidgets, or plugin/app minimums, and identify the connected repositories that must be checked.
 
 ## AiiDA Provenance
 
@@ -38,3 +38,4 @@ Discuss requirement changes before implementing them when they raise minimum Pyt
 - Hide verbose logs in details/accordion areas, but keep warnings discoverable.
 - When an app submits workflows from another repository, check both sides before finishing: GUI inputs/defaults and workflow inputs/outputs/provenance must agree.
 - For `aiidalab-qe` property plugins, verify the host extension entry point and API before changing settings, workchains, result models, or viewers.
+- AiiDAlab/Jupyter test runs can create numbered notebook copies such as `search-0.ipynb`, `submit-1.ipynb`, or `view-2.ipynb`. Treat these as generated artifacts unless they are demonstrably intentional. When uncertain, compare them with the tracked notebook; copies differing only in cell IDs, execution metadata, or outputs do not belong in commits or PRs.

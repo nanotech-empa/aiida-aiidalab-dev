@@ -36,18 +36,33 @@ When adding or changing an HPC code:
 - Verify the code in AiiDA and smoke-test the wrapper on the target machine.
 - Check whether `aiidalab-empa-setup` and `aiidalab-alps-files` need matching updates so future instances can configure the code reproducibly.
 
+## Mandatory PR-Readiness Audit
+
+Before saying that cross-repository work is complete or PR-ready:
+
+1. Enumerate every affected repository, including the workflow/backend, GUI/app, packaging or dependency owner, shared widgets, and setup/config or code-registration repository when applicable.
+2. In each repository, compare the complete branch with its intended current PR base. Do not rely only on the files that became dirty during the current session.
+3. Inspect tracked, staged, and untracked files. Classify runtime and test artifacts explicitly instead of assuming every new file belongs in the PR.
+4. Verify that imports, entry points, dependency metadata, documentation, workflow inputs/outputs, provenance contracts, and code-registration/setup changes agree across repository boundaries. In affected EMPA repositories, also verify that test and CI files contain no Python <3.12 or `aiida-core` <2.8 jobs or constraints.
+5. Create or update every required companion PR and link the related PRs. If a companion change is still missing, report it as unfinished rather than declaring the work ready.
+
 ## Compatibility Targets
+
+For EMPA-owned repositories covered by this playbook, use these mandatory minimums:
+
+- Python >=3.12.
+- `aiida-core` >=2.8.
+
+Do not test unsupported older versions. Remove Python <3.12 and `aiida-core` <2.8 from GitHub Actions matrices, tox/nox environments, test dependency constraints, package classifiers, compatibility fixtures, and similar testing metadata in affected repositories.
 
 Before changing requirements, state the intended matrix:
 
-- Python version range.
-- `aiida-core` version range.
 - AiiDAlab version range.
 - ipywidgets major version.
 - Relevant plugin/app versions.
 - External code and post-processing versions, such as Quantum ESPRESSO, CP2K, Critic2, cp2k-spm-tools, or aiidalab-qe-pp.
 
-Discuss requirement changes that raise minimum versions, drop old Python support, move to ipywidgets 8 only, or require a newer `aiida-core`. Keep compatibility changes minimal and local to the packages that need them.
+Discuss other requirement changes, such as moving to ipywidgets 8 only or raising an app/plugin minimum. Keep compatibility changes minimal and local to the packages that need them.
 
 ## Mature Repository Style
 
