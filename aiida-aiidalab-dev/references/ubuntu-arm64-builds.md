@@ -29,7 +29,7 @@ Tested example for the Vibroscopy environment:
 ```bash
 env -u AR -u AS -u BUILD -u CFLAGS -u CPPFLAGS -u HOST -u LD -u LDFLAGS \
   -u CC -u CXX CC=/usr/bin/gcc CXX=/usr/bin/g++ \
-  python -m pip install --no-deps --no-cache-dir 'euphonic==1.6.2'
+  python -m pip install --no-deps --no-cache-dir 'euphonic==1.4.5'
 ```
 
 Use `--no-build-isolation` only when the source package omits a known build dependency and that dependency is already verified in the active environment. Do not use it as a general fix.
