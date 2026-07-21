@@ -16,6 +16,7 @@
 
 ## PRs
 
+- Before opening or declaring a PR ready, perform the affected-repository audit in `repository-ecosystem.md` and create, update, or identify all required companion PRs.
 - Open draft PRs for experimental scientific work until real tests are complete.
 - Write PR descriptions with: motivation, implementation summary, compatibility notes, tests run, and remaining risks.
 - Mention Codex in the PR description when Codex helped prepare the branch, so reviewers know how the change was produced.
@@ -27,6 +28,7 @@
 - Inspect failing CI logs before guessing.
 - For review comments, separate actionable fixes from design discussion.
 - Push follow-up commits rather than force-pushing unless the user asks for history cleanup.
+- After every push or automated bot change, inspect the authoritative GitHub PR file list and full diff against the current base. Local status and the latest commit alone cannot reveal unrelated files already present in the PR or changes added by automation.
 
 ## Bug and Feature Intake
 
