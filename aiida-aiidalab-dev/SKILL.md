@@ -35,6 +35,7 @@ Use this skill as the shared operating procedure for EMPA AiiDA and AiiDAlab wor
 Read only the reference needed for the current task:
 
 - AiiDA/AiiDAlab apps, dependency installs, notebooks, widgets, and provenance: `references/aiida-aiidalab-workflow.md`.
+- Ubuntu Docker on Apple Silicon/ARM64, native-extension builds, and Conda cross-compilation traps: `references/ubuntu-arm64-builds.md`.
 - Repository topology, cross-repository checks, and compatibility targets: `references/repository-ecosystem.md`.
 - Scientific code and physical-validity checks: `references/scientific-code-safety.md`.
 - CP2K STM/STS, skewed cells, cubes, and visualization assumptions: `references/cp2k-spm-tools.md`.
