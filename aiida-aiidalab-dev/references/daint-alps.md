@@ -17,3 +17,14 @@
 ## uenv Pattern
 
 Keep the prepend text and wrapper path reviewable. Any change to MPI environment, uenv, view, or executable path can change scientific/runtime behavior and should be discussed before patching.
+
+If the deployed uenv does not yet contain a required CLI, a temporary source
+override may be used only on an explicitly experimental code:
+
+- pin the exact tested commit rather than silently following a branch;
+- state which released uenv version fails because the CLI is absent and which
+  source commit works;
+- smoke-test the pinned module inside the intended uenv and verify the AiiDA
+  code with `verdi code test`;
+- keep the setup PR draft and replace the override with the first released
+  package version containing the CLI before production.
