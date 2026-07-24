@@ -1,5 +1,17 @@
 # GitHub and PR Workflow
 
+## Strict Upstream-Freshness Gate
+
+Before proposing a fix or creating a branch:
+
+1. Inspect the local branch, dirty files, remotes, and installed package version without discarding local work.
+2. Identify the authoritative remote and default branch, then fetch that branch and all tags. Never treat a stale local `main` or `master` as current upstream.
+3. Keep the reproduction target explicit: the installed version may demonstrate the bug, but it is not automatically the correct PR base.
+4. Inspect the latest published release, the current remote-default implementation, and relevant recent history.
+5. Search open and recently closed PRs and issues for the same symptom, code path, or intended fix.
+6. Determine whether the fix is absent, present but unreleased, or released. If it already exists, do not duplicate it; identify the first fixed release and test downstream compatibility before changing requirements.
+7. Only after these checks, create a focused branch from the latest intended remote base.
+
 ## Branches
 
 - Check current branch, upstream, and dirty status before editing.
