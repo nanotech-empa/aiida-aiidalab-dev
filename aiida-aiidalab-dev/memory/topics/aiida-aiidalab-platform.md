@@ -185,6 +185,11 @@ fix because every PR in a stack must work against its declared base.
   checking the child index, or assign `children` before `titles`. When clearing
   accordions, clear `children` and `titles` directly instead of looping over
   stale indices.
+- `pre-commit/action@v2.0.0` can fail before hooks run because of GitHub cache
+  service errors; in `aiidalab-eln#89` the message was `getCacheEntry failed:
+  Our services aren't available right now`. Replacing the action with explicit
+  install/run steps exposed the real hook failure in the merge result. When CI
+  fails in action plumbing, inspect logs before changing application code.
 
 ## Open Follow-Ups
 
@@ -208,3 +213,5 @@ fix because every PR in a stack must work against its declared base.
 - **2026-07-30:** Imported durable QE-app branch-splitting decisions, verified
   current heads for `aiida-core-2.8-py312` and `aiida-core-2.8-py39`, and added
   EMPA app/workflow porting decisions from the Python 3.12/AiiDA 2.8 session.
+- **2026-07-30:** Added the `aiidalab-eln#89` pre-commit action/cache failure
+  pattern as cross-repository CI debugging context.
