@@ -91,6 +91,18 @@ blindly reusing the supercell allocation.
 - Marker plots are useful diagnostics. Weighted-line plots were visually poor.
   The BandUPpy-style spectral-density map is the preferred publication view,
   with controls for energy smearing and bin count.
+- Build the density map by smoothing the weighted energy samples on an
+  energy/k-path grid; do not connect independently sorted eigenvalue points into
+  pseudo-bands. Point-to-point connections create saw-tooth artifacts at
+  crossings because band identity and symmetry connectivity are not known.
+- The useful diagnostic overlay is the defect-supercell eigenvalue cloud
+  (“supercell dots”). Gray states without visible colored unfolded weight are
+  not necessarily missing data: localized defect states can have negligible
+  projection onto the chosen primitive Bloch character. The original QE-app
+  band lines follow special lines of the supercell Brillouin zone and cannot be
+  overlaid directly on the primitive path; a folded-line overlay is cluttered
+  and redundant with the supercell dots. Both line diagnostics were therefore
+  removed from the user-facing viewer.
 - Very weak localized defect states can disappear under linear intensity
   scaling; density normalization/intensity controls are required.
 - PNG export is present. Draft
@@ -108,8 +120,13 @@ Resolved during prototype development:
 
 - QE-app may reduce a perfect supercell to a primitive cell; a deliberately
   perturbed atom was used to force the intended supercell test.
-- BandUPpy's `Unfold` guard used membership syntax on `None`; notebook calling
-  and state handling were corrected.
+- The local BandUPpy 0.3.4 reproduction checkout contained
+  `SBZ_kpts_list in None` in `Unfold.unfold()`, which raises when explicit
+  k-point arrays are supplied. A one-line local correction to `is None`
+  unblocked the prototype. This is not an outstanding upstream bug:
+  BandUPpy 1.0.0, released 2026-07-18, already initializes each missing argument
+  with independent `is None` checks. Do not open a duplicate PR; test the
+  workflow against 1.0.0 before changing its dependency.
 - Accordion-like technical output was moved into collapsed details areas.
 - The viewer initially showed folded QE CalcJobs as top-level results; search
   was restricted to WorkChains.
@@ -128,10 +145,13 @@ A configured Daint code named `banduppy-python@daint.alps_lp83` existed on
 ## Current PR State and Risks
 
 [`aiida-nanotech-empa#208`](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/208)
-is open. Its local scientific smoke tests target Python 3.12.11, AiiDA 2.8.0,
-and BandUPpy 0.3.4. As of 2026-07-30, GitHub CI still fails in Python 3.9-3.11
-jobs and pre-commit, conflicting with the intended Python 3.12/AiiDA 2.8 floor.
-Inspect logs and update the branch from its latest base before changing CI.
+is open and unstable. Its local scientific smoke tests target Python 3.12.11,
+AiiDA 2.8.0, and BandUPpy 0.3.4. As of 2026-07-30 it still targets the
+`aiida-core-2.8` branch, and GitHub CI fails in Python 3.9-3.11 jobs and
+pre-commit, conflicting with the intended Python 3.12/AiiDA 2.8 floor. Update
+from the latest intended upstream base, confirm the PR file list contains only
+QE unfolding changes, and validate BandUPpy 1.0.0 before changing CI or
+dependency metadata.
 
 App PR #1 is merged. Draft
 [`#2`](https://github.com/nanotech-empa/aiidalab-empa-qe-postprocess/pull/2)
@@ -149,6 +169,8 @@ workflow or QE physics.
 
 - Repair and modernize CI for workflow PR #208 without adding unrelated
   formatting changes.
+- Test the workflow with released BandUPpy 1.0.0 and replace the remembered
+  local 0.3.4 patch with an evidence-backed dependency decision.
 - Merge/rebase app PRs #2 and #3 in stack order after the workflow interface is
   stable.
 - Validate noncollinear/SOC behavior before claiming support.
@@ -163,3 +185,5 @@ workflow or QE physics.
 - **2026-07-30:** Initial import; repository and CI states re-verified.
 - **2026-07-30:** Added the cross-repository NumPy 2/Bokeh note for
   widgets-base #734.
+- **2026-07-30:** Corrected the BandUPpy None-guard history against release
+  1.0.0 and recorded the spectral-density and diagnostic-overlay design.
