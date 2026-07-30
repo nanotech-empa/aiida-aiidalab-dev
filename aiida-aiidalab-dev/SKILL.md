@@ -1,6 +1,6 @@
 ---
 name: aiida-aiidalab-dev
-description: Operational playbook for careful AiiDA, AiiDAlab, Quantum ESPRESSO, aiidalab-qe-pp, CP2K, cp2k-spm-tools, BandUPpy, Daint/ALPS, and EMPA app development. Use when Codex is asked to inspect, patch, test, install, submit, debug, or prepare PRs for AiiDA/AiiDAlab projects, QE or CP2K scientific post-processing workflows, HPC wrappers/codes, or notebook/app tooling in this ecosystem. Also use when the AI user says "update live memory" to curate this chat into the shared living memory.
+description: Operational playbook for careful AiiDA, AiiDAlab, Quantum ESPRESSO, aiidalab-qe-pp, CP2K, cp2k-spm-tools, BandUPpy, Daint/ALPS, and EMPA app development. Use when Codex is asked to inspect, patch, test, install, submit, debug, or prepare PRs for AiiDA/AiiDAlab projects, QE or CP2K scientific post-processing workflows, HPC wrappers/codes, or notebook/app tooling in this ecosystem. Also use when the AI user says "update live memory" to curate this chat, or "check live memory" to answer a question from the shared living memory.
 ---
 
 # AiiDA/AiiDAlab Development
@@ -62,6 +62,17 @@ Treat `update live memory` as a command. When the AI user says it:
 5. Ask for approval before creating a new topic.
 6. Validate and show the proposed memory diff before committing or pushing,
    unless publication was already authorized.
+
+Treat `check live memory` as a read-only command. When the AI user says it:
+
+1. Read `memory/README.md`.
+2. If no question is included, load the index and remain in memory-query mode
+   for the next user question.
+3. Read the topic files relevant to the question.
+4. Use memory as historical context, not as an automatically current truth.
+   Re-verify mutable facts when they affect the answer.
+5. Identify conflicts, missing information, or superseded statements clearly.
+6. Do not edit memory unless the AI user also invokes `update live memory`.
 
 - Start with `memory/README.md`, then read only the topic files relevant to the
   task. A task may span and update several topics.
