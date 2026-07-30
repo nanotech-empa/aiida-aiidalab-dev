@@ -44,6 +44,23 @@ spin channels, not evidence that spin channels were equivalent. See
   spin channel in skewed cells.
 - Real skewed-cell spin-dependent STM/STS comparisons remain incomplete.
 
+## CP2K PDOS and Orbital Energy Reference
+
+- Shift both spin channels by one common reference; never align alpha and beta
+  independently.
+- Obtain automatic frontier values from the full-system OT step, even when the
+  PDOS workflow also diagonalizes an isolated molecule or fragment.
+- Find the highest HOMO across both channels, then the first parsed LUMO from
+  either channel that lies above that HOMO. Use their midpoint as the automatic
+  reference.
+- A LUMO from one channel may lie below the other channel's HOMO and therefore
+  need not lie above the common reference. What must never occur is an occupied
+  frontier above the chosen reference.
+- For legacy outputs without explicit unoccupied eigenvalues, warn and use the
+  highest HOMO as the automatic fallback; retain a manual reference override.
+- Keep CP2K's printed gap separate from the electron-count frontier gap,
+  especially under smearing.
+
 ## PythTB Nanographene Hubbard Prototype
 
 The local `/home/jovyan/apps/aiidalab-tb` prototype includes a collinear Hubbard
@@ -91,3 +108,5 @@ applying any plotting-time band collapse.
   notes: spinful bands should remain degenerate without SOC/external field, and
   the solver now enforces equal up/down filling rather than hiding splitting in
   the plot.
+- **2026-07-30:** Added the shared CP2K spin-channel PDOS/orbital energy-reference
+  rule and its legacy fallback.
