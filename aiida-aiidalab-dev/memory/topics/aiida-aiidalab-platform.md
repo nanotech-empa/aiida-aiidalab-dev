@@ -43,6 +43,41 @@ This is a dated observation, not a permanent environment guarantee. Run
   established controls without a demonstrated gap.
 - Numbered notebooks created by Jupyter or Appmode, for example
   `0_home-0.ipynb`, are test artifacts unless proven otherwise.
+- Never add a generic “do not store this input/output structure” switch to an
+  AiiDA CalcJob or WorkChain. Process inputs and outputs are stored provenance
+  by design. If a vibrational workflow creates too many displaced
+  `StructureData` nodes, redesign the process boundary: pass the reference
+  structure plus a compact, stored displacement description to a specialized
+  CalcJob that writes the engine input internally. If a generated structure is
+  passed as a normal CalcJob input, it must remain in the provenance graph.
+- Keep dependency-only, workflow/API, visualization, and environment-setup
+  changes in separate PRs. In particular, do not solve NumPy 2 compatibility by
+  downgrading to NumPy 1.
+
+## Development Process Guards
+
+Two workflow lessons from the July 2026 repository audit were promoted into the
+shared skill:
+
+- [`aiida-aiidalab-dev#7`](https://github.com/nanotech-empa/aiida-aiidalab-dev/pull/7)
+  documented repository ownership for CP2K unfolding and merged as commit
+  `8f9f5a87f53e5c140fd722267d0c2b5bf49541a0`.
+- [`aiida-aiidalab-dev#8`](https://github.com/nanotech-empa/aiida-aiidalab-dev/pull/8)
+  made the upstream-freshness gate mandatory and merged as commit
+  `4c7b5c40f4ef454bd713ad33d95bbd6c4ac679f0`.
+
+Before PR work, distinguish the installed reproduction version from the
+development base, fetch the remote default branch and tags, inspect the latest
+release, and search related open and closed PRs/issues. Before declaring work
+ready, audit every affected repository, branch diff, GitHub PR file list, and
+untracked file. This is especially important after pre-commit runs, which can
+rewrite unrelated files, and after notebook tests, which can create numbered
+copies.
+
+Every dependency or release-constraint change needs boundary evidence in the PR
+description: the failing command and environment under the old constraint, the
+first tested working version, and a reason for every upper bound. A dependency
+that merely resolves or happens to be installed is not sufficient evidence.
 
 ## Repository and PR Context
 
@@ -120,6 +155,68 @@ should be inspected before opening a PR.
 Do not assume #1512 can be used as the base for the Python 3.9 PR. It contains
 Python 3.12-only dependency, Docker, nbclassic, and integration-test work that
 Daniel explicitly wanted separated.
+
+### QE property-plugin compatibility
+
+[`aiidalab-qe-pp#41`](https://github.com/aiidalab/aiidalab-qe-pp/pull/41)
+merged on 2026-07-22 as commit
+`366f57930308eddf47c5d65214e8342d9a15e97c`. It is the minimal PythonJob
+upgrade requested for the PP plugin: `aiida-pythonjob` 0.2.5 to 0.5.2, the new
+typed `outputs_spec` input, and Python >=3.12. A local bulk-silicon QE-app run
+completed two `PpCalculation` and two cube-resizing `PythonJob` processes with
+Python 3.12.11, AiiDA 2.8.0, and AiiDAlab 26.5.2. App-card metadata problems,
+such as a missing `logo`, are a separate packaging concern and must not be mixed
+into this workflow/API PR.
+
+The companion Daint Bader deployment was kept separate in merged
+[`aiidalab-alps-files#8`](https://github.com/nanotech-empa/aiidalab-alps-files/pull/8),
+commit `4f3a80fe9f6d50f8ef92c8c32619af3a890806d6`. It vendors the attributed
+GPL Bader 1.05 source, installs it idempotently with `gfortran`, and registers
+the `nanotech_empa.bader` code. Validation compiled in an isolated temporary
+directory, ran `bader -h`, loaded the YAML configuration, and checked the
+wrapper syntax. This setup was intentionally split from CP2K unfolding setup
+PR #7.
+
+[`aiidalab-qe-muon#85`](https://github.com/aiidalab/aiidalab-qe-muon/pull/85)
+remains open and clean as of 2026-07-30. It ports the three nested polarization
+WorkGraphs from removed `graph_builder`/`TaskPool.workgraph.pythonjob` APIs to
+the current `task.graph` API with explicit output namespaces, while preserving
+the scientific routines and output hierarchy. The focused graph-construction
+test and a complete local silicon polarization graph succeeded with Python
+3.12.11, AiiDA 2.8.0, NumPy 2.5.1, and PythonJob 0.5.2.
+
+Muon has two unusual source dependencies that require explicit explanation:
+
+- [`mikibonacci/undi#1`](https://github.com/mikibonacci/undi/pull/1) merged on
+  2026-07-21 as commit `932c04028354eb0f017a1dc394997060f31cf7e5`.
+  The plugin needs implementation from the `undi` update branch that is absent
+  from the published package; that PR made the branch metadata target Python
+  >=3.12 and NumPy >=2 and validated its native extension on Linux aarch64.
+- The current muon PR diff installs `aiida-workgraph` from its Git repository
+  because the released line used during the port still constrained AiiDA-core
+  below 2.8. Reviewer commits changed the original exact `a3c83ba` ref to the
+  repository default branch and loosened the PythonJob constraint. The PR body
+  still describes the old exact pin, so requirement and rationale must be
+  synchronized and re-tested before merge; an unpinned Git default branch is a
+  reproducibility risk.
+
+[`aiidalab-qe-vibroscopy#184`](https://github.com/aiidalab/aiidalab-qe-vibroscopy/pull/184)
+merged on 2026-07-27 as commit
+`b8b2809dd75d9d924e34b6aa247a466dbb27d9f6`. It sets Python >=3.12 and AiiDA
+>=2.8, uses the AiiDA-2.8-compatible Vibroscopy/Phonopy and Euphonic line, and
+removes the unused direct PythonJob dependency. A complete local silicon
+workflow reached dielectric critical-field estimation, finite-field SCFs,
+numerical derivatives, phonons, and final Phonopy calculations.
+
+That successful run used the small backend correction in open
+[`bastonero/aiida-vibroscopy#115`](https://github.com/bastonero/aiida-vibroscopy/pull/115).
+The metallic-ground-state check introduced in backend PR #104 stored
+`self.ctx.nscf.outputs` and then erroneously dereferenced `.outputs` again,
+raising `NotExistentAttributeError` after a successful NSCF calculation. PR
+#115 reads the NSCF outputs directly and adds an insulating-path regression
+test. As of 2026-07-30 it is approved but still open/unstable, so verify a
+release containing the fix before treating the merged app compatibility PR as
+self-contained.
 
 ### PythTB tight-binding AiiDAlab prototype
 
@@ -208,6 +305,28 @@ raises `NameError`; the later #285 refactor defines the values inside
 stacked feature branch on 2026-07-29. PR #284 still needs a minimal standalone
 fix because every PR in a stack must work against its declared base.
 
+The earlier broad compatibility drafts
+[`#275`](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/275) and
+[`#277`](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/277) were
+closed on 2026-07-24 in favor of focused PRs. One correction was deliberately
+split into standalone
+[`#309`](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/309),
+which remains open, ready, and clean as of 2026-07-30 at commit
+`8483effde06076dbadf4db81ffa1cf25ff7b910a`. `LowDimFinder` selects atoms in a
+periodically repeated supercell, but downstream analysis indexes the original
+input structure. Exposed `unit_cell_ids` must therefore map each selected index
+back with `index % n_unit`; this changes identifiers, not the detected groups
+or generated structures. The focused contract test and GitHub pre-commit check
+pass.
+
+For the NEB/ReplicaChain work in open
+[`surfaces#280`](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/280),
+one directional link for each source/target trait is sufficient. Keep the
+`structure` and `structure_node` links because they carry different values;
+keep the explicit `structure_manager`, `replica = False`, and `neb = True`
+assignments because they select widget mode and are not replacements for the
+links. Remove only literal duplicate links.
+
 ## Failure Patterns Worth Remembering
 
 - Editable installation can appear successful while package discovery is wrong;
@@ -232,6 +351,14 @@ fix because every PR in a stack must work against its declared base.
   Our services aren't available right now`. Replacing the action with explicit
   install/run steps exposed the real hook failure in the merge result. When CI
   fails in action plumbing, inspect logs before changing application code.
+- A local checkout can be several releases behind while still calling its
+  branch `master`. The BandUPpy checkout used during reproduction was at 0.3.4
+  while upstream already had 1.0.0 and the relevant fix. Always compare the
+  local commit to remote tags and default-branch head before writing an upstream
+  patch.
+- A PR body can become stale after maintainer commits. Re-read the actual
+  dependency diff before merge, especially for Git requirements and supposedly
+  exact pins.
 
 ## Open Follow-Ups
 
@@ -241,6 +368,11 @@ fix because every PR in a stack must work against its declared base.
   Python 3.9/AiiDA 2.8 environment before opening its focused PR.
 - Continue the EMPA compatibility audit with current branch/PR state rather than
   relying on local PKs or the older metadata-only compatibility commits.
+- Finish the muon WorkGraph review after aligning its Git dependency rationale
+  with the actual requirement and re-running the real nested graph.
+- Merge/release the focused `aiida-vibroscopy#115` backend fix, then verify that
+  the released backend used by the vibroscopy app contains it.
+- Finish the focused surfaces LowDimFinder correction in PR #309.
 - Revisit `aiidalab-home#156` only if personal Docker-image testing is still
   needed.
 - Before merging any stacked EMPA series, verify every intermediate PR against
@@ -260,3 +392,7 @@ fix because every PR in a stack must work against its declared base.
 - **2026-07-30:** Added the local PythTB tight-binding app prototype notes,
   corrected the widgets-base NumPy/Bokeh state against the post-`v3.0.0a3`
   checkout, and recorded current NumPy 2/PythTB validation.
+- **2026-07-30:** Ported strict PR/dependency guardrails, QE-PP, muon, and
+  vibroscopy compatibility outcomes, the focused LowDimFinder correction,
+  NEB trait-link semantics, and the provenance-preserving design for generated
+  vibrational structures from the long-running development chat.

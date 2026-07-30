@@ -27,6 +27,10 @@ added the sparse overlap NPZ CLI and merged on 2026-07-29, closing
 [issue #22](https://github.com/nanotech-empa/cp2k-spm-tools/issues/22).
 [`useful-notebooks#5`](https://github.com/nanotech-empa/useful-notebooks/pull/5)
 was merged as the dependent consumer migration.
+[`useful-notebooks#6`](https://github.com/nanotech-empa/useful-notebooks/pull/6)
+separately raised that repository's floor to Python 3.12 and merged on
+2026-07-24. Keeping these as separate PRs prevented the runtime-policy change
+from obscuring the unfolding migration.
 
 The parsed AO extent comes from CP2K row labels and column headers and is
 independent of threshold. Threshold changes stored entries, never matrix shape.
@@ -171,6 +175,21 @@ codes; inspect `verdi code show` and the remote wrapper before reuse. In
 particular, the PR #30 integration wrapper is a test artifact and should not
 become the production setup by accident.
 
+[`aiidalab-alps-files#7`](https://github.com/nanotech-empa/aiidalab-alps-files/pull/7)
+merged on 2026-07-24 as commit
+`f248822fe8e45851b7dc66e3050242638de2d266`. It registers the
+`nanotech_empa.cp2k_unfolding` code on Daint through
+`cp2k-unfold-wfn-sparse-mpi`. The `cp2k-spm-tools/1.5.0` uenv supplied the
+Python/MPI runtime but did not yet contain the unfolding CLI, so the setup
+installed exact source commit `d4203fd`. This source override is intentional,
+reproducible, and temporary until the first released package containing PR #24
+is available. Validation included `mpi4py` 4.0.1 in the target uenv, 6/6 Daint
+computer tests, and an AiiDA code smoke test.
+
+Do not silently replace that exact ref with a branch or Git HEAD. After the
+production release, replace the source override with the released entry point
+and revalidate the wrapper and code registration.
+
 ## Open Follow-Ups
 
 - Merge PR #30, then rebase/adapt PR #24 to the consolidated API and rerun serial
@@ -181,6 +200,8 @@ become the production setup by accident.
 - Fix the standalone viewer regression in surfaces PR #284.
 - Release the production package and replace ad-hoc Daint wrappers with released
   entry points.
+- Replace the temporary Daint source ref `d4203fd` only after a release
+  containing the PR #24 CLI has been identified and tested.
 - Update `aiidalab-empa-setup` and `aiidalab-alps-files` when production codes
   are finalized.
 
@@ -190,3 +211,6 @@ become the production setup by accident.
   were verified.
 - **2026-07-30:** Added historical context for the closed useful-notebooks
   prototype PR #4 and distinguished it from the merged #5 consumer migration.
+- **2026-07-30:** Recorded the merged Python-3.12 policy split and the
+  deliberately exact, temporary Daint source pin used before a production
+  unfolding CLI release.
