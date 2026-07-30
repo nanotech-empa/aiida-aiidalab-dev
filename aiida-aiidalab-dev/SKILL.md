@@ -1,6 +1,6 @@
 ---
 name: aiida-aiidalab-dev
-description: Operational playbook for careful AiiDA, AiiDAlab, Quantum ESPRESSO, aiidalab-qe-pp, CP2K, cp2k-spm-tools, BandUPpy, Daint/ALPS, and EMPA app development. Use when Codex is asked to inspect, patch, test, install, submit, debug, or prepare PRs for AiiDA/AiiDAlab projects, QE or CP2K scientific post-processing workflows, HPC wrappers/codes, or notebook/app tooling in this ecosystem.
+description: Operational playbook for careful AiiDA, AiiDAlab, Quantum ESPRESSO, aiidalab-qe-pp, CP2K, cp2k-spm-tools, BandUPpy, Daint/ALPS, and EMPA app development. Use when Codex is asked to inspect, patch, test, install, submit, debug, or prepare PRs for AiiDA/AiiDAlab projects, QE or CP2K scientific post-processing workflows, HPC wrappers/codes, or notebook/app tooling in this ecosystem. Also use when the AI user says "update live memory" to curate this chat into the shared living memory.
 ---
 
 # AiiDA/AiiDAlab Development
@@ -50,6 +50,18 @@ The `memory/` directory is the durable, cross-session record of work in this
 ecosystem. The references above define operating procedures; memory records
 historical decisions, implementation state, validation evidence, known
 limitations, and open follow-ups.
+
+Treat `update live memory` as a command. When the AI user says it:
+
+1. Read `memory/README.md` and `memory/PORT_CHAT_PROMPT.md`.
+2. Inspect all existing topics affected by the current chat.
+3. If the chat was imported before, add only information that is new, corrected,
+   superseded, or newly verified. Do not duplicate existing entries.
+4. If the chat has not been imported, curate its durable information into the
+   existing topics.
+5. Ask for approval before creating a new topic.
+6. Validate and show the proposed memory diff before committing or pushing,
+   unless publication was already authorized.
 
 - Start with `memory/README.md`, then read only the topic files relevant to the
   task. A task may span and update several topics.
