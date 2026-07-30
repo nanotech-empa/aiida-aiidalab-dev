@@ -16,6 +16,9 @@ The memory is deliberately not a transcript archive. It uses durable links,
 commit hashes, versions, and AiiDA UUIDs, and it must be checked against current
 repository and runtime state before mutable facts are reused.
 
+With the skill installed, `update live memory` triggers an initial import or an
+incremental update of the current chat.
+
 ## Install
 
 Authenticate GitHub access for this private repository, then run:

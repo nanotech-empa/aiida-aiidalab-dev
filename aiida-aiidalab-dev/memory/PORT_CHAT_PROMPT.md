@@ -1,10 +1,13 @@
 # Prompt for Porting Another Chat
 
-## One-Line Trigger
+## Command Trigger
 
-> Please port the durable knowledge from this entire chat into the shared
-> AiiDA/AiiDAlab living memory by following
-> `/home/jovyan/opt/aiida-aiidalab-dev/aiida-aiidalab-dev/memory/PORT_CHAT_PROMPT.md`.
+When the `aiida-aiidalab-dev` skill is installed, say:
+
+> update live memory
+
+If the skill is unavailable or the command is not recognized, paste the full
+instruction below.
 
 Paste the following into another chat after the living-memory framework has
 been merged. The receiving chat should act on the prompt by updating memory; it
@@ -38,6 +41,9 @@ should not merely acknowledge or restate the instructions.
 >
 > Do not copy the chat transcript verbatim. Distinguish verified facts from
 > hypotheses and unresolved questions.
+>
+> If this chat was imported before, add only durable information that is new,
+> corrected, superseded, or newly verified. Do not duplicate existing entries.
 >
 > Re-check mutable state before recording it as current, including PR status,
 > branch heads, releases, installed versions, configured AiiDA codes, remote

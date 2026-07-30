@@ -1,12 +1,15 @@
 # AiiDA/AiiDAlab Living Memory
 
-## One-Line Trigger
+## Command Trigger
 
-Paste this sentence into an existing chat:
+In a chat using the installed `aiida-aiidalab-dev` skill, say:
 
-> Please port the durable knowledge from this entire chat into the shared
-> AiiDA/AiiDAlab living memory by following
-> `/home/jovyan/opt/aiida-aiidalab-dev/aiida-aiidalab-dev/memory/PORT_CHAT_PROMPT.md`.
+> update live memory
+
+The command performs either an initial import or an incremental update. For an
+incremental update, it records only information that is new, corrected,
+superseded, or newly verified. The full fallback instruction is in
+[PORT_CHAT_PROMPT.md](PORT_CHAT_PROMPT.md).
 
 This directory is the durable, shared memory for development sessions across
 the EMPA AiiDA/AiiDAlab ecosystem.
