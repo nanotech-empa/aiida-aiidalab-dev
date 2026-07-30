@@ -44,6 +44,25 @@ spin channels, not evidence that spin channels were equivalent. See
   spin channel in skewed cells.
 - Real skewed-cell spin-dependent STM/STS comparisons remain incomplete.
 
+## PythTB Nanographene Hubbard Prototype
+
+The local `/home/jovyan/apps/aiidalab-tb` prototype includes a collinear Hubbard
+mean-field option for finite and 1D periodic carbon-only PythTB models. For 1D
+periodic ribbons, the SCF occupation step must preserve equal up/down filling in
+the absence of SOC or an external magnetic field. A global fill of the lowest
+spinful eigenvalues allowed tiny numerical spin-block asymmetries to be
+amplified, producing visibly split near-degenerate bands. A temporary plotting
+collapse was rejected because it hid the physics issue. The implemented fix is
+`spin_balanced_occupations()`, which fills spin-up and spin-down channels
+separately with equal occupation before updating the periodic mean-field
+densities. A representative 1D nanoribbon with `U=3` then showed the expected
+spin-degenerate band plot with a Hubbard gap opening.
+
+Open physics follow-up: equal spin filling may not be sufficient for every
+magnetic ribbon. If small splitting reappears, the next safe step is to enforce
+or explicitly choose the spatial AFM symmetry of the ribbon density rather than
+applying any plotting-time band collapse.
+
 ## Viewer Requirements
 
 - Never silently sum spin channels unless the control explicitly requests a
@@ -68,3 +87,7 @@ spin channels, not evidence that spin channels were equivalent. See
 
 - **2026-07-30:** Initial cross-topic import from QE, CP2K unfolding, and SPM
   development work.
+- **2026-07-30:** Added PythTB nanographene Hubbard prototype spin-balance
+  notes: spinful bands should remain degenerate without SOC/external field, and
+  the solver now enforces equal up/down filling rather than hiding splitting in
+  the plot.
