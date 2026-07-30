@@ -64,9 +64,83 @@ Bokeh-based viewer/dependency path from widgets-base.
 ### QE app compatibility work
 
 [`aiidalab-qe#1512`](https://github.com/aiidalab/aiidalab-qe/pull/1512)
-remains open as of 2026-07-30. The original branch combined too many unrelated
-Python 3.12/AiiDA 2.8 changes. Resume by reading Daniel's review comments and
-splitting the work into focused PRs; do not continue adding to the combined PR.
+remains open as of 2026-07-30. It targets the Python 3.12/AiiDA 2.8/Notebook 7
+via nbclassic stack and is based on branch `aiida-core-2.8-py312`, whose remote
+head was verified as `b74142ae02420f5ce9a5510daad56c7ae4ee113d`. The PR is no
+longer draft but was merge-conflicted (`mergeStateStatus: DIRTY`) when checked
+on 2026-07-30.
+
+Durable changes and validations from the porting session:
+
+- Editable installation with `python -m pip install -e . --no-deps` was
+  verified in the Python 3.12/AiiDA 2.8 container, and `QeApp` imported from the
+  live checkout.
+- A plain Si bulk QE-app workflow smoke test completed manually in the
+  Python 3.12/AiiDA 2.8 environment.
+- The `aiida-wannier90-workflows` `projwfcbands` validator needed an adapter
+  for the AiiDA 2.8/plumpy validator signature. The app otherwise raised
+  `TypeError: validate_inputs() missing 1 required positional argument`.
+- Plugin submission logic in `QeAppWorkChain.get_builder_from_protocol()` had to
+  use the selected property list robustly under AiiDA 2.8; otherwise selected
+  plugins could be skipped or empty namespaces could validate incorrectly.
+- A process-tree import-time plugin metadata lookup caused entry-point loading
+  while the electronic-structure plugin was only partially initialized. The fix
+  was to keep the public `TITLE_MAPPING` constant and lazy-load only the
+  plugin-provided title extensions.
+- CI integration tests for the Python 3.12 branch were moved to nbclassic and
+  made responsible for notebook/container readiness instead of depending on the
+  Docker compose health check.
+- Docker image setup needed direct `aiida_bader.utils.install_pseudos()` after
+  loading the AiiDA profile; invoking the old post-install module command was
+  not robust in the new image.
+
+Daniel Hollas asked that AiiDA-core-2.8-specific fixes also be offered as a
+separate Python 3.9-compatible PR, because the intended near-term AiiDA 2.8
+image line may still use Python 3.9. The chosen strategy is a branch from
+current `main`, not from the Python 3.12 branch, then cherry-pick only narrow
+AiiDA 2.8 fixes and keep `python_requires >=3.9`. Branch
+`aiida-core-2.8-py39` exists on the remote and was verified on 2026-07-30 at
+`992da5e3d0a6ea628903d21d88edb6cfbab0aeff`; no open PR existed for that head
+branch at that time. It has already advanced beyond the initial two commits and
+should be inspected before opening a PR.
+
+Do not assume #1512 can be used as the base for the Python 3.9 PR. It contains
+Python 3.12-only dependency, Docker, nbclassic, and integration-test work that
+Daniel explicitly wanted separated.
+
+### EMPA app and workflow compatibility ports
+
+The early Python 3.12/AiiDA 2.8 EMPA compatibility session used editable
+checkouts under `/home/jovyan/opt` and `/home/jovyan/apps`, including
+`aiida-nanotech-empa`, `aiidalab-widgets-empa`, `aiidalab-empa-surfaces`, and
+`aiidalab-empa-nanoribbons`. Local AiiDA PKs from that session were useful only
+for live debugging and are not durable provenance.
+
+Durable outcomes and decisions:
+
+- `aiida-nanotech-empa` started from branch `aiida-core-2.8`; commit `87ca7b5`
+  only raised metadata compatibility to `aiida-core>=2.8,<3.0.0` and bumped the
+  package version to `1.0.0b13`. Runtime/API fixes were still expected after
+  that metadata-only commit.
+- For AiiDA 2.8, CP2K workchains using `BaseRestartWorkChain` should be audited
+  case-by-case. A desirable new behavior is to pause on unhandled failures where
+  scientifically meaningful recovery may require user intervention, rather than
+  aborting immediately.
+- Notebook 7 alone is not the desired user interface for the EMPA apps; the
+  classic interface through nbclassic is a hard requirement for these tests.
+- The nanoribbons app needed the QE executables/codes installed by the QE app
+  style setup. The code labels used in the test environment included QE 7.4
+  labels such as `pw-7.4@localhost`, `pp-7.4@localhost`, and
+  `projwfc-7.4@localhost`, with the QE code prepend script activating the
+  `quantum-espresso-7.4` conda environment and setting `OMP_NUM_THREADS=1`.
+- The nanoribbon submission UI should not allow submission when the configured
+  pseudo family is absent. It should show install instructions and allow the
+  user to select a different installed pseudo family. This requirement came from
+  a failed example lookup for `SSSP/1.2/PBE/efficiency`.
+- For mature upstream work such as `aiidalab-qe`, split support lines by their
+  actual target: a narrow Python 3.9/AiiDA 2.8 compatibility PR and a separate
+  Python 3.12/Notebook 7/nbclassic PR. For EMPA-owned apps, the porting target
+  remains Python 3.12/AiiDA 2.8 unless explicitly changed.
 
 ### AiiDAlab home control page
 
@@ -97,6 +171,9 @@ fix because every PR in a stack must work against its declared base.
 - Editable installation can appear successful while package discovery is wrong;
   always smoke-import the installed module and print its path.
 - A daemon restart can be required after installing new AiiDA entry points.
+- App imports can be clean before editable installation but reveal circular
+  entry-point loading after the package is installed. Smoke-import both the app
+  entry point and deeper workflow/plugin entry points.
 - An app card or page not appearing after editable installation may be a Docker
   image/home-app integration issue, not a Python import problem.
 - Appmode may execute clean checked-in notebooks differently from numbered
@@ -113,6 +190,10 @@ fix because every PR in a stack must work against its declared base.
 
 - Fix the standalone CP2K unfolding viewer in surfaces PR #284.
 - Continue splitting `aiidalab-qe#1512` according to review feedback.
+- Inspect and test the already advanced `aiida-core-2.8-py39` branch in a real
+  Python 3.9/AiiDA 2.8 environment before opening its focused PR.
+- Continue the EMPA compatibility audit with current branch/PR state rather than
+  relying on local PKs or the older metadata-only compatibility commits.
 - Revisit `aiidalab-home#156` only if personal Docker-image testing is still
   needed.
 - Before merging any stacked EMPA series, verify every intermediate PR against
@@ -124,3 +205,6 @@ fix because every PR in a stack must work against its declared base.
   chat; current runtime and mutable PR states were re-checked.
 - **2026-07-30:** Added widgets-base #734 as the remembered NumPy 2/Bokeh
   compatibility fix and generalized the ipywidgets 8 accordion failure pattern.
+- **2026-07-30:** Imported durable QE-app branch-splitting decisions, verified
+  current heads for `aiida-core-2.8-py312` and `aiida-core-2.8-py39`, and added
+  EMPA app/workflow porting decisions from the Python 3.12/AiiDA 2.8 session.
