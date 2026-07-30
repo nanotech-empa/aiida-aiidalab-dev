@@ -4,6 +4,18 @@ Codex skill for careful development across the EMPA AiiDA/AiiDAlab ecosystem,
 including Quantum ESPRESSO, aiidalab-qe-pp, CP2K SPM tools, scientific
 post-processing, and Daint/ALPS.
 
+## Living memory
+
+The packaged skill also contains a curated, cross-topic living memory under
+[`aiida-aiidalab-dev/memory`](aiida-aiidalab-dev/memory/README.md). The skill
+defines how work should be performed; the living memory records what was
+decided, implemented, tested, superseded, and left open across development
+sessions.
+
+The memory is deliberately not a transcript archive. It uses durable links,
+commit hashes, versions, and AiiDA UUIDs, and it must be checked against current
+repository and runtime state before mutable facts are reused.
+
 ## Install
 
 Authenticate GitHub access for this private repository, then run:

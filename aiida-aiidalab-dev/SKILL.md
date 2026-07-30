@@ -44,6 +44,39 @@ Read only the reference needed for the current task:
 - Daint/ALPS codes, wrappers, uenvs, and scheduler cleanup: `references/daint-alps.md`.
 - GitHub branches, draft PRs, comments, reviewers, and CI: `references/github-prs.md`.
 
+## Living Memory
+
+The `memory/` directory is the durable, cross-session record of work in this
+ecosystem. The references above define operating procedures; memory records
+historical decisions, implementation state, validation evidence, known
+limitations, and open follow-ups.
+
+- Start with `memory/README.md`, then read only the topic files relevant to the
+  task. A task may span and update several topics.
+- Treat categories as navigation aids, not ownership boundaries. Cross-link
+  related topics and keep the detailed fact in the topic that owns it.
+- Verify mutable facts such as open PR state, branch heads, installed versions,
+  configured codes, remote files, and scheduler availability before relying on
+  them. Preserve the date and evidence of the last verification.
+- Distinguish verified facts, decisions, hypotheses, and open questions. Do not
+  turn an earlier diagnosis into a permanent fact without evidence.
+- Use durable repository URLs, PRs, commit hashes, versions, code labels, and
+  AiiDA UUIDs. Never store local AiiDA PKs as durable identifiers.
+- Do not store credentials, tokens, private keys, or other secrets.
+- Mark obsolete information as superseded and link to its replacement instead
+  of silently deleting context that explains later decisions.
+- If imported material does not fit an existing topic, propose the new category
+  and wait for the AI user's approval before creating it.
+
+When the AI user says that work is done for the day or otherwise closes a
+session, update the relevant living-memory topics before considering the chat
+disposable. Inspect the memory repository state first, work from the latest
+intended remote base on a focused `docs/memory-*` branch, and never overwrite
+unrelated memory changes. Record what changed, what was tested, what remains
+open, and which earlier statements were superseded. Validate and show the
+resulting diff before committing or pushing unless the user has already
+explicitly requested publication.
+
 ## Useful Scripts
 
 - `scripts/aiidalab_env_report.py`: report the active Python/package environment and run `pip check`.

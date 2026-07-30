@@ -1,0 +1,165 @@
+# QE and BandUPpy Unfolding
+
+- **Status:** End-to-end prototype works locally and on Daint; workflow PR and packaging follow-ups remain open
+- **Last updated:** 2026-07-30
+- **Last verified:** 2026-07-30
+- **Related topics:** [platform](aiida-aiidalab-platform.md), [spin systems](spin-polarized-systems.md)
+
+## Repository Ownership
+
+- AiiDA CalcJob and WorkChain:
+  [`aiida-nanotech-empa#208`](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/208)
+- AiiDAlab submission, search, and viewer app:
+  [`aiidalab-empa-qe-postprocess`](https://github.com/nanotech-empa/aiidalab-empa-qe-postprocess)
+- Core unfolding library:
+  [`band-unfolding/banduppy`](https://github.com/band-unfolding/banduppy)
+
+The workflow belongs in `aiida-nanotech-empa`; the app must not perform heavy
+unfolding inside the notebook kernel.
+
+## Scientific and Provenance Model
+
+1. The user supplies a finished QE-app bands workflow or bands calculation as a
+   local lookup identifier.
+2. The workflow uses the QE `RemoteData` as the actual provenance connection.
+   The source process UUID may also be stored as an informational `Str`, but it
+   is not a substitute for a linked data input.
+3. The user defines the primitive reference through a supercell matrix or
+   primitive lattice vectors. If vectors are supplied, the app finds the
+   nearest integer supercell transform and reports the residual.
+4. The user selects a primitive high-symmetry path by labels such as
+   `G M K G`. The app shows the available special points for the chosen
+   primitive cell.
+5. A target reciprocal-space spacing, default approximately `0.1 1/Ang`,
+   determines segment-specific point counts. Shorter path segments must contain
+   fewer points so spacing remains approximately uniform.
+6. A folded-k-point QE bands calculation is submitted first. BandUPpy then reads
+   QE wavefunctions, not only `BandsData`, and computes unfolded weights in an
+   AiiDA CalcJob.
+7. Retrieved arrays are plotted in a separate viewer notebook reached from the
+   search table.
+
+For 2D systems a matrix such as `diag(n, n, 1)` is appropriate when the
+supercell is repeated only in plane. Empty/nonperiodic rows or columns must be
+handled deliberately for lower-dimensional systems rather than interpreted as
+an invalid 3D transform.
+
+## Submission and UI Decisions
+
+- Separate validation of the input QE calculation from applying the primitive
+  cell and k-path inputs. A validation button above those fields must not imply
+  it has validated values that appear later in the form.
+- Submitting from the unfolding notebook always submits the complete workflow;
+  an extra confirmation checkbox was removed because it created ambiguity.
+- Use standard widgets-base code and resource controls for QE and BandUPpy.
+- BandUPpy is effectively serial for this implementation. Request one task;
+  threads may still be useful for numerical libraries.
+- Large jobs use one scheduler job that iterates over k-point batches. The
+  default is one folded k-point loaded per batch to limit memory. This is not a
+  fan-out of many BandUPpy scheduler jobs.
+- Band selection uses the source QE `output_band` and an energy window plus
+  margin. A BandUPpy unfolding request without a completed bands output is not
+  a supported workflow.
+- The search page lists only top-level unfolding WorkChains, not internal QE or
+  BandUPpy CalcJobs.
+
+## Reference Primitive Calculation
+
+The workflow can construct an ideal primitive reference from the primitive
+vectors and representative atom clusters, then run pristine SCF/bands for
+comparison. Cluster-count diagnostics explain choices such as majority species
+counts and defect substitutions; they are not chemical formulas for the
+supercell.
+
+A charged defect supercell does not imply that the pristine primitive reference
+should carry the same total charge. The default reference should generally be
+neutral unless the user explicitly requests a charged reference. Because the
+energy zeros may differ, the viewer provides an adjustable reference-energy
+shift.
+
+Resource requirements for a large defect supercell and a primitive reference
+are different. Separate or scaled reference resources remain preferable to
+blindly reusing the supercell allocation.
+
+## Viewer Decisions
+
+- Plotting is lightweight post-processing of retrieved arrays; unfolding itself
+  runs in AiiDA.
+- Support individual spin channels and a combined up/down view.
+- Support primitive-reference band lines with an adjustable energy shift.
+- Replace repeated output on every plot with one cleared output area.
+- Marker plots are useful diagnostics. Weighted-line plots were visually poor.
+  The BandUPpy-style spectral-density map is the preferred publication view,
+  with controls for energy smearing and bin count.
+- Very weak localized defect states can disappear under linear intensity
+  scaling; density normalization/intensity controls are required.
+- PNG export is present. Draft
+  [`app PR #3`](https://github.com/nanotech-empa/aiidalab-empa-qe-postprocess/pull/3)
+  adds publication-oriented SVG export with editable text and a rasterized
+  density layer.
+
+## Validation and Resolved Bugs
+
+Validated on bulk silicon supercells, a large 2D defect calculation, charged
+input, and collinear spin-polarized calculations. Both spin channels were
+retrieved and displayed.
+
+Resolved during prototype development:
+
+- QE-app may reduce a perfect supercell to a primitive cell; a deliberately
+  perturbed atom was used to force the intended supercell test.
+- BandUPpy's `Unfold` guard used membership syntax on `None`; notebook calling
+  and state handling were corrected.
+- Accordion-like technical output was moved into collapsed details areas.
+- The viewer initially showed folded QE CalcJobs as top-level results; search
+  was restricted to WorkChains.
+- Repeated special-point labels and discontinuities collapsed path segments;
+  cumulative path coordinates and explicit segment boundaries were corrected.
+- Fixed point counts per segment produced nonuniform spacing; target spacing now
+  controls each segment independently.
+- Production-scale unfolding exhausted memory when all folded k-points and bands
+  were loaded together; k-point batching and band-window selection were added.
+- Missing viewer state was eliminated by retrieving the complete mapping and
+  plotting dataset as AiiDA outputs rather than relying on notebook-local files.
+
+A configured Daint code named `banduppy-python@daint.alps_lp83` existed on
+2026-07-30. Re-check code configuration before reuse.
+
+## Current PR State and Risks
+
+[`aiida-nanotech-empa#208`](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/208)
+is open. Its local scientific smoke tests target Python 3.12.11, AiiDA 2.8.0,
+and BandUPpy 0.3.4. As of 2026-07-30, GitHub CI still fails in Python 3.9-3.11
+jobs and pre-commit, conflicting with the intended Python 3.12/AiiDA 2.8 floor.
+Inspect logs and update the branch from its latest base before changing CI.
+
+App PR #1 is merged. Draft
+[`#2`](https://github.com/nanotech-empa/aiidalab-empa-qe-postprocess/pull/2)
+adds missing package requirements and depends on workflow PR #208. Draft #3 is
+stacked on #2.
+
+For the broader AiiDAlab QE ecosystem, the remembered NumPy 2 compatibility
+issue discussed in July 2026 was
+[`aiidalab-widgets-base#734`](https://github.com/aiidalab/aiidalab-widgets-base/pull/734):
+remove the obsolete `BandsDataViewer` and `bokeh` dependency. This was verified
+on 2026-07-30 as a merged widgets-base PR, not as a change in the unfolding
+workflow or QE physics.
+
+## Open Follow-Ups
+
+- Repair and modernize CI for workflow PR #208 without adding unrelated
+  formatting changes.
+- Merge/rebase app PRs #2 and #3 in stack order after the workflow interface is
+  stable.
+- Validate noncollinear/SOC behavior before claiming support.
+- Validate Daint production scaling with denser k paths and appropriate band
+  windows.
+- Decide and expose independent resources for the pristine primitive reference.
+- Update `aiidalab-empa-setup` and `aiidalab-alps-files` when Daint installation
+  is made production-standard.
+
+## Update History
+
+- **2026-07-30:** Initial import; repository and CI states re-verified.
+- **2026-07-30:** Added the cross-repository NumPy 2/Bokeh note for
+  widgets-base #734.
