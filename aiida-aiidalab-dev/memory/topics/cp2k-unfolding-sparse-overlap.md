@@ -1,0 +1,159 @@
+# CP2K Unfolding and Sparse Overlap
+
+- **Status:** Sparse overlap CLI merged; unfolding migration and workflow stack remain under review
+- **Last updated:** 2026-07-30
+- **Last verified:** 2026-07-30
+- **Related topics:** [platform](aiida-aiidalab-platform.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md)
+
+## Repository Ownership
+
+- Overlap parsing and reusable unfolding implementation:
+  [`cp2k-spm-tools`](https://github.com/nanotech-empa/cp2k-spm-tools)
+- AiiDA overlap/unfolding CalcJobs and SCF orchestration:
+  [`aiida-nanotech-empa`](https://github.com/nanotech-empa/aiida-nanotech-empa)
+- Submission and viewer notebooks:
+  [`aiidalab-empa-surfaces`](https://github.com/nanotech-empa/aiidalab-empa-surfaces)
+- Historical prototype consumer:
+  [`useful-notebooks`](https://github.com/nanotech-empa/useful-notebooks)
+
+Reusable production logic must live in `cp2k-spm-tools`, not in
+`useful-notebooks`. AiiDA plugins orchestrate codes and provenance; notebooks
+submit and visualize only.
+
+## Sparse Overlap Matrix Decisions
+
+[`cp2k-spm-tools#23`](https://github.com/nanotech-empa/cp2k-spm-tools/pull/23)
+added the sparse overlap NPZ CLI and merged on 2026-07-29, closing
+[issue #22](https://github.com/nanotech-empa/cp2k-spm-tools/issues/22).
+[`useful-notebooks#5`](https://github.com/nanotech-empa/useful-notebooks/pull/5)
+was merged as the dependent consumer migration.
+
+The parsed AO extent comes from CP2K row labels and column headers and is
+independent of threshold. Threshold changes stored entries, never matrix shape.
+An explicit atomic-orbital count therefore has these semantics:
+
+- Equal to the parsed extent: no-op.
+- Greater than the parsed extent: valid zero padding because the log may contain
+  only a subset of a larger basis.
+- Smaller than the parsed extent: contradiction and must raise an explicit
+  `ValueError`; it is not implicit cropping.
+
+Cropping would require a separate interface with defined metadata behavior.
+Warnings for gaps in parsed AO indices were added by merged PR #29.
+
+## Consolidated Overlap API
+
+[`cp2k-spm-tools#30`](https://github.com/nanotech-empa/cp2k-spm-tools/pull/30)
+consolidates overlap I/O onto one `Cp2kOverlapMatrix` dataclass with:
+
+- `from_cp2k_output()`
+- `from_npz()`
+- `to_npz()`
+
+The threshold is now a field and round-trips through NPZ. Parser mathematics is
+unchanged. The PR was approved after real workflow validation; GitHub pytest and
+pre-commit checks were green on 2026-07-30.
+
+Downstream unfolding code must migrate to these methods and preserve threshold
+when packing/unpacking overlap data for MPI.
+
+## Unfolding Architecture
+
+Draft [`cp2k-spm-tools#24`](https://github.com/nanotech-empa/cp2k-spm-tools/pull/24)
+moves geometry, k-path, PDOS, plotting, serial CLI, and MPI CLI code from
+`useful-notebooks` into the production package.
+
+The non-orthogonal localized-basis weight uses the sparse overlap metric. The
+mapping must identify primitive-cell AO indices and supercell replicas. The
+workflow retrieves band weights, mapping diagnostics, atom/orbital projections,
+and all data required for plotting.
+
+AiiDA orchestration is split across the `aiida-nanotech-empa` PR stack:
+
+- [`#196`](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/196):
+  CP2K SCF overlap foundation.
+- [`#199`](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/199):
+  SCF unfolding post-processing.
+- [`#205`](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/205):
+  flexible DFT settings and MPI unfolding.
+
+The connected app work is in surfaces
+[`#284`](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/284)
+and projection viewer [`#285`](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/285).
+
+## Decisive PR #30 Validation
+
+A local integration combined PR #30 with the unique unfolding commits from PR
+#24 and adapted only the API calls. The integration commit was
+`c5d3bcf` (`Adapt unfolding to consolidated overlap API`); this was a local
+validation branch, not a published replacement for PR #24.
+
+Tests before the real run:
+
+- PR #30 alone: 12 tests passed; pre-commit passed.
+- PR #30 plus PR #24 integration: 18 tests passed; pre-commit passed.
+- MPI overlap pack/unpack retained shape, nonzero count, and threshold on a real
+  CH4 overlap fixture.
+
+A full spin-polarized PBE CP2K SCF and unfolding workflow was then rerun on
+Daint for a 287-atom system with 5027 AOs and an approximately 809 MB overlap
+log. The PR #30 integration and the current reference CLI were run against the
+same CP2K WFN and overlap data:
+
+- All 40 arrays in `unfolding_bands.npz` were bit-for-bit identical.
+- All 18 arrays in `unfolding_projections.npz` were bit-for-bit identical.
+- Both stderr files were empty.
+
+Useful AiiDA UUIDs in the development profile:
+
+- Full rerun WorkChain: `23ae287f-bc73-41bf-8f94-955b364d40a1`.
+- PR #30 integration unfolding CalcJob: `83b1491a-06ed-4120-b681-59c1a6527d30`.
+- Same-WFN reference CalcJob: `c01f7f42-1386-4511-875a-8cc1320997b7`.
+
+These UUIDs locate local provenance but are not substitutes for reproducible
+repository tests.
+
+## Historical All-Unit Weight Bug
+
+An older production workflow (`UUID 1e8131cd-353d-4495-b476-6b5e175aca3b`)
+reported:
+
+- `nao_super = 5027`
+- `nao_prim = 5027`
+- `nrep = 144`
+
+The primitive basis had incorrectly become the entire supercell basis. Every
+state consequently received spectral weight approximately 1 at every k-point.
+The corrected mapping used `nao_prim = 79` and produced nontrivial k-dependent
+weights. Comparing the historical and corrected files gave maximum pointwise
+weight differences near 0.99995; this was correction of the old mapping, not a
+numerical regression from PR #30.
+
+Do not use the historical all-unit output as a scientific reference. Eigenvalue
+agreement alone cannot validate unfolding weights.
+
+## Configured Development Codes
+
+As of 2026-07-30 the profile included labels for the released, PR #24, and PR
+#30 integration unfolding wrappers on Daint. These are mutable development
+codes; inspect `verdi code show` and the remote wrapper before reuse. In
+particular, the PR #30 integration wrapper is a test artifact and should not
+become the production setup by accident.
+
+## Open Follow-Ups
+
+- Merge PR #30, then rebase/adapt PR #24 to the consolidated API and rerun serial
+  and MPI tests.
+- Publish the PR #24 adaptation rather than relying on local commit `c5d3bcf`.
+- Finish the `aiida-nanotech-empa` and surfaces stacked PR review in dependency
+  order.
+- Fix the standalone viewer regression in surfaces PR #284.
+- Release the production package and replace ad-hoc Daint wrappers with released
+  entry points.
+- Update `aiidalab-empa-setup` and `aiidalab-alps-files` when production codes
+  are finalized.
+
+## Update History
+
+- **2026-07-30:** Initial import; PR states and the final same-WFN comparison
+  were verified.
