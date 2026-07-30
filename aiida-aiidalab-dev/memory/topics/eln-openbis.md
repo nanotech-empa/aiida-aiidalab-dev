@@ -33,7 +33,20 @@ was merged. It removes the requests-cache workaround and dependency and was
 validated together with openBIS in the real AiiDAlab instance.
 
 [`aiidalab-eln#89`](https://github.com/aiidalab/aiidalab-eln/pull/89) was merged
-on 2026-05-26. It fixes the configure-ELN widget connection message.
+on 2026-05-26. It fixes the configure-ELN widget connection message. Its CI
+debugging on 2026-05-23 is also durable context: the original failing check was
+not a hook failure but `pre-commit/action@v2.0.0` failing at GitHub cache lookup
+with `getCacheEntry failed: Our services aren't available right now`. Commit
+[`155c13f`](https://github.com/aiidalab/aiidalab-eln/commit/155c13f03da47ef7cb8cde6ca6ebe32fb5820646)
+replaced that old action with `actions/checkout@v4`, `actions/setup-python@v5`,
+`python -m pip install pre-commit`, and `pre-commit run --all-files`. Once that
+transient/cache failure was removed, CI exposed a real merge-result flake8
+failure: `F821 undefined name 'PCA'` in `aiidalab_eln/openbis/__init__.py`.
+The PR branch had to merge current `main`, whose `#88` had removed the
+`sklearn` import, and commit
+[`96dabec`](https://github.com/aiidalab/aiidalab-eln/commit/96dabec52af8b244b223e5ce53a0c43194a33d83)
+restored `from sklearn.decomposition import PCA`. GitHub Actions run #332 for
+commit `96dabec` completed successfully.
 
 [`aiidalab-openbis#114`](https://github.com/nanotech-empa/aiidalab-openbis/pull/114)
 remains open. On 2026-07-30 it was verified with head branch
@@ -56,6 +69,13 @@ remains open. On 2026-07-30 it was verified with head branch
 - Replace stale title-clearing loops with direct `children = []` and
   `titles = ()` resets, and rebuild accordion titles from remaining widgets
   after removal.
+- Fabio Lopes reported a specific stale-title reproduction in the
+  register-preparation tab: add a process step, select/create an instrument,
+  add an action such as annealing so the process-step title is populated, remove
+  the process step, then add a new process step. The new step must not inherit
+  the removed title. The durable fix is the same PR #114 title hardening:
+  clear old accordion titles before replacing children, then rebuild titles
+  from the remaining or newly added widgets.
 
 The companion documentation branch `add-openbis-simulation-objects` contains
 commit
@@ -99,6 +119,13 @@ Validated behaviors included:
   `python -m compileall src/sample_preparation_widgets.py src/widgets.py`,
   import smoke tests for both modules, and a small ipywidgets accordion
   `children`/`titles` reset smoke test.
+- The Fabio stale-title reproduction was checked with a focused widget-level
+  smoke test: after a process-step title like `[A] Annealing 1` was removed,
+  the accordion titles became empty, and adding a fresh process step produced
+  an empty title rather than reusing the previous one.
+- For `aiidalab-eln#89`, local `pre-commit run --all-files` passed after the
+  workflow and `PCA` import fixes, and GitHub Actions run #332 passed on the
+  PR head `96dabec`.
 
 ## Known Failure Modes
 
@@ -110,6 +137,10 @@ Validated behaviors included:
   in PR #114.
 - `IndexError` in `Accordion.set_title`: titles assigned before children or
   during transient ipywidgets 8 state; addressed and hardened in PR #114.
+- Stale accordion titles after removing and re-adding register-preparation
+  process steps: title metadata can outlive direct child replacement unless old
+  titles are cleared and rebuilt from the current widget list; addressed in
+  PR #114.
 - `Dropdown` placeholder not visible on the register-preparation tab under
   ipywidgets 8.1.8: addressed by explicitly setting the sentinel value `"-1"`
   when initializing or reloading selection dropdowns.
@@ -139,3 +170,5 @@ Validated behaviors included:
 - **2026-07-30:** Added July 2026 `aiidalab-openbis#114` ipywidgets 8 bugfix
   details, the decision to drop ipywidgets 7 compatibility, validation
   evidence, and the simulation-object draft branch reference.
+- **2026-07-30:** Added the durable `aiidalab-eln#89` CI failure chain and
+  Fabio Lopes's register-preparation stale-title reproduction/fix evidence.
