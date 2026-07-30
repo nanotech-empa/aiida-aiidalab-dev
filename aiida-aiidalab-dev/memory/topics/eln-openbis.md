@@ -25,6 +25,13 @@
   superseded because the app will only be used from ipywidgets 8 onward.
   Simpler ipywidgets 8 constructs such as assigning `accordion.titles` are
   acceptable.
+- The 2026-07-30 stale-action-icon fix in the register-preparation widgets was
+  intentionally kept source-compatible with Python 3.9 and ipywidgets 7 APIs:
+  it uses `Accordion.children`, `Accordion.set_title(...)`,
+  `Accordion.selected_index = None`, and standard widget observers. This was
+  verified by code/API inspection rather than by running a Python 3.9 /
+  ipywidgets 7 environment. The broader app compatibility target above remains
+  ipywidgets 8 unless maintainers decide otherwise.
 
 ## Implemented Work
 
@@ -76,6 +83,12 @@ remains open. On 2026-07-30 it was verified with head branch
   the removed title. The durable fix is the same PR #114 title hardening:
   clear old accordion titles before replacing children, then rebuild titles
   from the remaining or newly added widgets.
+- A later register-preparation action-icon repro was verified by the AI user as
+  working after the stale icon prefix was made a derived state: process-step
+  icon brackets are recomputed from the live action widgets when an action type
+  changes or an action is removed, and empty accordions clear their selected
+  index. PR #114 head was re-verified on 2026-07-30 as
+  [`2b91a2c`](https://github.com/nanotech-empa/aiidalab-openbis/commit/2b91a2c84c6b773df98445ec30a6eefa371b5b2a).
 
 The companion documentation branch `add-openbis-simulation-objects` contains
 commit
@@ -123,6 +136,11 @@ Validated behaviors included:
   smoke test: after a process-step title like `[A] Annealing 1` was removed,
   the accordion titles became empty, and adding a fresh process step produced
   an empty title rather than reusing the previous one.
+- The related stale annealing/fire-icon action-prefix fix was additionally
+  user-verified in the live UI on 2026-07-30. Local validation in this chat was
+  limited to `python -m compileall apps/aiidalab-openbis/src/sample_preparation_widgets.py`
+  and `git diff --check -- src/sample_preparation_widgets.py`; `flake8` was not
+  available in the active environment.
 - For `aiidalab-eln#89`, local `pre-commit run --all-files` passed after the
   workflow and `PCA` import fixes, and GitHub Actions run #332 passed on the
   PR head `96dabec`.
@@ -172,3 +190,6 @@ Validated behaviors included:
   evidence, and the simulation-object draft branch reference.
 - **2026-07-30:** Added the durable `aiidalab-eln#89` CI failure chain and
   Fabio Lopes's register-preparation stale-title reproduction/fix evidence.
+- **2026-07-30:** Added the follow-up register-preparation stale action-icon
+  verification and the source-level Python 3.9/ipywidgets 7 compatibility note
+  for that specific fix.
