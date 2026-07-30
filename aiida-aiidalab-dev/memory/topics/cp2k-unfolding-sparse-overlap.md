@@ -81,6 +81,37 @@ The connected app work is in surfaces
 [`#284`](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/284)
 and projection viewer [`#285`](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/285).
 
+## Historical Useful-Notebooks Prototype PR
+
+Before the production migration, a local prototype in `/home/jovyan/UNFOLDING`
+was reorganized from the sparse notebook `cp2k_unfolding_clean_v7_sparse.ipynb`
+into reusable modules and a thin notebook frontend. The local refactor created
+modules for CP2K WFN/overlap I/O, geometry and AO mapping, sparse unfolding,
+k-path handling, widgets, and plotting. The notebook diagnostic for MO
+normalization was changed to use sparse algebra instead of converting the full
+overlap matrix with `S.toarray()`.
+
+That prototype was pushed to
+[`useful-notebooks`](https://github.com/nanotech-empa/useful-notebooks) on
+branch `cp2k-band-unfolding-prototype` as commit
+`568bdc10af0f8535dc93f4c03b315a28bb5170b2`
+(`Add CP2K band unfolding prototype`) and opened as draft
+[`useful-notebooks#4`](https://github.com/nanotech-empa/useful-notebooks/pull/4).
+As verified on 2026-07-30, PR #4 is closed, still marked draft, and was not
+merged. It should be treated as historical prototype context, not as the current
+consumer path. The later
+[`useful-notebooks#5`](https://github.com/nanotech-empa/useful-notebooks/pull/5)
+was verified on 2026-07-30 as merged on 2026-07-24 and is the durable consumer
+migration toward `cp2k-spm-tools`.
+
+Prototype validation from the original AiiDAlab Docker session used
+`/home/jovyan/small-UNFOLDING`: `cp2k-spm-tools` loaded 7 selected MOs with
+coefficient shape `(7, 528)`; the overlap parser returned shape `(528, 528)`
+with 278784 stored entries; geometry mapping found `nrep = 12` and
+`nao_prim = 44`; the sparse unfolding path produced weights with shape
+`(12, 7)`. Those checks validated notebook/module wiring and sparse code paths,
+but they were not a replacement for the later production-package validation.
+
 ## Decisive PR #30 Validation
 
 A local integration combined PR #30 with the unique unfolding commits from PR
@@ -157,3 +188,5 @@ become the production setup by accident.
 
 - **2026-07-30:** Initial import; PR states and the final same-WFN comparison
   were verified.
+- **2026-07-30:** Added historical context for the closed useful-notebooks
+  prototype PR #4 and distinguished it from the merged #5 consumer migration.
