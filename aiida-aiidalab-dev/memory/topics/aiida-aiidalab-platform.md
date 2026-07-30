@@ -48,6 +48,19 @@ This is a dated observation, not a permanent environment guarantee. Run
 
 ### Widgets-base and Python 3.12
 
+On 2026-07-30, the local `aiidalab-widgets-base` checkout was verified on
+branch `feature/persist-viewer-representations-in-extras` at commit `dbf6b85`,
+based after tag `v3.0.0a3`. That checkout includes
+`Remove BandsDataViewer and bokeh dependency (#734)` at commit `b85bf01`; its
+`setup.cfg` no longer contains `bokeh` or an explicit `numpy` requirement. The
+active environment at that verification used NumPy 2.5.1, Bokeh 3.9.0,
+`pythtb` 2.x, and `aiidalab-widgets-base` 3.0.0a3, and `pip check` reported no
+broken requirements. Treat earlier observations from the same chat about a
+transient `numpy2-bokeh3` branch and NumPy 2.4.6 conflicts with
+`cp2k-spm-tools`/`cp2k-output-tools` as superseded by this later verification;
+the durable point is that the current widgets-base line has removed the old
+Bokeh 2.4 dependency path rather than requiring a long-term local Bokeh 3 pin.
+
 [`aiidalab-widgets-base#751`](https://github.com/aiidalab/aiidalab-widgets-base/pull/751)
 removed the obsolete `requests_cache.disabled()` wrapper from ELN connections,
 removed the corresponding extra dependency, and raised the AiiDAlab floor. It
@@ -55,11 +68,11 @@ was tested in the real Python 3.12/AiiDA 2.8/ipywidgets 8 instance with openBIS
 and merged on 2026-05-22.
 
 [`aiidalab-widgets-base#734`](https://github.com/aiidalab/aiidalab-widgets-base/pull/734)
-removed `BandsDataViewer` and the `bokeh` dependency. The PR was verified on
-2026-07-30 as merged on 2026-06-11. This is the small but important
-NumPy-2-era compatibility point remembered from earlier QE-related discussions:
-the fix was not a scientific QE workflow change, but removal of the obsolete
-Bokeh-based viewer/dependency path from widgets-base.
+removed `BandsDataViewer` and the `bokeh` dependency. The local post-`v3.0.0a3`
+checkout verified on 2026-07-30 contains that removal. This is the small but
+important NumPy-2-era compatibility point remembered from earlier QE-related
+discussions: the fix was not a scientific QE workflow change, but removal of
+the obsolete Bokeh-based viewer/dependency path from widgets-base.
 
 ### QE app compatibility work
 
@@ -107,6 +120,35 @@ should be inspected before opening a PR.
 Do not assume #1512 can be used as the base for the Python 3.9 PR. It contains
 Python 3.12-only dependency, Docker, nbclassic, and integration-test work that
 Daniel explicitly wanted separated.
+
+### PythTB tight-binding AiiDAlab prototype
+
+A new local prototype app was built under `/home/jovyan/apps/aiidalab-tb` from
+the earlier `PythTB_widgets_corrected.ipynb` notebook. It is not yet recorded as
+a GitHub PR. The app now has package-style files (`setup.cfg`, `setup.py`,
+`start.py`, `tb.ipynb`, and the `aiidalab_tb` package) and targets Python >=3.12,
+ipywidgets 8, and `pythtb>=2.0`. The direct NumPy dependency is intentionally
+unpinned in the app; PythTB declares its own NumPy requirement.
+
+The structure input design intentionally stays independent of
+`surfaces_tools.InputDetails`: it uses `aiidalab-widgets-base`
+`StructureManagerWidget` with computer upload, AiiDA database browser, basic
+structure/cell editors, and the EMPA CDXML uploader. The app derives finite/1D/2D
+state directly from the selected ASE `Atoms.pbc`, disables k-path controls for
+finite molecules, enables the current `G-X-G` path only for 1D periodic systems,
+and marks 2D paths unavailable until a 2D high-symmetry path implementation
+exists. Structure changes clear previous plots and cached model/k-path state,
+reset band and k indices, and re-apply dimensionality-dependent controls. The
+notebook includes the standard Jupyter output-area scroll override to avoid
+nested output scroll boxes.
+
+PythTB 2 requires finite systems to omit the hopping lattice vector (`ind_R`);
+the app therefore passes `None` for finite hoppings and translation vectors only
+for periodic hoppings. Regression tests cover finite hopping, finite Hubbard
+mean-field, k-path shape handling, and spin-balanced occupation. On 2026-07-30,
+`pytest -q /home/jovyan/apps/aiidalab-tb/tests` passed with 11 tests under
+NumPy 2.5.1/PythTB 2.x, with only ASE/NumPy 2.5 deprecation warnings about
+setting ndarray shape.
 
 ### EMPA app and workflow compatibility ports
 
@@ -215,3 +257,6 @@ fix because every PR in a stack must work against its declared base.
   EMPA app/workflow porting decisions from the Python 3.12/AiiDA 2.8 session.
 - **2026-07-30:** Added the `aiidalab-eln#89` pre-commit action/cache failure
   pattern as cross-repository CI debugging context.
+- **2026-07-30:** Added the local PythTB tight-binding app prototype notes,
+  corrected the widgets-base NumPy/Bokeh state against the post-`v3.0.0a3`
+  checkout, and recorded current NumPy 2/PythTB validation.
