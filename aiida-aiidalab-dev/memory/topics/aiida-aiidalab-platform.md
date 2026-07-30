@@ -109,6 +109,57 @@ important NumPy-2-era compatibility point remembered from earlier QE-related
 discussions: the fix was not a scientific QE workflow change, but removal of
 the obsolete Bokeh-based viewer/dependency path from widgets-base.
 
+### Structure viewer orientation and representations
+
+[`aiidalab-widgets-base#765`](https://github.com/aiidalab/aiidalab-widgets-base/pull/765)
+merged on 2026-06-26. It adds optional NGL axes, hidden by default, and a
+`Default view` action that orients x to the right, y upward, and z out of the
+screen. The implementation uses `NGLWidget.control.orient` and was manually
+tested with nglview 3.0.8 and 4.0.1.
+
+[`aiidalab-widgets-base#767`](https://github.com/aiidalab/aiidalab-widgets-base/pull/767)
+merged on 2026-06-25 and restored the two intended SMILES-import modes. With
+`add_auxiliary_cell=True`, the default, the cell is created before the generated
+molecule is centered. With it false, no cell is added and RDKit coordinates are
+left untouched. The regression came from centering in ASE's empty/default cell
+and adding the auxiliary cell only afterward.
+
+The representation work is split into a dependency chain so each behavior can
+be reviewed independently:
+
+- Open
+  [`#766`](https://github.com/aiidalab/aiidalab-widgets-base/pull/766)
+  fixes imported `_aiidalab_viewer_representation_*` arrays. It uses the local
+  incoming `style_id`, rather than stale viewer state, and iterates over a copied
+  array-name list so unknown arrays can be removed safely.
+- Open
+  [`#768`](https://github.com/aiidalab/aiidalab-widgets-base/pull/768)
+  encodes the display style in extxyz-safe array names such as
+  `_aiidalab_viewer_representation_spacefill_r3_element_<token>`. Per-atom
+  masks retain the historical `1` included / `-1` excluded convention. The
+  uniqueness token permits multiple selections with the same style. Opaque
+  historical names remain loadable with the old default style and are not
+  renamed merely by viewing a structure.
+- Open
+  [`#769`](https://github.com/aiidalab/aiidalab-widgets-base/pull/769)
+  loads representation masks from stored AiiDA node extras and removes stale
+  rows when the viewed structure changes.
+- Open
+  [`#770`](https://github.com/aiidalab/aiidalab-widgets-base/pull/770)
+  writes JSON-safe representation masks to `StructureData`/`CifData` extras.
+  `Store representations` updates an existing stored node, while
+  `Store in AiiDA` stores both a new structure and its current representation
+  masks. It also makes `StructureData` the explicit default when no data type
+  was selected.
+
+The scientific automatic assignment remains app-specific. Open surfaces
+[`#297`](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/297)
+uses LowDimFinder-derived molecule membership to display molecule atoms as
+ball-and-stick and all non-molecule atoms as spacefill, while generating the
+same encoded style IDs as widgets-base. Manual tests covered encoded XYZ
+imports, extras store/reload, and switching from representation-rich structures
+to plain structures without retaining empty or stale rows.
+
 ### QE app compatibility work
 
 [`aiidalab-qe#1512`](https://github.com/aiidalab/aiidalab-qe/pull/1512)
@@ -167,6 +218,33 @@ completed two `PpCalculation` and two cube-resizing `PythonJob` processes with
 Python 3.12.11, AiiDA 2.8.0, and AiiDAlab 26.5.2. App-card metadata problems,
 such as a missing `logo`, are a separate packaging concern and must not be mixed
 into this workflow/API PR.
+
+### PythonJob entry-point masking
+
+Open [`aiida-core#7191`](https://github.com/aiidateam/aiida-core/issues/7191)
+documents an entry-point collision that can make valid AiiDA dictionary nodes
+look corrupted after export/import. In an AiiDA 2.6.3 environment with
+`aiida-pythonjob` 0.1.8, `orm.Dict`, `DataFactory("dict")`,
+`DataFactory("core.dict")`, and `DataFactory("pythonjob.builtins.dict")`
+resolved to the same Python class, but newly stored nodes were stamped with
+`data.pythonjob.builtins.dict.Dict.`. The reverse class-to-entry-point lookup
+selected the first alias registered for that class, so the PythonJob alias
+masked the core `core.dict` entry point.
+
+The archive process does not create the wrong type: it faithfully copies the
+already stored `node_type` string. Importing such an archive without the old
+alias plugin can then load the node as generic `Data`, making methods such as
+`get_dict()` disappear. Similar historical aliases may use
+`builtins.*`, `workgraph.builtins.*`, or `pythonjob.builtins.*`.
+
+PythonJob removed the aliases in version 0.4.4
+([`aiida-pythonjob#57`](https://github.com/aiidateam/aiida-pythonjob/pull/57)),
+so PythonJob >=0.4.4 is the environment-level safeguard for new runs. App or
+workflow code cannot force a safe core `node_type` while an installed plugin
+masks the same class. There is no supported repair for already stamped
+databases or archives yet; do not rewrite immutable nodes or apply ad-hoc SQL.
+Track the upstream discussion for core-entry-point precedence and an explicit
+archive migration/remapping path.
 
 The companion Daint Bader deployment was kept separate in merged
 [`aiidalab-alps-files#8`](https://github.com/nanotech-empa/aiidalab-alps-files/pull/8),
@@ -359,6 +437,10 @@ links. Remove only literal duplicate links.
 - A PR body can become stale after maintainer commits. Re-read the actual
   dependency diff before merge, especially for Git requirements and supposedly
   exact pins.
+- A node whose Python class prints as `aiida.orm.Dict` can still carry a
+  plugin-owned `node_type`. When methods disappear after archive import, inspect
+  both `type(node)` and `node.node_type`, then audit installed `aiida.data`
+  entry points before adding viewer-side compatibility code.
 
 ## Open Follow-Ups
 
@@ -375,6 +457,9 @@ links. Remove only literal duplicate links.
 - Finish the focused surfaces LowDimFinder correction in PR #309.
 - Revisit `aiidalab-home#156` only if personal Docker-image testing is still
   needed.
+- Audit production AiiDA 2.6.3 profiles and archives created with PythonJob
+  0.1-0.3 for masked core data-node types, and follow `aiida-core#7191` for a
+  supported migration path. Do not repair them manually.
 - Before merging any stacked EMPA series, verify every intermediate PR against
   its declared base and then verify the complete stack.
 
@@ -396,3 +481,6 @@ links. Remove only literal duplicate links.
   vibroscopy compatibility outcomes, the focused LowDimFinder correction,
   NEB trait-link semantics, and the provenance-preserving design for generated
   vibrational structures from the long-running development chat.
+- **2026-07-30:** Added the NGL orientation and representation
+  serialization/persistence PR chain, the surfaces AutoRep boundary, and the
+  PythonJob core-entry-point masking diagnosis from `aiida-core#7191`.

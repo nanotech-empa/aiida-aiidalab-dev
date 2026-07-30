@@ -105,10 +105,18 @@ blindly reusing the supercell allocation.
   removed from the user-facing viewer.
 - Very weak localized defect states can disappear under linear intensity
   scaling; density normalization/intensity controls are required.
-- PNG export is present. Draft
+- PNG and SVG export are generated from the exact Matplotlib figure shown in
+  the viewer. Draft
   [`app PR #3`](https://github.com/nanotech-empa/aiidalab-empa-qe-postprocess/pull/3)
-  adds publication-oriented SVG export with editable text and a rasterized
-  density layer.
+  adds publication controls for figure width/height, rasterization DPI,
+  legend visibility, and primitive-reference line width. SVG text remains
+  editable (`svg.fonttype = none`); axes, labels, reference lines, and legends
+  remain vector, while the dense spectral-density layer is intentionally
+  rasterized to keep the file practical.
+- Jupyter downloads must use the server file route
+  `/files/apps/aiidalab-empa-qe-postprocess/results/...`, not an app-relative
+  URL. The latter created empty downloads even though the export file itself
+  was valid.
 
 ## Validation and Resolved Bugs
 
@@ -155,8 +163,13 @@ dependency metadata.
 
 App PR #1 is merged. Draft
 [`#2`](https://github.com/nanotech-empa/aiidalab-empa-qe-postprocess/pull/2)
-adds missing package requirements and depends on workflow PR #208. Draft #3 is
-stacked on #2.
+adds missing package requirements and depends on workflow PR #208. Draft
+[`#3`](https://github.com/nanotech-empa/aiidalab-empa-qe-postprocess/pull/3)
+is stacked on #2 and contains the publication export controls. On 2026-07-30,
+manual testing confirmed that legend and reference-line controls affect both
+the displayed figure and the downloaded SVG, and that SVG download works after
+the Jupyter file-route correction. Focused validation also passed module
+compilation/import, Ruff, and `git diff --check`.
 
 For the broader AiiDAlab QE ecosystem, the remembered NumPy 2 compatibility
 issue discussed in July 2026 was
@@ -187,3 +200,6 @@ workflow or QE physics.
   widgets-base #734.
 - **2026-07-30:** Corrected the BandUPpy None-guard history against release
   1.0.0 and recorded the spectral-density and diagnostic-overlay design.
+- **2026-07-30:** Recorded the tested publication SVG design, viewer/export
+  identity, legend and reference-line controls, and the Jupyter download-route
+  fix in stacked app PR #3.

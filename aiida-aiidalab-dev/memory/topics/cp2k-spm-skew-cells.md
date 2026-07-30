@@ -75,6 +75,48 @@ they were not durable provenance. The durable outcomes are:
   did not transfer the file. Keep this as an app download-path issue, not a
   CP2K workflow issue.
 
+## OT Band Gaps and PDOS Energy References
+
+Open [`aiida-cp2k#230`](https://github.com/aiidateam/aiida-cp2k/pull/230)
+fixes a parser error introduced by treating the occupied OT eigenvalue list as
+if it also contained the LUMO. CP2K OT output prints occupied and lowest
+unoccupied subspaces in separate blocks. The parser now retains occupied values
+in `eigen_spin*_au`, stores the separate unoccupied values in
+`unoccupied_eigen_spin*_au`, and distinguishes two gap concepts:
+
+- `bandgap_spin*_au` uses CP2K's printed HOMO-LUMO gap when available. If CP2K
+  did not print one, the electron-count gap is the fallback.
+- `eigenvalue_homo_spin*_au`, `eigenvalue_lumo_spin*_au`, and
+  `eigenvalue_bandgap_spin*_au` describe the frontier selected from the known
+  electron count across the occupied and unoccupied lists. This remains
+  meaningful when smearing causes nominally unoccupied electron-count states to
+  appear in CP2K's occupied-subspace block.
+
+If neither a CP2K-printed gap nor an actual LUMO is available, the gap remains
+absent rather than silently using an occupied-occupied spacing. A disagreement
+between CP2K's printed gap and the electron-count gap produces a non-fatal
+warning. For RKS output the printed
+spin-1 gap is mirrored to spin 2. The redundant raw printed-gap list was
+removed; per-spin fields remain.
+
+Open surfaces
+[`#288`](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/288)
+uses one common energy reference for both spin channels and takes automatic
+frontier data from the full-system OT calculation, not the optional
+molecule-only diagonalization. The reference is the midpoint between the
+highest HOMO across spin channels and the first parsed LUMO from either channel
+that lies above that HOMO. Legacy calculations without explicit unoccupied
+eigenvalues warn, fall back to the highest HOMO, and offer a manual reference
+override. PDOS and orbital viewers state the reference convention and available
+frontier values.
+
+Open surfaces
+[`#298`](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/298)
+adds a projection-style selector to the PDOS viewer: filled orbital-projection
+areas remain the default, while line-only mode uses the same color convention.
+Optional y-min/y-max controls override density-axis limits; empty fields retain
+the existing automatic range. Ordinary PDOS/TDOS plotting is unchanged.
+
 ## Reactions App Decisions
 
 The reactions interface was split conceptually into separate ReplicaChain and
@@ -165,6 +207,8 @@ reuse; do not infer code contents from the label alone.
   workflow; keep atom identity/order validation mandatory before submission.
 - Re-check surfaces ZIP download actions in nbclassic after any viewer/download
   helper changes.
+- Finish review of `aiida-cp2k#230`, then verify new and legacy PDOS energy
+  references against full-system OT outputs with and without smearing.
 - Audit and implement HRSTM skewed-grid support separately.
 - Finish surfaces PR #300 review and remove the tool-centered branch name in
   future follow-up branches.
@@ -178,3 +222,6 @@ reuse; do not infer code contents from the label alone.
 - **2026-07-30:** Added durable notes from the Python 3.12/AiiDA 2.8 surfaces
   compatibility session: WFN restart lookup, SPM workflow testing, PPAFM setup,
   reactions-app split, NEB replica validation, and resource-helper decisions.
+- **2026-07-30:** Added the OT occupied/unoccupied parser contract from
+  `aiida-cp2k#230` and the shared-spin PDOS/orbital reference policy from
+  surfaces #288.
