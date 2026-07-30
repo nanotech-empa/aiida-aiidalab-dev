@@ -44,6 +44,66 @@ Key implementation decisions:
 HRSTM contains additional rectangular-grid assumptions and is not yet claimed
 to support the complete skewed-cell path.
 
+## Python 3.12/AiiDA 2.8 Surfaces Compatibility Notes
+
+During the early Python 3.12/AiiDA 2.8 surfaces-app port, CP2K geometry
+optimization and the SPM family of workflows were tested through the app in the
+real AiiDAlab container. Local PKs from that session are intentionally omitted;
+they were not durable provenance. The durable outcomes are:
+
+- Geometry optimization needed an AiiDA 2.8 audit of `BaseRestartWorkChain`
+  behavior. Future unhandled CP2K failures should preferably pause the process
+  when user intervention can make scientific sense, instead of blindly aborting.
+- Wavefunction restart discovery must tolerate generating workchains that do not
+  expose a direct `inputs.code` link. The surfaces WFN lookup was adjusted after
+  a failure in `structure_available_wfn()` and then re-tested by launching a
+  workflow whose input geometry came from a previous geometry optimization; the
+  existing wavefunction was found and reused.
+- STM, PDOS, AFM, and orbital SPM workflows were each manually exercised after
+  the compatibility patches. The SPM submission notebooks were also checked for
+  WFN-restart handling.
+- PPAFM support requires the `ppafm` Python package plus an AiiDA code label
+  such as `ppafm@localhost` whose executable wrapper is `run_afm.sh`/
+  `run_ppafm.sh` from `aiidalab-alps-files`, with calc job plugin
+  `nanotech_empa.afm`. Verify the exact wrapper path and executable name in the
+  target installation.
+- The surfaces home page notebook launcher icons were refreshed, while
+  `handle_cube_files` was kept as an internal/helper notebook rather than a
+  top-level app entry.
+- The STM result ZIP download bug was diagnosed in the app/viewer layer: the zip
+  file could be created, but the download action opened a new browser tab and
+  did not transfer the file. Keep this as an app download-path issue, not a
+  CP2K workflow issue.
+
+## Reactions App Decisions
+
+The reactions interface was split conceptually into separate ReplicaChain and
+NEB flows because the shared notebook had become too ambiguous. ReplicaChain was
+manually re-tested after the split and the result visualizer ordering was fixed
+so replicas display in path order rather than arbitrary AiiDA/link order.
+
+For both ReplicaChain and NEB, add the same `keep periodic` option used by the
+geometry-optimization app. Molecular systems may otherwise be automatically
+placed into a larger nonperiodic cell with the Martyna-Tuckerman Poisson solver;
+that is sometimes excessive, so users need a way to preserve the original cell
+and `PERIODIC XYZ`.
+
+NEB input preparation should treat the initial structure as immutable once
+selected unless the user explicitly resets it. The refined UI design asks for
+the final replica first, then lets users define intermediate replicas either by
+node identifier/current visualized structure or by interpolation between neighboring defined
+replicas with coefficient in the open interval between the references. The app
+must check every replica pair for atom count, species sequence, and atom order:
+atoms may move, but their identity/order must not change along the path. The
+replica-distance table should update as replicas are defined and each row should
+be showable in the viewer.
+
+NEB resources need explicit user help because CP2K distributes replicas across
+replica groups. A useful UI helper should show, for example, that 12 replicas
+can be divided into three replica groups so each group handles four replicas,
+and should display the resulting nodes/tasks per individual replica from the
+user's total node and MPI-task inputs.
+
 ## Validation Performed
 
 - The standard orthogonal benzene reference produced identical HOMO/LUMO cube
@@ -101,6 +161,10 @@ reuse; do not infer code contents from the label alone.
 - Review the vacuum-slice diagnostic commits carefully before merge so guards do
   not hide invalid physical setup.
 - Complete real STM, orbital, mixed s/p-tip, and spin-polarized comparisons.
+- Continue NEB UI validation after the refined endpoint/intermediate-replica
+  workflow; keep atom identity/order validation mandatory before submission.
+- Re-check surfaces ZIP download actions in nbclassic after any viewer/download
+  helper changes.
 - Audit and implement HRSTM skewed-grid support separately.
 - Finish surfaces PR #300 review and remove the tool-centered branch name in
   future follow-up branches.
@@ -111,3 +175,6 @@ reuse; do not infer code contents from the label alone.
 
 - **2026-07-30:** Initial import; PR state and ionization/extrapolation code path
   re-verified.
+- **2026-07-30:** Added durable notes from the Python 3.12/AiiDA 2.8 surfaces
+  compatibility session: WFN restart lookup, SPM workflow testing, PPAFM setup,
+  reactions-app split, NEB replica validation, and resource-helper decisions.
