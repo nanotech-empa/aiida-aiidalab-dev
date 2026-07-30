@@ -1,7 +1,7 @@
 interface:
   display_name: "AiiDA/AiiDAlab Dev"
-  short_description: "Operational playbook for EMPA AiiDA work"
-  default_prompt: "Use $aiida-aiidalab-dev to work carefully on AiiDA, AiiDAlab, QE post-processing, CP2K SPM, and Daint development tasks."
+  short_description: "AiiDA development and shared living memory"
+  default_prompt: "Use $aiida-aiidalab-dev for careful AiiDA/AiiDAlab development, or say `update live memory` to curate the current chat."
 
 policy:
   allow_implicit_invocation: true
