@@ -17,7 +17,8 @@ commit hashes, versions, and AiiDA UUIDs, and it must be checked against current
 repository and runtime state before mutable facts are reused.
 
 With the skill installed, `update live memory` triggers an initial import or an
-incremental update of the current chat.
+incremental update of the current chat. `check live memory` activates read-only
+memory context for a question.
 
 ## Install
 

@@ -1,7 +1,7 @@
 interface:
   display_name: "AiiDA/AiiDAlab Dev"
   short_description: "AiiDA development and shared living memory"
-  default_prompt: "Use $aiida-aiidalab-dev for careful AiiDA/AiiDAlab development, or say `update live memory` to curate the current chat."
+  default_prompt: "Use $aiida-aiidalab-dev for careful AiiDA/AiiDAlab development. Say `update live memory` to curate a chat or `check live memory` to query the shared record."
 
 policy:
   allow_implicit_invocation: true

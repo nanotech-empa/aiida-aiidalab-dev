@@ -1,8 +1,8 @@
 # AiiDA/AiiDAlab Living Memory
 
-## Command Trigger
+## Command Triggers
 
-In a chat using the installed `aiida-aiidalab-dev` skill, say:
+To create or incrementally update memory, say:
 
 > update live memory
 
@@ -10,6 +10,14 @@ The command performs either an initial import or an incremental update. For an
 incremental update, it records only information that is new, corrected,
 superseded, or newly verified. The full fallback instruction is in
 [PORT_CHAT_PROMPT.md](PORT_CHAT_PROMPT.md).
+
+To query memory without changing it, say:
+
+> check live memory
+
+When used alone, the next question is answered in memory-query mode. It can
+also be used inline as `check live memory: <question>`. Relevant mutable facts
+are re-verified before being presented as current.
 
 This directory is the durable, shared memory for development sessions across
 the EMPA AiiDA/AiiDAlab ecosystem.
