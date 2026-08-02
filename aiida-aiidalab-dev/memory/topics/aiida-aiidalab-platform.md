@@ -1,8 +1,8 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-07-30
-- **Last verified:** 2026-07-30
+- **Last updated:** 2026-08-02
+- **Last verified:** 2026-08-02
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md)
 
 ## Verified Runtime Baseline
@@ -218,6 +218,58 @@ completed two `PpCalculation` and two cube-resizing `PythonJob` processes with
 Python 3.12.11, AiiDA 2.8.0, and AiiDAlab 26.5.2. App-card metadata problems,
 such as a missing `logo`, are a separate packaging concern and must not be mixed
 into this workflow/API PR.
+
+### `cp2k-output-tools` release gap and dependency topology
+
+The NumPy 2 conflict and downstream use of `cp2k-output-tools` were re-checked
+on 2026-08-02. Published PyPI release 0.5.0 is from 2021 and declares
+`numpy = "^1.19"`, excluding NumPy 2. The protected default branch is
+`develop`, not `master`; at
+[`403cc709`](https://github.com/cp2k/cp2k-output-tools/commit/403cc70966d7284d9f71f56b8cd2ae08f969fa62)
+its metadata permits `numpy>=1.19,<3`. The branch was inspected but not tested
+in this session, so this verifies dependency resolution metadata, not complete
+runtime compatibility. The repository is not archived, but recent open updates
+are mostly automated and no release contains the NumPy 2 constraint.
+
+[`cp2k-output-tools#58`](https://github.com/cp2k/cp2k-output-tools/issues/58)
+was opened by Edan Bainglass on 2026-07-28. The AI user posted the verified
+dependency summary and offered to own EMPA-side changes and testing in
+[`comment 5156658141`](https://github.com/cp2k/cp2k-output-tools/issues/58#issuecomment-5156658141).
+The agreed plan is conditional: if no release is made, use downstream
+detachment rather than describing an unavailable release as preferred.
+
+The verified map is:
+
+- `aiidalab-qe -> aiida-bader -> aiida-cp2k -> cp2k-output-tools`.
+  `aiida-bader` installs as a stable QE property plugin and unconditionally
+  requires `aiida-cp2k`, but registered workflow `bader.qe` does not use CP2K.
+  The only `aiida_cp2k` source import is in the separate CP2K-Bader WorkGraph,
+  so CP2K can become an optional extra for QE-only installations.
+- Xing Wang (`superstar54`) implemented a real CP2K-Bader prototype, not just
+  an untested stub. Commit
+  [`7765109`](https://github.com/aiidaplugins/aiida-bader/commit/7765109dadc14b192d57a0a17b10e9d07fc8dcda)
+  added the first working WorkTree and a documented completed CP2K H2O example;
+  [`9de107e`](https://github.com/aiidaplugins/aiida-bader/commit/9de107e3a8a836a1fa708432f2cb9a6183217f8a)
+  migrated it to WorkGraph. The current package registers only `bader.qe` as
+  a workflow entry point, and meaningful automated CP2K coverage was not found.
+  This supersedes the earlier tentative “experimental stub” characterization.
+- `aiidalab-empa-surfaces` has no direct use; the chain is
+  `aiidalab-empa-surfaces -> aiida-nanotech-empa -> aiida-cp2k ->
+  cp2k-output-tools`. `aiida-nanotech-empa` genuinely needs `aiida-cp2k` for
+  production CP2K workflows, so removing `aiida-cp2k` downstream is unsafe.
+- `aiida-cp2k` uses `cp2k-output-tools` directly only for XYZ
+  positions/forces trajectory parsing inherited by base/advanced parsers and
+  `parse_iter` in `Cp2kToolsParser`. EMPA selects advanced/custom parsers,
+  not `Cp2kToolsParser`, but trajectory workflows can still exercise the XYZ
+  path. The dependency is narrow, not unused.
+
+If no release is made: make `aiida-cp2k` an optional extra in `aiida-bader`;
+temporarily use an exact tested `cp2k-output-tools/develop` commit for EMPA,
+never an unpinned branch; and pursue the durable fix in `aiida-cp2k` by
+replacing/internalizing the XYZ parser and retaining `cp2k-output-tools` only
+as an optional extra for `Cp2kToolsParser`. Before that parser change, validate
+trajectory ordering, step IDs, energies, forces, units, and restart/duplicate
+frame behavior. The AI user will own EMPA-side adaptation and validation.
 
 ### PythonJob entry-point masking
 
@@ -444,6 +496,10 @@ links. Remove only literal duplicate links.
 
 ## Open Follow-Ups
 
+- Monitor `cp2k-output-tools#58`. If no release appears, prepare the focused
+  `aiida-bader` optional-CP2K change and EMPA exact-commit validation.
+- Propose durable `aiida-cp2k` detachment only with XYZ trajectory-semantics
+  tests and a clear optional-extra contract for `Cp2kToolsParser`.
 - Fix the standalone CP2K unfolding viewer in surfaces PR #284.
 - Continue splitting `aiidalab-qe#1512` according to review feedback.
 - Inspect and test the already advanced `aiida-core-2.8-py39` branch in a real
@@ -465,6 +521,9 @@ links. Remove only literal duplicate links.
 
 ## Update History
 
+- **2026-08-02:** Verified the `cp2k-output-tools` NumPy 2 release gap and
+  QE/Bader and EMPA/CP2K dependency map; corrected CP2K-Bader history; recorded
+  the no-release fallback, EMPA ownership, and posted upstream comment.
 - **2026-07-30:** Initial import from the long-running AiiDA/AiiDAlab development
   chat; current runtime and mutable PR states were re-checked.
 - **2026-07-30:** Added widgets-base #734 as the remembered NumPy 2/Bokeh
