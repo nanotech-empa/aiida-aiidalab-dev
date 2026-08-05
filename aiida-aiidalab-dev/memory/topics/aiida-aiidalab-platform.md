@@ -1,8 +1,8 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-08-02
-- **Last verified:** 2026-08-02
+- **Last updated:** 2026-08-05
+- **Last verified:** 2026-08-05
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md)
 
 ## Verified Runtime Baseline
@@ -308,12 +308,33 @@ wrapper syntax. This setup was intentionally split from CP2K unfolding setup
 PR #7.
 
 [`aiidalab-qe-muon#85`](https://github.com/aiidalab/aiidalab-qe-muon/pull/85)
-remains open and clean as of 2026-07-30. It ports the three nested polarization
-WorkGraphs from removed `graph_builder`/`TaskPool.workgraph.pythonjob` APIs to
-the current `task.graph` API with explicit output namespaces, while preserving
-the scientific routines and output hierarchy. The focused graph-construction
-test and a complete local silicon polarization graph succeeded with Python
-3.12.11, AiiDA 2.8.0, NumPy 2.5.1, and PythonJob 0.5.2.
+remains open and mergeable as of 2026-08-05 at commit
+`5745ac155e798249062d26d1b4d88db3a54cfa6b`. It ports the three nested
+polarization WorkGraphs from removed `graph_builder`/
+`TaskPool.workgraph.pythonjob` APIs to the current `task.graph` API with
+explicit output namespaces, while preserving the scientific routines and
+output hierarchy.
+
+Correct an earlier validation claim: the successful QE-app smoke calculation
+only exercised `FindMuonWorkChain`; it never called polarization or
+`MultiSites`. A separately successful standalone `MultiSites` calculation
+proved that the nested graph could run, but did not test the parent
+`ImplantMuonWorkChain` -> `WorkGraphEngine` submission boundary. At that
+boundary, submitting only `workgraph.to_dict()` omitted the dynamic
+`graph_inputs`; WorkGraph restoration then replaced the embedded inputs with an
+empty namespace and failed on structure key `"0"`. Edan's commit above changes
+`compute_polarization()` to submit `workgraph.to_engine_inputs(metadata=...)`,
+which includes `workgraph_data`, `graph_inputs`, and `tasks`.
+
+The correction was validated locally with Python 3.12.11, AiiDA 2.8.0,
+PythonJob 0.5.2, and WorkGraph 0.8.1 at commit `a3c83ba`: a focused regression
+test failed before the fix because `graph_inputs` was absent and passed after
+it; the existing and new focused tests both passed. A real reduced F-H parent
+workflow then completed through polarization. A separate two-site graph
+preserved both structure keys and launched both site tasks, proving the dynamic
+namespace fix; its later missing-isotope failure for the chosen H-Si structures
+was a scientific-input outcome, not the submission bug. The regression test is
+still a local, uncommitted change and should be added to the PR.
 
 Muon has two unusual source dependencies that require explicit explanation:
 
@@ -489,6 +510,10 @@ links. Remove only literal duplicate links.
 - A PR body can become stale after maintainer commits. Re-read the actual
   dependency diff before merge, especially for Git requirements and supposedly
   exact pins.
+- A standalone WorkGraph success does not validate submission through a parent
+  WorkChain. When submitting `WorkGraphEngine`, use
+  `workgraph.to_engine_inputs(...)`; passing only `workgraph.to_dict()` can let
+  restoration replace dynamic `graph_inputs` with an empty namespace.
 - A node whose Python class prints as `aiida.orm.Dict` can still carry a
   plugin-owned `node_type`. When methods disappear after archive import, inspect
   both `type(node)` and `node.node_type`, then audit installed `aiida.data`
@@ -506,8 +531,9 @@ links. Remove only literal duplicate links.
   Python 3.9/AiiDA 2.8 environment before opening its focused PR.
 - Continue the EMPA compatibility audit with current branch/PR state rather than
   relying on local PKs or the older metadata-only compatibility commits.
-- Finish the muon WorkGraph review after aligning its Git dependency rationale
-  with the actual requirement and re-running the real nested graph.
+- Add the local muon parent-submission regression test to PR #85, align the Git
+  dependency rationale with the actual requirement, and test the combined
+  LiF path or obtain reviewer confirmation before merge.
 - Merge/release the focused `aiida-vibroscopy#115` backend fix, then verify that
   the released backend used by the vibroscopy app contains it.
 - Finish the focused surfaces LowDimFinder correction in PR #309.
@@ -521,6 +547,11 @@ links. Remove only literal duplicate links.
 
 ## Update History
 
+- **2026-08-05:** Corrected the muon validation record: the QE-app smoke run did
+  not reach polarization, while standalone `MultiSites` did not cover the
+  parent submission boundary. Recorded the missing-`graph_inputs` root cause,
+  Edan's `to_engine_inputs()` fix, focused regression result, and successful
+  reduced parent-workflow validation.
 - **2026-08-02:** Verified the `cp2k-output-tools` NumPy 2 release gap and
   QE/Bader and EMPA/CP2K dependency map; corrected CP2K-Bader history; recorded
   the no-release fallback, EMPA ownership, and posted upstream comment.
