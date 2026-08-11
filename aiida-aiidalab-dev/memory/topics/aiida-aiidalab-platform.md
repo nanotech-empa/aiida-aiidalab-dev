@@ -1,8 +1,8 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-08-05
-- **Last verified:** 2026-08-05
+- **Last updated:** 2026-08-11
+- **Last verified:** 2026-08-11
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md)
 
 ## Verified Runtime Baseline
@@ -235,16 +235,22 @@ are mostly automated and no release contains the NumPy 2 constraint.
 was opened by Edan Bainglass on 2026-07-28. The AI user posted the verified
 dependency summary and offered to own EMPA-side changes and testing in
 [`comment 5156658141`](https://github.com/cp2k/cp2k-output-tools/issues/58#issuecomment-5156658141).
-The agreed plan is conditional: if no release is made, use downstream
-detachment rather than describing an unavailable release as preferred.
+As of 2026-08-11, the issue remains open and no `cp2k-output-tools` release
+contains the NumPy 2 metadata. Ole Schuett linked a wider CP2K discussion about
+revitalizing the project, but no output-tools maintainer response or release
+followed in the issue. The development version remains relevant evidence that
+the source line permits NumPy 2; it is not a published dependency solution.
 
 The verified map is:
 
-- `aiidalab-qe -> aiida-bader -> aiida-cp2k -> cp2k-output-tools`.
-  `aiida-bader` installs as a stable QE property plugin and unconditionally
-  requires `aiida-cp2k`, but registered workflow `bader.qe` does not use CP2K.
-  The only `aiida_cp2k` source import is in the separate CP2K-Bader WorkGraph,
-  so CP2K can become an optional extra for QE-only installations.
+- `aiidalab-qe -> aiida-bader -> aiida-cp2k -> cp2k-output-tools` was the
+  original indirect chain. Registered workflow `bader.qe` does not use CP2K,
+  and the only `aiida_cp2k` source import is in the separate CP2K-Bader
+  WorkGraph. Merged
+  [`aiida-bader#21`](https://github.com/aiidaplugins/aiida-bader/pull/21),
+  commit `1595b22322b691940b7448a70cf63cac601f5922`, made CP2K optional; published
+  [`aiida-bader` v0.2.0](https://github.com/aiidaplugins/aiida-bader/releases/tag/v0.2.0)
+  contains that change. The QE-only dependency blocker is therefore resolved.
 - Xing Wang (`superstar54`) implemented a real CP2K-Bader prototype, not just
   an untested stub. Commit
   [`7765109`](https://github.com/aiidaplugins/aiida-bader/commit/7765109dadc14b192d57a0a17b10e9d07fc8dcda)
@@ -263,13 +269,34 @@ The verified map is:
   not `Cp2kToolsParser`, but trajectory workflows can still exercise the XYZ
   path. The dependency is narrow, not unused.
 
-If no release is made: make `aiida-cp2k` an optional extra in `aiida-bader`;
-temporarily use an exact tested `cp2k-output-tools/develop` commit for EMPA,
-never an unpinned branch; and pursue the durable fix in `aiida-cp2k` by
-replacing/internalizing the XYZ parser and retaining `cp2k-output-tools` only
-as an optional extra for `Cp2kToolsParser`. Before that parser change, validate
-trajectory ordering, step IDs, energies, forces, units, and restart/duplicate
-frame behavior. The AI user will own EMPA-side adaptation and validation.
+The earlier exact-commit fallback for EMPA is superseded before adoption by a
+durable upstream implementation. Open
+[`aiida-cp2k#231`](https://github.com/aiidateam/aiida-cp2k/pull/231), commit
+`02ab68f61aa64af55c00f4f105ef6d689e2bb487`, vendors the small standard-library
+XYZ parser used by the base/advanced parser, adapted from MIT-licensed
+`cp2k-output-tools` commit `403cc709`. It removes the unconditional dependency
+and retains `cp2k-output-tools` behind `aiida-cp2k[output-tools]` for users who
+explicitly select `Cp2kToolsParser`. The added tests cover CP2K kind labels and
+signed coordinates, text/bytes/file inputs, preservation of duplicate restart
+step IDs, malformed atom counts, and a clear missing-extra error. The unchanged
+full suite passed 66 tests with Python 3.12, AiiDA 2.8.0, NumPy 2.5.1, and CP2K
+9.1; pre-commit and `pip check` also passed. All three parser entry points
+loaded. This is the intended EMPA dependency solution if reviewed and merged;
+no exact `develop` pin was introduced.
+
+The first #231 GitHub run exposed repository-wide CI infrastructure failures
+before its tests could execute. These were fixed separately, without changing
+or skipping tests, in open
+[`aiida-cp2k#232`](https://github.com/aiidateam/aiida-cp2k/pull/232), commit
+`7db5d3a7742ff4e472be878eb934156290574631`. It updates checkout, setup-python,
+and Docker actions; replaces retired `actions/cache@v2` and its temporary
+directory rotation with matrix-scoped Buildx `type=gha` caching; updates
+`pyupgrade` from 3.19.1 to Python-3.14-compatible 3.21.2; and repairs the Python
+and AiiDA intersphinx inventories while retaining Sphinx `-nW`. The AiiDA 2.4.3
+and 2.5.1 matrix is unchanged. On 2026-08-11, both matrix jobs, the strict docs
+job, and pre-commit.ci passed. An isolated combination of #231 and #232 also
+passed documentation and workflow linting, including the new `BlockIterator`
+inheritance reference.
 
 ### PythonJob entry-point masking
 
@@ -510,6 +537,13 @@ links. Remove only literal duplicate links.
 - A PR body can become stale after maintainer commits. Re-read the actual
   dependency diff before merge, especially for Git requirements and supposedly
   exact pins.
+- A retired GitHub Action can block every matrix job before tests execute. In
+  `aiida-cp2k#231`, `actions/cache@v2` caused this pattern; the focused fix was
+  current supported actions and native Buildx caching in #232, not test edits.
+  Also distinguish independent hosted-tool failures: `pyupgrade` 3.19.1
+  crashed under pre-commit.ci's Python 3.14.1, with the exact compatibility fix
+  first released in 3.21.1. Resolve Sphinx inventory warnings through valid
+  inventories rather than `nitpick_ignore` or disabling warnings-as-errors.
 - A standalone WorkGraph success does not validate submission through a parent
   WorkChain. When submitting `WorkGraphEngine`, use
   `workgraph.to_engine_inputs(...)`; passing only `workgraph.to_dict()` can let
@@ -521,10 +555,16 @@ links. Remove only literal duplicate links.
 
 ## Open Follow-Ups
 
-- Monitor `cp2k-output-tools#58`. If no release appears, prepare the focused
-  `aiida-bader` optional-CP2K change and EMPA exact-commit validation.
-- Propose durable `aiida-cp2k` detachment only with XYZ trajectory-semantics
-  tests and a clear optional-extra contract for `Cp2kToolsParser`.
+- Review and merge `aiida-cp2k#232`, then refresh #231 from current `main` and
+  rerun its checks. The red checks currently shown on #231 are the pre-fix CI
+  run and are not parser-test failures.
+- Review and merge `aiida-cp2k#231`, then verify the first release containing
+  it in the EMPA application dependency graph. Do not add a temporary
+  `cp2k-output-tools/develop` pin unless #231 is rejected and exact-commit
+  boundary testing is performed.
+- Continue monitoring `cp2k-output-tools#58` for a release or maintenance
+  revival, but it no longer blocks QE with `aiida-bader>=0.2.0` and will no
+  longer block standard `aiida-cp2k` parsing if #231 is merged.
 - Fix the standalone CP2K unfolding viewer in surfaces PR #284.
 - Continue splitting `aiidalab-qe#1512` according to review feedback.
 - Inspect and test the already advanced `aiida-core-2.8-py39` branch in a real
@@ -547,6 +587,11 @@ links. Remove only literal duplicate links.
 
 ## Update History
 
+- **2026-08-11:** Re-verified the open output-tools issue and recorded the
+  completed `aiida-bader` v0.2.0 optionalization, the tested `aiida-cp2k#231`
+  parser vendoring/optional-extra implementation, and the separate fully green
+  CI repair in #232. Marked the temporary exact-development-commit plan as
+  superseded before adoption and recorded the required merge/retest order.
 - **2026-08-05:** Corrected the muon validation record: the QE-app smoke run did
   not reach polarization, while standalone `MultiSites` did not cover the
   parent submission boundary. Recorded the missing-`graph_inputs` root cause,
