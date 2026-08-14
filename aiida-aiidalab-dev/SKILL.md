@@ -42,6 +42,7 @@ Read only the reference needed for the current task:
 - CP2K STM/STS, skewed cells, cubes, and visualization assumptions: `references/cp2k-spm-tools.md`.
 - Quantum ESPRESSO `pp.x`, QE property-plugin integration, PythonJob, Critic2, and post-processing viewers: `references/aiidalab-qe-pp.md`.
 - Daint/ALPS codes, wrappers, uenvs, and scheduler cleanup: `references/daint-alps.md`.
+- Localhost CP2K, Bader, STM/overlap/unfolding, PPAFM, and cubehandler codes for fast container development: `references/local-development-codes.md`.
 - GitHub branches, draft PRs, comments, reviewers, and CI: `references/github-prs.md`.
 
 ## Living Memory
