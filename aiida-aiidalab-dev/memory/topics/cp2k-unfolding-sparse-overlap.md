@@ -1,8 +1,8 @@
 # CP2K Unfolding and Sparse Overlap
 
 - **Status:** Sparse overlap CLI merged; unfolding migration and workflow stack remain under review
-- **Last updated:** 2026-07-30
-- **Last verified:** 2026-07-30
+- **Last updated:** 2026-08-14
+- **Last verified:** 2026-08-14
 - **Related topics:** [platform](aiida-aiidalab-platform.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md)
 
 ## Repository Ownership
@@ -190,6 +190,30 @@ Do not silently replace that exact ref with a branch or Git HEAD. After the
 production release, replace the source override with the released entry point
 and revalidate the wrapper and code registration.
 
+## Surfaces 2.0.0a0 Preview Deployment
+
+The nonofficial Surfaces alpha integrates the later CP2K SPM/unfolding work at
+exact `cp2k-spm-tools` commit
+`8bb2a13fd73af12c7ee5ec1eb688a3b07ed89276`. Its ALPS configuration is commit
+`fadab8cb92fe947b0fd8aa473cb5aaf909073983` on branch
+`integration/surfaces-v2.0.0a0`. It creates isolated preview codes rather than
+reusing or overwriting the production PR #24 setup:
+
+- `overlap-surfaces-v2.0.0a0-8bb2a13`
+- `cp2k-unfolding-surfaces-v2.0.0a0-8bb2a13`
+
+The remote checkout is detached at the exact source commit under
+`/users/<cscsuser>/src/cp2k-spm-tools-surfaces-v2.0.0a0`, and the wrapper names
+also carry the preview suffix. The setup app commit
+`581d66dab1b77f3986248fd8af4a2e099e11c6a3` defaults to that ALPS branch, but
+the UI selects a moving branch, not an immutable commit. Before setup, require
+the displayed config revision to begin `fadab8cb92fe`; stop if it has moved.
+
+This preview is an integration vehicle while the normal unfolding PRs remain
+under review. It must not become the production setup accidentally, and its
+existence does not remove the need to finish the focused PRs, releases, and
+production wrapper migration described above.
+
 ## Open Follow-Ups
 
 - Merge PR #30, then rebase/adapt PR #24 to the consolidated API and rerun serial
@@ -206,6 +230,9 @@ and revalidate the wrapper and code registration.
   are finalized.
 
 ## Update History
+
+- **2026-08-14:** Recorded the exact, isolated overlap/unfolding deployment used
+  by the Surfaces `v2.0.0a0` preview and the mandatory ALPS branch-head check.
 
 - **2026-07-30:** Initial import; PR states and the final same-WFN comparison
   were verified.

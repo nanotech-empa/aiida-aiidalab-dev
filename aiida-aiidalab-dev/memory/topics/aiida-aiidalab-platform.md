@@ -1,8 +1,8 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-08-11
-- **Last verified:** 2026-08-11
+- **Last updated:** 2026-08-14
+- **Last verified:** 2026-08-14
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md)
 
 ## Verified Runtime Baseline
@@ -505,6 +505,92 @@ keep the explicit `structure_manager`, `replica = False`, and `neb = True`
 assignments because they select widget mode and are not replacements for the
 links. Remove only literal duplicate links.
 
+### Experimental Surfaces 2.0.0a0 integration stack
+
+An intentionally nonofficial integration stack was published on 2026-08-14 so
+experimentalists can test the complete Surfaces feature set while the focused
+upstream PRs continue through review. This is a reversible preview, not a
+replacement for the stacked PR process: normal repository tests and CI must not
+be changed or skipped merely to accommodate its cross-repository source pins.
+
+All participating repositories use the branch name
+`integration/surfaces-v2.0.0a0`. GitHub branch heads were re-verified on
+2026-08-14:
+
+| Repository | Owner | Exact preview commit |
+| --- | --- | --- |
+| `aiida-cp2k` | `cpignedoli` | `bc927019f7b63f7882e2f2f3b165d51312ce0bb3` |
+| `cp2k-spm-tools` | `nanotech-empa` | `8bb2a13fd73af12c7ee5ec1eb688a3b07ed89276` |
+| `aiidalab-widgets-base` | `cpignedoli` | `eb3672a7471f658371a38927d1563d78203ac028` |
+| `aiida-nanotech-empa` | `nanotech-empa` | `45c4307a9db39ac5debc7a2b87f0ad869a425c17` |
+| `aiidalab-alps-files` | `nanotech-empa` | `fadab8cb92fe947b0fd8aa473cb5aaf909073983` |
+| `aiidalab-empa-setup` | `nanotech-empa` | `581d66dab1b77f3986248fd8af4a2e099e11c6a3` |
+| `aiidalab-empa-surfaces` | `nanotech-empa` | `46d674f6364b8d0848afa1e51ec64da1c62ed915` |
+
+The Surfaces commit is tagged
+[`v2.0.0a0`](https://github.com/nanotech-empa/aiidalab-empa-surfaces/releases/tag/v2.0.0a0),
+and GitHub reported the release as a published prerelease on 2026-08-14. The
+annotated tag resolves to the same Surfaces commit. Its automatically listed
+`Source code (zip)` and `Source code (tar.gz)` assets are GitHub-generated
+archives of the tag, not separately uploaded application binaries.
+
+Dependency ownership is explicit and commit-pinned. Surfaces pins
+`aiida-nanotech-empa` at `45c4307` and the `smiles` extra of the widgets-base
+fork at `eb3672a7`; `aiida-nanotech-empa` pins the `aiida-cp2k` fork at
+`bc927019`. That `aiida-cp2k` revision is the tested optional-parser change from
+PR #231, so ordinary EMPA CP2K workflows no longer pull the released
+`cp2k-output-tools` unconditionally. The unreleased output-tools development
+line supports NumPy 2, but installing it is not required for this preview's
+ordinary parser path.
+
+The reproducible fresh-instance entry path is to install only the setup app and
+the Surfaces tag; their exact requirements pull the Python stack:
+
+```console
+aiidalab install --yes \
+  'aiidalab-empa-setup@git+https://github.com/nanotech-empa/aiidalab-empa-setup.git@581d66dab1b77f3986248fd8af4a2e099e11c6a3'
+aiidalab install --yes --pre \
+  'surfaces@git+https://github.com/nanotech-empa/aiidalab-empa-surfaces.git@v2.0.0a0'
+verdi daemon restart
+pip check
+```
+
+As of 2026-08-14, `aiidalab search --pre surfaces` still stopped at `v1.1.0`,
+so the direct Git-tag install is required until the registry indexes the alpha.
+Both direct app-install forms were previously accepted by `aiidalab install
+--dry-run` in the real instance. On a fresh instance, inspect the environment
+and existing AiiDA configuration first; do not compile CP2K or bootstrap
+unrelated toolchains.
+
+Before executing EMPA setup, verify that its default config branch is
+`integration/surfaces-v2.0.0a0` and that the displayed config revision begins
+`fadab8cb92fe`. The setup app currently selects a branch rather than an immutable
+config commit, so this head check is mandatory before each fresh deployment.
+The corresponding ALPS configuration pins `cp2k-spm-tools` at `8bb2a13` and
+creates separate preview STM, overlap, and unfolding labels containing
+`surfaces-v2.0.0a0`; it does not replace stable code labels. CP2K itself comes
+from the configured CSCS uenv and is not compiled locally. See the CP2K SPM and
+unfolding topics for the remote source and wrapper details.
+
+Validation completed before publication:
+
+- `aiida-cp2k`: 71 tests passed.
+- `cp2k-spm-tools`: 18 tests passed.
+- `aiida-nanotech-empa`: 43 tests passed with the intended preview
+  `cp2k-spm-tools`; its focused unit suite had 9 passes and mypy checked 65
+  source files cleanly.
+- `aiidalab-widgets-base`: 83 tests passed and 1 XPASS.
+- `aiidalab-empa-surfaces`: 52 tests passed.
+- `pip check`, wheel construction, remote-commit installation, app imports, and
+  entry-point smoke checks succeeded in the combined real AiiDAlab environment.
+
+The preview `aiida-nanotech-empa` branch CI has a known dependency mismatch: its
+unchanged legacy CI installs released `cp2k-spm-tools==1.5.0`, resulting in 38
+passes, 1 skip, and 4 STM/orbital failures. The same full suite passed locally
+when the intended preview commit was installed. This red branch CI must not be
+"fixed" by weakening tests or changing normal CI for the alpha; the focused PRs
+will carry their proper tests and dependencies through review.
+
 ## Failure Patterns Worth Remembering
 
 - Editable installation can appear successful while package discovery is wrong;
@@ -586,6 +672,11 @@ links. Remove only literal duplicate links.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-08-14:** Recorded the published, commit-pinned Surfaces `v2.0.0a0`
+  integration stack, fresh-instance installation and verification contract,
+  completed local validation, isolated preview-code policy, and known legacy-CI
+  dependency mismatch.
 
 - **2026-08-11:** Re-verified the open output-tools issue and recorded the
   completed `aiida-bader` v0.2.0 optionalization, the tested `aiida-cp2k#231`
