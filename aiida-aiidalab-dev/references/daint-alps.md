@@ -2,6 +2,10 @@
 
 ## Codes and Wrappers
 
+- This reference covers remote Daint/ALPS codes only. For fast calculations
+  executed inside the AiiDAlab container, use
+  `references/local-development-codes.md`. Do not reuse Daint wrapper paths,
+  uenv prepend text, or architecture-specific binaries for `localhost` codes.
 - SSH access to `daint.alps.cscs.ch` and other needed external computers is usually available from the AiiDAlab docker instance used for development. Verify access from the current container before assuming it works.
 - Use explicit suffixes for experimental codes, e.g. `-skew`, to avoid confusing them with production wrappers.
 - Verify each AiiDA code with `verdi code show` and `verdi code test`.

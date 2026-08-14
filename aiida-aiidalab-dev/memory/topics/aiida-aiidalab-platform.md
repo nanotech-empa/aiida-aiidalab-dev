@@ -572,6 +572,16 @@ creates separate preview STM, overlap, and unfolding labels containing
 from the configured CSCS uenv and is not compiled locally. See the CP2K SPM and
 unfolding topics for the remote source and wrapper details.
 
+Localhost codes for fast development are a separate configuration track from
+those Daint codes. A reproducible discovery, installation, registration, and
+validation procedure now lives in `references/local-development-codes.md`.
+The recorded local baseline was verified on 2026-08-14 with Python 3.12.11,
+AiiDA 2.8.0, and Linux `aarch64`; it must be re-checked for AiiDA 2.9 and for a
+different container architecture such as `x86_64`. In particular, never copy a
+compiled Bader binary between ARM64 and Intel/AMD containers, and do not compile
+CP2K when a suitable executable is already present in the image. HRSTM remains
+deliberately outside this local setup until its runtime is reviewed.
+
 Validation completed before publication:
 
 - `aiida-cp2k`: 71 tests passed.
