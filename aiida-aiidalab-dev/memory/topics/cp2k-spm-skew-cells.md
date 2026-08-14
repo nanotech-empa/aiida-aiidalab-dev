@@ -1,8 +1,8 @@
 # CP2K SPM Tools and Skewed Cells
 
 - **Status:** NumPy 2 support merged; skewed-cell implementation and viewer remain open
-- **Last updated:** 2026-07-30
-- **Last verified:** 2026-07-30
+- **Last updated:** 2026-08-14
+- **Last verified:** 2026-08-14
 - **Related topics:** [platform](aiida-aiidalab-platform.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [spin systems](spin-polarized-systems.md)
 
 ## Repository and PR State
@@ -196,6 +196,21 @@ including `stm-1.5.0-skew`, `overlap-1.5.0-skew`, and
 released codes. Verify wrapper paths, source commit, uenv, and computer before
 reuse; do not infer code contents from the label alone.
 
+The separate Surfaces `v2.0.0a0` preview uses
+`cp2k-spm-tools` commit `8bb2a13fd73af12c7ee5ec1eb688a3b07ed89276`,
+whose `integration/surfaces-v2.0.0a0` branch head was re-verified on 2026-08-14.
+The ALPS preview configuration checks out that commit detached into
+`/users/<cscsuser>/src/cp2k-spm-tools-surfaces-v2.0.0a0` and installs
+separate wrappers/codes, including label
+`stm-surfaces-v2.0.0a0-8bb2a13`. Stable SPM source directories, wrappers, and
+code labels remain untouched. The CP2K executable is supplied by the CSCS uenv;
+this preview does not justify compiling CP2K locally.
+
+The preview package test suite passed all 18 tests. This integration deployment
+is temporary and commit-pinned while the constituent SPM, parser, workflow, and
+viewer PRs remain independently reviewable. The full release/install contract
+and remaining pinned repositories are recorded in the platform topic.
+
 ## Open Follow-Ups
 
 - Rebase/retarget PR #21 onto current `main` and re-run its orthogonal and skewed
@@ -216,6 +231,10 @@ reuse; do not infer code contents from the label alone.
   repositories.
 
 ## Update History
+
+- **2026-08-14:** Added the exact `cp2k-spm-tools` commit, isolated Daint source
+  path/code-label policy, and validation used by the Surfaces `v2.0.0a0`
+  preview.
 
 - **2026-07-30:** Initial import; PR state and ionization/extrapolation code path
   re-verified.
