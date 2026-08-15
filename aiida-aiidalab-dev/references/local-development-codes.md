@@ -10,8 +10,9 @@ wrapper, architecture requirements, and smoke test have been reviewed.
 
 ## Compatibility Gate
 
-The baseline below was inspected on 2026-08-14 with Python 3.12.11,
-`aiida-core` 2.8.0, and a Linux `aarch64` AiiDAlab container. It is evidence,
+The empty-image bootstrap below was validated on 2026-08-14/15 with Python
+3.12.11, `aiida-core` 2.9.0, and a Linux `aarch64` Ubuntu 24.04 AiiDAlab
+container. It is evidence,
 not a promise that paths or commands will remain identical.
 
 Before applying this recipe in a new instance:
@@ -26,10 +27,12 @@ verdi computer show localhost
 verdi code create core.code.installed --help
 ```
 
-- Re-check the `verdi` help on AiiDA 2.9. CLI options, validation, profile
-  migration, or the `InstalledCode` API may differ from 2.8. Adapt the commands
-  to the installed version and record what changed; do not paste a 2.8 command
-  blindly.
+- On AiiDA 2.9 the process-control entry points are `core.rabbitmq` and
+  `core.zeromq`. An older profile containing the bare value `rabbitmq` fails
+  before the daemon starts. After inspecting the profile, migrate that stale
+  value with `verdi profile configure-broker core.zeromq --non-interactive
+  --force <profile>`, restart the daemon, and re-run `verdi status`. Do not
+  rewrite a profile whose broker is already healthy.
 - Treat `aarch64`/ARM64 and `x86_64`/Intel-AMD containers as different native
   environments. Never copy a compiled Bader, CP2K, MPI, or other native binary
   between them. Check the compiler target and linked libraries before use.
@@ -54,7 +57,25 @@ Use label and hostname `localhost`, transport `core.local`, scheduler
 `/home/jovyan/aiida_run`. Set the default processes per machine to the
 container's actual CPU budget, not blindly to the host's core count. Then run
 `verdi computer configure core.local localhost` and `verdi computer test
-localhost`. Re-check the command forms on AiiDA 2.9.
+localhost`. These command forms were also validated on AiiDA 2.9.
+
+### Empty Ubuntu Noble ARM64 image: packaged CP2K fallback
+
+The tested Ubuntu Noble ARM64 image had no `cp2k` package candidate, and conda-forge did not provide an ARM64 CP2K executable. The validated no-root fallback used the official signed Debian Bookworm ARM64 `cp2k=2023.1-2` and `cp2k-data=2023.1-2` packages plus their dependency closure, extracted under `/home/jovyan/opt/cp2k-2023.1-debian-arm64`. CP2K was not compiled.
+
+Use a temporary user-owned APT state, the official `debian-archive-keyring`, Bookworm main and security sources restricted to `arch=arm64` and `signed-by` that keyring, and `apt-get` with `Debug::NoLocking=1`, explicit temporary state/cache/config paths, `--download-only`, and `--no-install-recommends`. Extract every downloaded package with `dpkg-deb -x` into a new prefix. Never overlay an uninspected prefix or mix architectures.
+
+Raw extraction does not run `update-alternatives`. Confirm the ELF architecture, clean `ldd` output, `usr/bin/mpirun.openmpi`, and `usr/share/cp2k/dftd3.dat`. Add the prefix-local link `usr/bin/mpirun -> mpirun.openmpi`. Set `CP2K_DATA_DIR` to the directory that actually contains `dftd3.dat` (`.../usr/share/cp2k` here), not an assumed `.../data` subdirectory. The validated code prepend was:
+
+```sh
+export VECLIB_MAXIMUM_THREADS=1
+export OPAL_PREFIX=/home/jovyan/opt/cp2k-2023.1-debian-arm64/usr
+export PATH=/home/jovyan/opt/cp2k-2023.1-debian-arm64/usr/bin:$PATH
+export LD_LIBRARY_PATH=/home/jovyan/opt/cp2k-2023.1-debian-arm64/lib/aarch64-linux-gnu:/home/jovyan/opt/cp2k-2023.1-debian-arm64/usr/lib/aarch64-linux-gnu:/opt/conda/lib:${LD_LIBRARY_PATH:-}
+export CP2K_DATA_DIR=/home/jovyan/opt/cp2k-2023.1-debian-arm64/usr/share/cp2k
+```
+
+Run `mpirun -np 4 cp2k.psmp --version` before a workflow. A relocated PMIx package can print a harmless missing `/usr/lib/aarch64-linux-gnu/pmix2/share/pmix/help-pcompress.txt` diagnostic because that path was compiled in; in this validation the help file existed inside the prefix and the MPI calculation completed. Prefer normal image-build-time package installation where available.
 
 ## Localhost Is Not Daint
 
@@ -267,11 +288,11 @@ as durable identifiers.
 
 ## Observed 2026-08-14 Instance
 
-The established ARM64/AiiDA 2.8 instance had all eight non-HRSTM labels above.
+The fresh ARM64/AiiDA 2.9 instance had all eight non-HRSTM labels above.
 All eight passed `verdi code test` on 2026-08-14, which confirmed executable
 availability only.
 Its STM and overlap codes still pointed at `/opt/conda/bin/...`, while
 `command -v` for the pinned editable `cp2k-spm-tools` checkout resolved the
-corresponding commands under `/home/jovyan/.local/bin`. This is precisely why a
-fresh setup must resolve paths and inspect source provenance rather than copy
-the old code configuration verbatim.
+corresponding commands under `/home/jovyan/.local/bin`. CP2K and CubeHandler completed a real geometry-optimization path: work-chain UUID `0a113fd3-9be8-49d0-8040-f7eb3c9ac87e`, CP2K calculation UUID `7124e692-a4f1-443e-94f4-0bbaffe95a5b`, and CubeHandler UUID `41a8000c-69a9-4e33-bb1e-e28948d0f9b2`, all with exit status 0. A fresh setup must resolve paths, data, MPI, and source provenance rather than copy old code configuration.
+
+For optional publication tooling, install GitHub CLI with `conda install -y -c conda-forge gh`, authenticate interactively using `gh auth login --hostname github.com --git-protocol https --web`, and verify with `gh auth status`. The user handles the device URL and one-time code. Warn that the token can be stored as plain text in `~/.config/gh/hosts.yml` when no credential helper exists; never log or document it.

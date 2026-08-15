@@ -582,6 +582,8 @@ compiled Bader binary between ARM64 and Intel/AMD containers, and do not compile
 CP2K when a suitable executable is already present in the image. HRSTM remains
 deliberately outside this local setup until its runtime is reviewed.
 
+A fresh ARM64/AiiDA 2.9 localhost bootstrap was subsequently validated on 2026-08-14/15. A stale bare `rabbitmq` process-control backend was migrated to `core.zeromq`; the daemon was healthy afterward. Eight isolated `@localhost` development codes passed `verdi code test`. Because Ubuntu Noble ARM64 offered no CP2K package, the signed Debian Bookworm ARM64 CP2K 2023.1-2 runtime was extracted without root or compilation. Raw extraction required a prefix-local `mpirun` alternative and an explicitly verified `CP2K_DATA_DIR`. A real CP2K geometry optimization and CubeHandler post-processing completed with exit status 0. The complete repeatable procedure and durable UUIDs are in `references/local-development-codes.md`.
+
 Validation completed before publication:
 
 - `aiida-cp2k`: 71 tests passed.
@@ -682,6 +684,8 @@ will carry their proper tests and dependencies through review.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-08-15:** Added the AiiDA 2.9/ZeroMQ migration, native ARM64 localhost-code bootstrap, packaged CP2K MPI/data traps, real workflow validation, and optional GitHub CLI initialization recipe.
 
 - **2026-08-14:** Recorded the published, commit-pinned Surfaces `v2.0.0a0`
   integration stack, fresh-instance installation and verification contract,

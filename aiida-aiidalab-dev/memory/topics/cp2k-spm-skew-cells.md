@@ -206,7 +206,7 @@ separate wrappers/codes, including label
 code labels remain untouched. The CP2K executable is supplied by the CSCS uenv;
 this preview does not justify compiling CP2K locally.
 
-The preview package test suite passed all 18 tests. This integration deployment
+The preview package test suite passed all 18 tests. Separately, the localhost ARM64 bootstrap used the same pinned commands and a packaged CP2K runtime; a real geometry optimization and CubeHandler calculation finished successfully. Raw CP2K package extraction required a prefix-local `mpirun` link and verification of the actual `CP2K_DATA_DIR`. The relocation-only PMIx missing-help-file diagnostic was harmless after MPI execution was confirmed. See `references/local-development-codes.md` for the recipe and durable UUIDs. This integration deployment
 is temporary and commit-pinned while the constituent SPM, parser, workflow, and
 viewer PRs remain independently reviewable. The full release/install contract
 and remaining pinned repositories are recorded in the platform topic.
@@ -231,6 +231,8 @@ and remaining pinned repositories are recorded in the platform topic.
   repositories.
 
 ## Update History
+
+- **2026-08-15:** Cross-linked the validated ARM64 localhost CP2K/SPM bootstrap and its MPI, data-directory, and relocated-PMIx findings.
 
 - **2026-08-14:** Added the exact `cp2k-spm-tools` commit, isolated Daint source
   path/code-label policy, and validation used by the Surfaces `v2.0.0a0`
