@@ -654,8 +654,8 @@ will carry their proper tests and dependencies through review.
 ### Surfaces a1 reconstruction state on 2026-08-17
 
 A fresh AiiDAlab Docker image was reconstructed with Python 3.12.11,
-AiiDA 2.9.0, AiiDAlab 26.6.0, and ipywidgets 8.1.8. GitHub still exposed only
-the broken `v2.0.0a0` release; no `v2.0.0a1` tag or branch existed. The
+AiiDA 2.9.0, AiiDAlab 26.6.0, and ipywidgets 8.1.8. At the start of
+reconstruction, GitHub exposed only the broken `v2.0.0a0` release; no `v2.0.0a1` tag or branch existed. The
 surviving Surfaces fix branch
 `fix/scf-input-details-structure-manager` was at
 `ad3e10064ce811bf0d23f2aac0e8a3249d1e8d0d`. Its functional commit
@@ -675,10 +675,14 @@ The reconstructed candidate used these surviving heads and immutable pins:
 All eight localhost codes passed `verdi code test`, `pip check` was clean,
 CP2K 2023.1 reported its version, and a two-rank `mpi4py` launch completed.
 No repository test suite was changed or run because the AI user explicitly
-reserved workflow validation for manual testing. This evidence is sufficient
-for an installation candidate, not yet for claiming a working `v2.0.0a1`
-release. The tag, release, and companion PR updates remain open until the
-manual workflow checks complete.
+reserved workflow validation for manual testing. After the user reported that
+the production test calculations performed so far succeeded, release-preparation
+PR #315 bumped the package and bumpver metadata to `v2.0.0a1` and refreshed the
+immutable setup and ALPS manifest pins. PR #315 passed pre-commit and
+squash-merged as `deb953144d87f9ca21d0665a75cab976eb827a84`. The public
+prerelease `v2.0.0a1` was published on 2026-08-17 at 09:37:09 UTC; its tag
+points exactly to that commit. Treat this as the completed manual release gate,
+not as evidence that repository test suites or every scientific workflow ran.
 
 GitHub CLI was absent from the new image. Version 2.97.0 was installed with
 mamba; the user authenticated interactively against GitHub.com using HTTPS.
@@ -712,9 +716,10 @@ an image or volume, preserve any needed:
 
 The merged memory explains how to reconstruct software and code registrations;
 it is not a backup of AiiDA provenance data or credentials. A new image must
-repeat `gh auth login` interactively. The four merges also do not certify the
-scientific workflows or create `v2.0.0a1`; retain the manual-validation and
-release gates.
+repeat `gh auth login` interactively. Publishing `v2.0.0a1` does not change
+that persistence boundary: preserve any needed AiiDA data and credentials before
+destroying the container. Future release claims must continue to distinguish
+manual production checks from repository-suite and full scientific validation.
 
 ## Open Follow-Ups
 
@@ -749,6 +754,8 @@ release gates.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-08-17:** Recorded the published `v2.0.0a1` prerelease, exact tag commit and timestamp, release-preparation PR #315, and manual-validation boundary.
 
 - **2026-08-17:** Recorded the four recovery merges and the exact boundary between GitHub-preserved reconstruction work and container-local state that still requires backup.
 
