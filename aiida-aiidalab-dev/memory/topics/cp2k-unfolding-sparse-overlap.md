@@ -1,8 +1,8 @@
 # CP2K Unfolding and Sparse Overlap
 
 - **Status:** Sparse overlap CLI merged; unfolding migration and workflow stack remain under review
-- **Last updated:** 2026-08-14
-- **Last verified:** 2026-08-14
+- **Last updated:** 2026-08-17
+- **Last verified:** 2026-08-17
 - **Related topics:** [platform](aiida-aiidalab-platform.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md)
 
 ## Repository Ownership
@@ -214,6 +214,41 @@ under review. It must not become the production setup accidentally, and its
 existence does not remove the need to finish the focused PRs, releases, and
 production wrapper migration described above.
 
+## Recovered Daint Sparse-Overlap Setup
+
+A read-only SSH audit on 2026-08-17 verified access to
+`daint.alps.cscs.ch` as user `cpi`, the expected Slurm/uenv commands, and
+the personal uenv images used by the preview. `uenv image find` returned no
+global match for several private images, but `uenv image ls` confirmed
+`cp2k-spm-tools/1.5.0:1658742098`, `ppafm/0.4.0:1829383183`, and
+`cubehandler/0.1.0:1771514270` in the user's repository. Do not treat a
+global-find miss as proof that a user-local image is unavailable.
+
+The Daint account already contained
+`/users/cpi/bin/cp2k-overlap-to-sparse-npz-surfaces-v2-preview`, byte-for-byte
+matching the recovered wrapper, and the remote preview checkout was detached at
+`8bb2a13fd73af12c7ee5ec1eb688a3b07ed89276`. However, surviving ALPS commit
+`fadab8c` neither copied that wrapper nor declared a
+`nanotech_empa.sparse_overlap` code. The local
+`integration/surfaces-v2.0.0a0` checkout was therefore patched to:
+
+- copy and make the sparse wrapper executable;
+- register
+  `sparse-overlap-surfaces-v2.0.0a0-8bb2a13@daint.alps_<grant>`;
+- use `cp2k-spm-tools/1.5.0:1658742098`, the default view,
+  `OMP_NUM_THREADS=1`, and serial sparse conversion.
+
+A rendered setup for user `cpi` and grant `lp83` produced the expected
+wrapper path and label. Running the wrapper with `--help` inside the intended
+uenv succeeded. The remote CP2K data directory contained `dftd3.dat`.
+This ALPS change was still local and uncommitted at the time of this memory
+update; it must be preserved through its companion PR before publishing a1.
+
+Local unfolding differs from sparse conversion: the reconstructed SCF workflow
+sets unfolding `withmpi` when `nproc > 1`. Register its MPI-capable
+`cp2k-unfold-wfn-sparse-mpi` executable without forcing `--no-with-mpi`.
+Sparse overlap, Bader, PPAFM, and cubehandler remain serial.
+
 ## Open Follow-Ups
 
 - Merge PR #30, then rebase/adapt PR #24 to the consolidated API and rerun serial
@@ -230,6 +265,8 @@ production wrapper migration described above.
   are finalized.
 
 ## Update History
+
+- **2026-08-17:** Recovered the missing Daint sparse-overlap wrapper/code configuration, verified user-local uenvs and CP2K data, and corrected localhost unfolding MPI registration.
 
 - **2026-08-14:** Recorded the exact, isolated overlap/unfolding deployment used
   by the Surfaces `v2.0.0a0` preview and the mandatory ALPS branch-head check.

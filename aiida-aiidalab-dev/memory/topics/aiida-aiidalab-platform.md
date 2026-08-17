@@ -1,8 +1,8 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-08-14
-- **Last verified:** 2026-08-14
+- **Last updated:** 2026-08-17
+- **Last verified:** 2026-08-17
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md)
 
 ## Verified Runtime Baseline
@@ -651,6 +651,41 @@ will carry their proper tests and dependencies through review.
   both `type(node)` and `node.node_type`, then audit installed `aiida.data`
   entry points before adding viewer-side compatibility code.
 
+### Surfaces a1 reconstruction state on 2026-08-17
+
+A fresh AiiDAlab Docker image was reconstructed with Python 3.12.11,
+AiiDA 2.9.0, AiiDAlab 26.6.0, and ipywidgets 8.1.8. GitHub still exposed only
+the broken `v2.0.0a0` release; no `v2.0.0a1` tag or branch existed. The
+surviving Surfaces fix branch
+`fix/scf-input-details-structure-manager` was at
+`ad3e10064ce811bf0d23f2aac0e8a3249d1e8d0d`. Its functional commit
+`16d671c` replaces the invalid SCF `structure_node` trait link with
+`input_details.structure_manager = structure_selector`.
+
+The reconstructed candidate used these surviving heads and immutable pins:
+
+- Surfaces SCF-fix branch: `ad3e10064ce811bf0d23f2aac0e8a3249d1e8d0d`;
+- `aiida-nanotech-empa`: `45c4307a9db39ac5debc7a2b87f0ad869a425c17`;
+- `cp2k-spm-tools`: `8bb2a13fd73af12c7ee5ec1eb688a3b07ed89276`;
+- setup branch `fix/surfaces-v2-daint-code-matrix`:
+  `aa18633a4185dcbd28f0084256231f24f034b061`;
+- ALPS integration branch before the recovered sparse-code patch:
+  `fadab8cb92fe947b0fd8aa473cb5aaf909073983`.
+
+All eight localhost codes passed `verdi code test`, `pip check` was clean,
+CP2K 2023.1 reported its version, and a two-rank `mpi4py` launch completed.
+No repository test suite was changed or run because the AI user explicitly
+reserved workflow validation for manual testing. This evidence is sufficient
+for an installation candidate, not yet for claiming a working `v2.0.0a1`
+release. The tag, release, and companion PR updates remain open until the
+manual workflow checks complete.
+
+GitHub CLI was absent from the new image. Version 2.97.0 was installed with
+mamba; the user authenticated interactively against GitHub.com using HTTPS.
+Future clean-image release or private-skill work must install `gh`, require the
+user to complete `gh auth login`, and verify `gh auth status` before any
+commit, push, PR, or release action. Never store the resulting token in memory.
+
 ## Open Follow-Ups
 
 - Review and merge `aiida-cp2k#232`, then refresh #231 from current `main` and
@@ -684,6 +719,8 @@ will carry their proper tests and dependencies through review.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-08-17:** Recorded the clean-image a1 reconstruction, surviving SCF fix, exact source heads, localhost validation boundary, and mandatory GitHub CLI authentication gate.
 
 - **2026-08-15:** Added the AiiDA 2.9/ZeroMQ migration, native ARM64 localhost-code bootstrap, packaged CP2K MPI/data traps, real workflow validation, and optional GitHub CLI initialization recipe.
 
