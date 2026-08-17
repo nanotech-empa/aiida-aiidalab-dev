@@ -686,6 +686,36 @@ Future clean-image release or private-skill work must install `gh`, require the
 user to complete `gh auth login`, and verify `gh auth status` before any
 commit, push, PR, or release action. Never store the resulting token in memory.
 
+The reconstruction changes were made durable on GitHub on 2026-08-17 through
+these squash merges:
+
+- Surfaces SCF fix PR #314 into `integration/surfaces-v2.0.0a0`, merge commit
+  `5fc3e490d407e9728872d86803ef1cf416e8885c`;
+- setup PR #9 into `integration/surfaces-v2.0.0a0`, merge commit
+  `b196b60a309f8f518e8bada6f8eb99575c135533`;
+- ALPS files PR #9 into `integration/surfaces-v2.0.0a0`, merge commit
+  `3ef32074be647ac72393d0ffd26022a64e600d7f`;
+- developer skill/live-memory PR #24 into `main`, merge commit
+  `40ed8174ee8266eb35d36d89148f62d0f44f1383`.
+
+Destroying the Docker container after these merges does not lose the recovered
+source changes, setup configuration, or reconstruction procedure. It does lose
+container-local state unless that state is backed up separately. Before removing
+an image or volume, preserve any needed:
+
+- AiiDA profile database and repository, including unexported calculations;
+- user files that are not committed or otherwise copied outside the container;
+- SSH keys and configuration;
+- GitHub CLI authentication;
+- installed applications, local CP2K/Bader/PPAFM binaries and CP2K data files;
+- registered localhost and remote AiiDA computers/codes.
+
+The merged memory explains how to reconstruct software and code registrations;
+it is not a backup of AiiDA provenance data or credentials. A new image must
+repeat `gh auth login` interactively. The four merges also do not certify the
+scientific workflows or create `v2.0.0a1`; retain the manual-validation and
+release gates.
+
 ## Open Follow-Ups
 
 - Review and merge `aiida-cp2k#232`, then refresh #231 from current `main` and
@@ -719,6 +749,8 @@ commit, push, PR, or release action. Never store the resulting token in memory.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-08-17:** Recorded the four recovery merges and the exact boundary between GitHub-preserved reconstruction work and container-local state that still requires backup.
 
 - **2026-08-17:** Recorded the clean-image a1 reconstruction, surviving SCF fix, exact source heads, localhost validation boundary, and mandatory GitHub CLI authentication gate.
 

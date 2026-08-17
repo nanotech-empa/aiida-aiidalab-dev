@@ -241,8 +241,11 @@ matching the recovered wrapper, and the remote preview checkout was detached at
 A rendered setup for user `cpi` and grant `lp83` produced the expected
 wrapper path and label. Running the wrapper with `--help` inside the intended
 uenv succeeded. The remote CP2K data directory contained `dftd3.dat`.
-This ALPS change was still local and uncommitted at the time of this memory
-update; it must be preserved through its companion PR before publishing a1.
+The recovered configuration was confirmed to be present in ALPS files PR #9
+and squash-merged into `integration/surfaces-v2.0.0a0` on 2026-08-17 as
+`3ef32074be647ac72393d0ffd26022a64e600d7f`. It is no longer dependent on the
+reconstructed Docker container, but remains preview integration rather than a
+released production configuration.
 
 Local unfolding differs from sparse conversion: the reconstructed SCF workflow
 sets unfolding `withmpi` when `nproc > 1`. Register its MPI-capable
@@ -265,6 +268,8 @@ Sparse overlap, Bader, PPAFM, and cubehandler remain serial.
   are finalized.
 
 ## Update History
+
+- **2026-08-17:** Recorded the merged ALPS recovery configuration and removed the obsolete local-only warning.
 
 - **2026-08-17:** Recovered the missing Daint sparse-overlap wrapper/code configuration, verified user-local uenvs and CP2K data, and corrected localhost unfolding MPI registration.
 
