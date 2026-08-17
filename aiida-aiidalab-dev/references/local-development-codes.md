@@ -27,6 +27,20 @@ verdi computer show localhost
 verdi code create core.code.installed --help
 ```
 
+### GitHub access on a new image
+
+Install GitHub CLI before release, PR, private-skill, or living-memory work:
+
+```console
+mamba install -y -n base -c conda-forge gh
+gh auth login
+gh auth status
+```
+
+Choose GitHub.com and HTTPS. Do not start commits, pushes, release tags, or
+private skill updates until the user completes login and `gh auth status`
+succeeds. Never print, document, or commit the stored token.
+
 - On AiiDA 2.9 the process-control entry points are `core.rabbitmq` and
   `core.zeromq`. An older profile containing the bare value `rabbitmq` fails
   before the daemon starts. After inspecting the profile, migrate that stale
@@ -70,12 +84,21 @@ Raw extraction does not run `update-alternatives`. Confirm the ELF architecture,
 ```sh
 export VECLIB_MAXIMUM_THREADS=1
 export OPAL_PREFIX=/home/jovyan/opt/cp2k-2023.1-debian-arm64/usr
-export PATH=/home/jovyan/opt/cp2k-2023.1-debian-arm64/usr/bin:$PATH
-export LD_LIBRARY_PATH=/home/jovyan/opt/cp2k-2023.1-debian-arm64/lib/aarch64-linux-gnu:/home/jovyan/opt/cp2k-2023.1-debian-arm64/usr/lib/aarch64-linux-gnu:/opt/conda/lib:${LD_LIBRARY_PATH:-}
+export PATH=/home/jovyan/opt/cp2k-2023.1-debian-arm64/usr/bin:/home/jovyan/.local/bin:/opt/conda/bin:/usr/bin:/bin
+export LD_LIBRARY_PATH=/home/jovyan/opt/cp2k-2023.1-debian-arm64/usr/lib/aarch64-linux-gnu:/opt/conda/lib:${LD_LIBRARY_PATH:-}
 export CP2K_DATA_DIR=/home/jovyan/opt/cp2k-2023.1-debian-arm64/usr/share/cp2k
 ```
 
-Run `mpirun -np 4 cp2k.psmp --version` before a workflow. A relocated PMIx package can print a harmless missing `/usr/lib/aarch64-linux-gnu/pmix2/share/pmix/help-pcompress.txt` diagnostic because that path was compiled in; in this validation the help file existed inside the prefix and the MPI calculation completed. Prefer normal image-build-time package installation where available.
+Do not add the extracted Debian `lib/aarch64-linux-gnu` directory to
+`LD_LIBRARY_PATH`: its glibc can shadow the Ubuntu Noble host glibc required
+by `/bin/bash`, producing `GLIBC_2.38 not found` and a segmentation fault.
+Expose only required non-glibc libraries through the safe
+`usr/lib/aarch64-linux-gnu` directory.
+
+Run both `cp2k.psmp --version` and a two-rank `mpi4py` or CP2K launch before
+a workflow. A relocated PMIx package can print a harmless missing compiled-in
+help-file diagnostic; accept it only when every requested rank completes.
+Prefer image-build-time package installation where available.
 
 ## Localhost Is Not Daint
 
@@ -134,6 +157,7 @@ command -v cp2k-stm-sts-wfn
 command -v cp2k-overlap-from-wfns
 command -v cp2k-overlap-to-sparse-npz
 command -v cp2k-unfold-wfn-sparse
+command -v cp2k-unfold-wfn-sparse-mpi
 command -v cubehandler
 command -v ppafm-generate-ljff
 command -v ppafm-generate-elff
@@ -183,7 +207,7 @@ Create only the codes needed by the features under test.
 | `stm@localhost` | `nanotech_empa.stm` | `cp2k-stm-sts-wfn` | STM/STS workflow |
 | `overlap@localhost` | `nanotech_empa.overlap` | `cp2k-overlap-from-wfns` | PDOS overlap when `do_overlap=True` |
 | `sparse_overlap@localhost` | `nanotech_empa.sparse_overlap` | `cp2k-overlap-to-sparse-npz` | SCF post-processing when `retrieve_sparse_overlap=True` |
-| `cp2k_unfolding@localhost` | `nanotech_empa.cp2k_unfolding` | `cp2k-unfold-wfn-sparse` | CP2K unfolding when `compute_unfolding=True` |
+| `cp2k_unfolding@localhost` | `nanotech_empa.cp2k_unfolding` | `cp2k-unfold-wfn-sparse-mpi` for the reconstructed alpha | CP2K unfolding when `compute_unfolding=True`; SCF enables MPI when `nproc > 1` |
 | `bader@localhost` | `nanotech_empa.bader` | Compatible Bader 1.05 binary | Bader analysis when `compute_bader_charges=True` |
 | `ppafm@localhost` | `nanotech_empa.afm` | Local `run_ppafm.sh` wrapper | AFM workflow |
 | `cubehandler@localhost` | `nanotech_empa.cubehandler` | `cubehandler` | Optional cube processing in orbitals, geometry optimization, and fragment separation |
@@ -232,9 +256,8 @@ verdi code create core.code.installed --non-interactive \
 
 verdi code create core.code.installed --non-interactive \
   --label cp2k_unfolding --computer localhost \
-  --filepath-executable /absolute/path/to/cp2k-unfold-wfn-sparse \
-  --default-calc-job-plugin nanotech_empa.cp2k_unfolding \
-  --no-with-mpi
+  --filepath-executable /absolute/path/to/cp2k-unfold-wfn-sparse-mpi \
+  --default-calc-job-plugin nanotech_empa.cp2k_unfolding
 
 verdi code create core.code.installed --non-interactive \
   --label bader --computer localhost \
@@ -255,10 +278,11 @@ verdi code create core.code.installed --non-interactive \
   --no-with-mpi
 ```
 
-Leaving `--with-mpi` unspecified for CP2K, STM, and overlap preserves the
-workflow/plugin decision. The local sparse conversion, serial unfolding
-command, Bader, PPAFM wrapper, and cubehandler are explicitly non-MPI. Daint
-unfolding instead uses the MPI wrapper from the remote configuration.
+Leave `--with-mpi` unspecified for CP2K, STM, overlap, and the MPI-capable
+unfolding command so the workflow/plugin decides. The reconstructed SCF
+workflow enables unfolding MPI when `nproc > 1`; registering the serial
+command and forcing `--no-with-mpi` breaks that path. Sparse conversion,
+Bader, PPAFM, and cubehandler remain explicitly non-MPI.
 
 ## Validate Without Changing Tests
 
@@ -286,13 +310,17 @@ Record at least Python, AiiDA, architecture, exact source commits, executable
 paths, `verdi code show` output, and smoke-test results. Do not record local PKs
 as durable identifiers.
 
-## Observed 2026-08-14 Instance
+## Observed 2026-08-17 Reconstruction
 
-The fresh ARM64/AiiDA 2.9 instance had all eight non-HRSTM labels above.
-All eight passed `verdi code test` on 2026-08-14, which confirmed executable
-availability only.
-Its STM and overlap codes still pointed at `/opt/conda/bin/...`, while
-`command -v` for the pinned editable `cp2k-spm-tools` checkout resolved the
-corresponding commands under `/home/jovyan/.local/bin`. CP2K and CubeHandler completed a real geometry-optimization path: work-chain UUID `0a113fd3-9be8-49d0-8040-f7eb3c9ac87e`, CP2K calculation UUID `7124e692-a4f1-443e-94f4-0bbaffe95a5b`, and CubeHandler UUID `41a8000c-69a9-4e33-bb1e-e28948d0f9b2`, all with exit status 0. A fresh setup must resolve paths, data, MPI, and source provenance rather than copy old code configuration.
+The fresh Ubuntu 24.04 ARM64 image used Python 3.12.11, AiiDA 2.9.0,
+AiiDAlab 26.6.0, and ipywidgets 8.1.8. All eight non-HRSTM labels passed
+`verdi code test`; `pip check` was clean. CP2K 2023.1 reported its version,
+and a two-rank `mpi4py` launch printed ranks 0 and 1. This validated executable
+and MPI availability, not scientific workflow results.
 
-For optional publication tooling, install GitHub CLI with `conda install -y -c conda-forge gh`, authenticate interactively using `gh auth login --hostname github.com --git-protocol https --web`, and verify with `gh auth status`. The user handles the device URL and one-time code. Warn that the token can be stored as plain text in `~/.config/gh/hosts.yml` when no credential helper exists; never log or document it.
+The pinned Bader 1.05 source was compiled with conda-forge
+`aarch64-conda-linux-gnu-gfortran`; PPAFM 0.4.0 built successfully.
+`CP2K_DATA_DIR` pointed directly to
+`/home/jovyan/opt/cp2k-2023.1-debian-arm64/usr/share/cp2k`, which contains
+`dftd3.dat`. GitHub CLI 2.97.0 was installed with mamba and the user selected
+GitHub.com plus HTTPS during `gh auth login`.
