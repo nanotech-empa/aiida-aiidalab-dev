@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "channel_id": "CHMSB675L",
+  "channel_name": "aiidalab",
+  "scope": "channel_only",
+  "initial_full_scan_completed_on": "2026-08-18",
+  "last_full_scan_completed_on": "2026-08-18",
+  "oldest_top_level_message_ts": "1554285536.000200",
+  "oldest_top_level_message_utc": "2019-04-03T09:58:56Z",
+  "newest_top_level_message_ts": "1787053328.333489",
+  "newest_top_level_message_utc": "2026-08-18T11:42:08Z",
+  "top_level_messages_reviewed": 2211,
+  "thread_parents_reviewed": 305,
+  "thread_replies_reviewed": 2709,
+  "messages_reviewed_total": 4920,
+  "history_pages_reviewed": 23,
+  "scan_complete": true,
+  "thread_sync_policy": "full_thread_rescan",
+  "pagination_cursor_persisted": false,
+  "source_content_persisted": false,
+  "notes": "Advance only after a successful complete channel and thread scan. Re-read all threads to detect new replies on old parent messages."
+}

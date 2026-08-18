@@ -1,10 +1,12 @@
 # Slack-derived AiiDAlab support history
 
-- **Status:** Initial complete import
+- **Status:** Complete import with full-thread synchronization
 - **Imported:** 2026-08-18
 - **Source:** `#aiidalab` (`CHMSB675L`) only
 - **Coverage:** 2019-04-03 through 2026-08-18
-- **Reviewed:** 2,210 top-level messages and 2,709 replies in all 305 threads
+- **Newest top-level message read:** `1787053328.333489` (2026-08-18 13:42:08 CEST)
+- **Reviewed:** 2,211 top-level messages and 2,709 replies in all 305 threads
+- **Synchronization state:** [`../slack-sync-state.json`](../slack-sync-state.json)
 
 ## Durable patterns
 
@@ -61,4 +63,5 @@ Retain these only to explain history. Do not execute without current verificatio
 
 ## Update history
 
+- **2026-08-18:** Re-scanned the complete channel and every thread; one new top-level message added no reusable support conclusion, and the synchronization checkpoint was advanced.
 - **2026-08-18:** Completed full-channel import and created anonymized patterns, safety rules, provenance, and supersession guidance.
