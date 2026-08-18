@@ -1,0 +1,4 @@
+interface:
+  display_name: "AiiDAlab User Support"
+  short_description: "Safe AiiDAlab diagnosis and workflow guidance"
+  default_prompt: "Use $aiidalab-user-support to diagnose an AiiDAlab problem safely and explain the next evidence-based step."
