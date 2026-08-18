@@ -1,6 +1,6 @@
 ---
 name: aiidalab-user-support
-description: Safe, evidence-led support for EMPA AiiDAlab users, including app startup, storage, AiiDA process states, daemon and transport problems, CSCS SSH/MFA, Daint/ALPS availability, app upgrades, old-result access, and first-pass workflow selection. Use when a user reports a failed, stuck, queued, inaccessible, incompatible, or confusing calculation or asks how to choose or recover an AiiDAlab workflow.
+description: Safe, evidence-led support for EMPA AiiDAlab users, including app startup, storage, AiiDA process states, daemon and transport problems, CSCS SSH/MFA, Daint/ALPS availability, app upgrades, old-result access, and first-pass workflow selection. Use when a user reports a failed, stuck, queued, inaccessible, incompatible, or confusing calculation, asks how to choose or recover an AiiDAlab workflow, or says "update support memory" to incrementally curate new Slack evidence.
 ---
 
 # AiiDAlab User Support
@@ -56,3 +56,5 @@ Give the observed layer and evidence, leading hypothesis and alternatives, one s
 ## Living support memory
 
 Read `memory/README.md` and relevant topics before using history. Treat `update support memory` as a request to curate new verified evidence: anonymize it, date mutable facts, preserve durable source links, and mark superseded guidance.
+
+For a Slack-backed update, read `memory/slack-sync-state.json` first and follow the synchronization procedure in `memory/README.md`. Advance the watermark only after every requested channel page and thread has been read successfully and the curated memory changes have been validated.
