@@ -1,8 +1,8 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-08-17
-- **Last verified:** 2026-08-17
+- **Last updated:** 2026-08-19
+- **Last verified:** 2026-08-19
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md)
 
 ## Verified Runtime Baseline
@@ -721,7 +721,60 @@ that persistence boundary: preserve any needed AiiDA data and credentials before
 destroying the container. Future release claims must continue to distinguish
 manual production checks from repository-suite and full scientific validation.
 
+### CSCS first-use SSH and MFA permission repairs on 2026-08-19
+
+A fresh-user Surfaces a1 installation exposed a first-use SSH failure in
+`aiidalab-empa-setup`. The app correctly created `~/.ssh/config`, but its
+proxied `ssh-keyscan` returned the internal Daint address while OpenSSH later
+looked up the configured host name `daint.alps.cscs.ch`. The automated SSH
+check therefore failed until the user ran `ssh daint.alps.cscs.ch`, accepted
+the host fingerprint interactively, exited, reloaded AiiDAlab, and repeated
+the setup operation.
+
+A focused local fix exists on `aiidalab-empa-setup` branch
+`fix/daint-known-host-alias`, based on integration commit
+`b196b60a309f8f518e8bada6f8eb99575c135533`. It rewrites keys returned under
+an internal address to the configured host name before appending them to
+`known_hosts`, stops when scanning returns no usable key, and adds regression
+tests for the proxied alias. Two focused tests and Python compilation passed.
+As of 2026-08-19 the change remains uncommitted and has no PR; it must be tested
+in a genuinely fresh container before publication. Do not replace host-key
+checking with `StrictHostKeyChecking=no`.
+
+The setup report also correctly identified two installed code definitions that
+differed from the selected integration configuration. `cubehandler-0.1.0` used
+`core.shell` instead of `nanotech_empa.cubehandler`, while the preview sparse
+overlap code differed only in its description text. Strict replacement was
+accepted as correct; the remaining UI improvement is to show the differing
+field rather than imply that an installed code is absent.
+
+Separately, overly permissive Kubernetes-era modes were reproduced on
+`~/.ssh/cscs-key`, `cscs-key.pub`, and `cscs-key-cert.pub`. OpenSSH rejected
+the private key before the MFA app could renew its certificate. Ready-for-review
+[`aiidalab-mfa-cscs#20`](https://github.com/aiidalab/aiidalab-mfa-cscs/pull/20),
+commit `9042aeca89ab1c66df51781dd747a64c78f84c9f`, repairs only the SSH directory
+and these three app-owned paths during periodic refresh and immediately before
+renewal. It enforces `0600` for the private key and `0644` for the public key
+and certificate, preserves filesystem special bits on the SSH directory,
+rejects symbolic links and unexpected file types, and reports button-triggered
+repairs.
+
+The live `0777` reproduction was repaired to `0600/0644/0644` while preserving
+the container's `2700` SSH-directory mode. Six focused keypair tests passed on
+Python 3.12.11, `pip check` was clean, and GitHub pre-commit CI passed. Local
+pre-commit ran every hook except the repository's `pyupgrade` hook, whose
+configuration requires unavailable Python 3.10; the Selenium browser test was
+also unavailable in the image. As re-verified on 2026-08-19, PR #20 is open,
+ready, mergeable, green, and awaiting review from `yakutovicha`.
+
 ## Open Follow-Ups
+
+- Test `aiidalab-empa-setup` branch `fix/daint-known-host-alias` in a fresh
+  container with no existing SSH config or known-host entry; if one Inspect /
+  Apply cycle reaches Daint without terminal interaction or a page reload,
+  commit it and open a focused PR against `integration/surfaces-v2.0.0a0`.
+- Review and merge `aiidalab-mfa-cscs#20`, then verify the first released app
+  version containing the permission repair in a Kubernetes-backed instance.
 
 - Review and merge `aiida-cp2k#232`, then refresh #231 from current `main` and
   rerun its checks. The red checks currently shown on #231 are the pre-fix CI
@@ -754,6 +807,8 @@ manual production checks from repository-suite and full scientific validation.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-08-19:** Recorded the fresh-user Daint host-key alias failure and local setup-app fix, strict code-difference findings, and ready MFA permission-repair PR #20 with live and automated validation boundaries.
 
 - **2026-08-17:** Recorded the published `v2.0.0a1` prerelease, exact tag commit and timestamp, release-preparation PR #315, and manual-validation boundary.
 
