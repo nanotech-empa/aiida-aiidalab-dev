@@ -1,5 +1,22 @@
 # Daint and ALPS Operational Notes
 
+## SSH Authentication Recovery
+
+- Use `ssh daint.alps.cscs.ch` as the canonical login command. Treat
+  `ssh daint` only as an optional local alias. If the latter reports
+  `Could not resolve hostname daint`, retry the canonical hostname; this is
+  alias resolution, not evidence of expired CSCS authentication.
+- If a previously working CSCS/Daint SSH connection suddenly fails, especially
+  with an `ela.cscs.ch` public-key rejection, assume first that the user's CSCS
+  authentication needs renewal or reset. The AI user reports this is the cause
+  in roughly 90% of such cases.
+- Report the authentication error and ask the AI user to verify, renew, or
+  reset their CSCS authentication. After confirmation, retry the normal
+  configured SSH command.
+- Do not manipulate `ssh-agent`, add private keys, try alternate identities,
+  rewrite SSH configuration, or probe unusual connection paths unless the AI
+  user explicitly requests SSH troubleshooting.
+
 ## Codes and Wrappers
 
 - This reference covers remote Daint/ALPS codes only. For fast calculations

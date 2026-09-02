@@ -1,12 +1,17 @@
 # Spin-Polarized Systems
 
 - **Status:** Collinear spin validated in QE and CP2K unfolding paths; broader spin modes remain open
-- **Last updated:** 2026-07-30
+- **Last updated:** 2026-09-02
 - **Last verified:** 2026-07-30
-- **Related topics:** [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md)
+- **Related topics:** [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [ITensor spin chains](itensor-spin-chains.md)
 
 This is a cross-cutting index. Detailed implementation belongs in the relevant
 scientific topic and repository.
+
+Quantum spin-chain calculations implemented with Julia/ITensor are a distinct
+many-body topic rather than an extension of the electronic-structure spin
+channels indexed here. Their physics, checkpointing, and Daint orchestration
+are recorded in [ITensor spin chains](itensor-spin-chains.md).
 
 ## QE and BandUPpy
 
@@ -101,6 +106,10 @@ applying any plotting-time band collapse.
   serialization.
 
 ## Update History
+
+- **2026-09-02:** Added the cross-link to the distinct Julia/ITensor quantum
+  spin-chain workflow topic; do not conflate it with collinear
+  electronic-structure spin channels.
 
 - **2026-07-30:** Initial cross-topic import from QE, CP2K unfolding, and SPM
   development work.

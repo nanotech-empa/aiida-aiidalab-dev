@@ -1,9 +1,9 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-08-19
-- **Last verified:** 2026-08-19
-- **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md)
+- **Last updated:** 2026-09-02
+- **Last verified:** 2026-09-02
+- **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 
 ## Verified Runtime Baseline
 
@@ -605,6 +605,17 @@ will carry their proper tests and dependencies through review.
 
 ## Failure Patterns Worth Remembering
 
+- Use the canonical Daint login hostname `daint.alps.cscs.ch`; the short
+  `daint` name is only an optional local alias. A local
+  `Could not resolve hostname daint` error means that alias is unavailable,
+  not that CSCS authentication failed. If the connection reaches CSCS and then
+  fails authentication, an expired or stale user authentication state is the
+  usual cause. On 2026-07-31, access failed at `ela.cscs.ch` with a public-key
+  rejection and worked again immediately after the AI user reset
+  authentication. The durable response order for that authentication failure
+  is: show the error, ask the user to renew/reset CSCS authentication, then
+  retry the canonical connection. Do not manipulate agents or identities
+  unless explicitly asked.
 - Editable installation can appear successful while package discovery is wrong;
   always smoke-import the installed module and print its path.
 - A daemon restart can be required after installing new AiiDA entry points.
@@ -808,6 +819,9 @@ ready, mergeable, green, and awaiting review from `yakutovicha`.
 
 ## Update History
 
+- **2026-09-02:** Added the dedicated ITensor spin-chain cross-link and
+  re-verified the normal CSCS authentication-renewal recovery path.
+
 - **2026-08-19:** Recorded the fresh-user Daint host-key alias failure and local setup-app fix, strict code-difference findings, and ready MFA permission-repair PR #20 with live and automated validation boundaries.
 
 - **2026-08-17:** Recorded the published `v2.0.0a1` prerelease, exact tag commit and timestamp, release-preparation PR #315, and manual-validation boundary.
@@ -836,6 +850,10 @@ ready, mergeable, green, and awaiting review from `yakutovicha`.
 - **2026-08-02:** Verified the `cp2k-output-tools` NumPy 2 release gap and
   QE/Bader and EMPA/CP2K dependency map; corrected CP2K-Bader history; recorded
   the no-release fallback, EMPA ownership, and posted upstream comment.
+- **2026-07-31:** Added the verified CSCS/Daint SSH recovery preference: ask
+  the AI user to renew/reset authentication before attempting agent, key, or
+  connection-path troubleshooting. Corrected the login guidance to use
+  canonical `daint.alps.cscs.ch`; `daint` is only an optional alias.
 - **2026-07-30:** Initial import from the long-running AiiDA/AiiDAlab development
   chat; current runtime and mutable PR states were re-checked.
 - **2026-07-30:** Added widgets-base #734 as the remembered NumPy 2/Bokeh
