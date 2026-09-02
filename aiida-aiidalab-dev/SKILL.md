@@ -1,6 +1,6 @@
 ---
 name: aiida-aiidalab-dev
-description: Operational playbook for careful AiiDA, AiiDAlab, Quantum ESPRESSO, aiidalab-qe-pp, CP2K, cp2k-spm-tools, BandUPpy, Daint/ALPS, and EMPA app development. Use when Codex is asked to inspect, patch, test, install, submit, debug, or prepare PRs for AiiDA/AiiDAlab projects, QE or CP2K scientific post-processing workflows, HPC wrappers/codes, or notebook/app tooling in this ecosystem. Also use when the AI user says "update live memory" to curate this chat, or "check live memory" to answer a question from the shared living memory.
+description: Operational playbook for careful AiiDA, AiiDAlab, Quantum ESPRESSO, aiidalab-qe-pp, CP2K, cp2k-spm-tools, BandUPpy, Julia/ITensor spin chains, Daint/ALPS, and EMPA app development. Use when Codex is asked to inspect, patch, test, install, submit, debug, optimize, or prepare PRs for AiiDA/AiiDAlab projects, QE or CP2K scientific post-processing workflows, spin-chain simulations, HPC wrappers/codes, or notebook/app tooling in this ecosystem. Also use when the AI user says "update live memory" to curate this chat, or "check live memory" to answer a question from the shared living memory.
 ---
 
 # AiiDA/AiiDAlab Development
@@ -12,6 +12,15 @@ Use this skill as the shared operating procedure for EMPA AiiDA and AiiDAlab wor
 - Work in the real AiiDAlab environment when the user asks for instance testing. Do not create a separate virtualenv unless explicitly requested.
 - Inspect the current environment before installing or changing packages: Python executable/version, AiiDA, AiiDAlab, ipywidgets, relevant package paths, and `pip check`.
 - For a new Docker image, treat GitHub access as an explicit bootstrap step before private repositories, PRs, releases, or living-memory publication: install `gh`, have the user complete `gh auth login` with GitHub.com/HTTPS, and require a successful `gh auth status`. Never expose or record its token.
+- Use the canonical Daint login hostname `daint.alps.cscs.ch`; use the short
+  name `daint` only when it is known to be a configured alias. When a
+  previously working CSCS/Daint SSH connection reaches CSCS but authentication
+  suddenly fails, first ask the AI user to verify and renew/reset their CSCS
+  authentication. A local `Could not resolve hostname daint` error instead
+  means the short alias is unavailable; retry the canonical hostname. Do not
+  manipulate SSH agents, add keys, or try alternate identities and connection
+  paths unless the AI user explicitly asks for SSH troubleshooting. See
+  `references/daint-alps.md`.
 - Protect scientific meaning. Before patching FFTs, extrapolation, coordinate transforms, periodic-boundary handling, pseudopotential/input generation, provenance semantics, HPC wrappers, or anything affecting physical results, explain the diagnosis and ask the AI user whether the change makes scientific sense.
 - Distinguish defensive software guards from physical validity. A guard that prevents a crash must not hide a physically invalid input; warnings should say what scientific assumption may be violated.
 - For EMPA repositories covered by this playbook, enforce Python >=3.12 and `aiida-core` >=2.8 as hard support floors. Do not run or configure tests for older versions, and do not leave older versions in CI matrices, tox/nox environments, test constraints, package classifiers, or compatibility fixtures. This rule does not override the support policy of a mature upstream project when contributing directly upstream.
