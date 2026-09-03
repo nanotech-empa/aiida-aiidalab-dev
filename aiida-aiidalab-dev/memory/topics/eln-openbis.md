@@ -1,8 +1,8 @@
 # ELN and openBIS Integration
 
-- **Status:** Working in the development instance; app PR still open
-- **Last updated:** 2026-07-30
-- **Last verified:** 2026-07-30 for PR/release state and branch head; 2026-05-22 for the original integration test
+- **Status:** Development schema provisioned; schema-aligned simulation exchange is in draft PR #120; startup PR #114 remains open
+- **Last updated:** 2026-09-03
+- **Last verified:** 2026-09-03 for openBIS schema/menu state and PR heads; 2026-05-22 for the original integration test
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md)
 
 ## Repository Map
@@ -32,6 +32,22 @@
   verified by code/API inspection rather than by running a Python 3.9 /
   ipywidgets 7 environment. The broader app compatibility target above remains
   ipywidgets 8 unless maintainers decide otherwise.
+- The schema-aligned simulation exchange in `aiidalab-openbis#120` has an
+  explicit temporary compatibility requirement: keep Python 3.9 source
+  compatibility while also testing in the current Python 3.12 AiiDAlab
+  environment. Do not fold in the separate Python-3.12 migration branch yet;
+  reconcile it later as an intentional follow-up.
+- The simulation exchange contract is the new ten-type schema only. There is no
+  requirement to import or export legacy `PDOS`, `STM_SIMULATION`,
+  `GEOMETRY_OPTIMIZATION`, or `SPM` objects. `DOS` carries the PDOS distinction,
+  UK-spelled `GEOMETRY_OPTIMISATION` is canonical, and `SPM_SIMULATION` covers
+  simulated-probe-microscopy results without conflating them with experiments.
+- Importing an AiiDA-backed simulation restores the archive and its connected
+  provenance graph. It does not install missing AiiDA plugins, apps, viewers,
+  executables, or authentication; those remain the AiiDAlab user's
+  responsibility. An `UNCLASSIFIED_SIMULATION` is importable when it links an
+  `AIIDA_NODE`; any simulation without that link is data-only and exposes its
+  non-preview datasets for download instead.
 
 ## Implemented Work
 
@@ -93,9 +109,92 @@ remains open. On 2026-07-30 it was verified with head branch
 The companion documentation branch `add-openbis-simulation-objects` contains
 commit
 [`c9e6765`](https://github.com/nanotech-empa/aiidalab-openbis/commit/c9e6765)
-(`Add openBIS simulation object type draft`), adding
-`docs/simulation_object_types.md` from the collaborator-facing draft that
-started as `/home/jovyan/SimulationObjects.md`.
+(`Add openBIS simulation object type draft`), which started the
+`docs/simulation_object_types.md` specification. **Superseded on 2026-09-03:**
+the schema document, provisioning code, and implementation are now integrated
+and extended in `aiidalab-openbis#120`; use that PR rather than the standalone
+draft branch for current review.
+
+### Schema-aligned simulation exchange
+
+Draft [`aiidalab-openbis#120`](https://github.com/nanotech-empa/aiidalab-openbis/pull/120)
+targets `master` from `feature/aiidalabexports`. On 2026-09-03 it was open,
+mergeable, and at commit
+[`eaafc8b`](https://github.com/nanotech-empa/aiidalab-openbis/commit/eaafc8bc355a5483308d94b51f5f44da515d479f)
+(`Harden simulation imports and data downloads`). Its current schema defines:
+
+- `ENERGY_CALCULATION`
+- `GEOMETRY_OPTIMISATION`
+- `BAND_STRUCTURE`
+- `CHARGE_ANALYSIS`
+- `DOS`
+- `REACTION_BARRIER`
+- `SPM_SIMULATION`
+- `VIBRATIONAL_SPECTROSCOPY`
+- `MOLECULAR_DYNAMICS`
+- `UNCLASSIFIED_SIMULATION`
+
+The PR adds an auditable provisioning script and schema documentation. The
+provisioner reuses compatible property and object types, refuses unsafe
+replacement when existing instances would be affected, and removes only the
+explicit obsolete aliases. During development the AI user explicitly approved
+correcting `CHARGE` to a floating-point property and `AIIDA_NODE` to the schema
+definition. Existing unrelated property types and `ELN_SETTINGS` values must
+not be modified.
+
+The export preflight resolves AiiDA provenance against openBIS `CODE`,
+`COMPUTER`, and `EXECUTABLE` records before creating simulation results:
+
+- A normalized openBIS code name must occur in the AiiDA Code label.
+- A computer can match the AiiDA Computer label or, as a fallback, its
+  description. This permits descriptive local labels such as the Empa MacBook
+  Pro 7723 record without rewriting AiiDA nodes.
+- An executable is preferentially identified by the AiiDA Code UUID, then by
+  its linked code, computer, executable path, plugin entry point, and label.
+- Existing unambiguous matches are reused. Missing or ambiguous matches are
+  shown to the user, who can select an existing object or explicitly create the
+  missing record. Export must never silently duplicate a matched provenance
+  object.
+
+The configured collection boundaries are:
+
+- open-source software:
+  `/LAB205_SOFTWARE/COMPUTATIONAL_SIMULATIONS/OPEN_SOURCE_SOFTWARE_COLLECTION`
+- custom software:
+  `/LAB205_SOFTWARE/COMPUTATIONAL_SIMULATIONS/CUSTOM_CODE_COLLECTION`
+- proprietary software:
+  `/LAB205_SOFTWARE/COMPUTATIONAL_SIMULATIONS/PROPRIETARY_SOFTWARE_COLLECTION`
+- executables:
+  `/LAB205_SOFTWARE/COMPUTATIONAL_SIMULATIONS/COMPUTATIONAL_SIMULATIONS_EXP_1`
+- computers:
+  `/LAB205_SOFTWARE/COMPUTATIONAL_SIMULATIONS/COMPUTATIONAL_SIMULATIONS_EXP_2`
+
+The development instance was seeded for matching tests with code records for
+CP2K, Quantum ESPRESSO, LAMMPS, ORCA, Gaussian, cubehandler, and stm, plus
+computer records for Daint/ALPS at CSCS and one MacBook Pro 7723 at Empa. A
+duplicate MacBook record was removed during setup. These are shared provenance
+records and should be reused across repeat simulation-export tests.
+
+Each successful export stores one AiiDA archive behind an `AIIDA_NODE`, links
+the resulting simulation objects to that node and their resolved executables,
+and preserves the scientific parent/child graph through atomistic models.
+Repeated export is idempotent at the archive level: if the workchain UUID is
+already represented by an `AIIDA_NODE`, the exporter skips a second export.
+JSON-valued quantity properties are serialized to strings before pyBIS sends
+them because openBIS JSON properties do not accept a raw Python mapping through
+this API path.
+
+The import UI uses the unique simulation permID as each selection value and
+labels results as AiiDA-backed or data-only. Selected results are grouped by
+unique `AIIDA_NODE`, so multiple results linked to one archive trigger one
+archive import. AiiDA then performs UUID-based deduplication while restoring the
+full connected provenance graph; importing a higher-level SPM result may
+therefore also restore its geometry optimization and connected calculations.
+Archives are downloaded into a temporary directory, imported with `verdi
+archive import`, and cleaned automatically. The separate data-download action
+downloads non-preview datasets from data-only simulations, deduplicates shared
+datasets, provides direct browser links to original files such as tar archives,
+and removes temporary downloads after ten minutes.
 
 ## Configuration Boundary
 
@@ -145,6 +244,33 @@ Validated behaviors included:
   workflow and `PCA` import fixes, and GitHub Actions run #332 passed on the
   PR head `96dabec`.
 
+Validation for `aiidalab-openbis#120` on 2026-09-03 included:
+
+- `pytest -q tests/test_aiida_utils.py tests/test_simulations_widgets.py`: 30
+  passed, with one unrelated `pytz` deprecation warning.
+- The changed Python files compiled with both Python 3.9.23 and Python 3.12.
+- Black's check passed and `python -m pip check` reported no broken
+  requirements. Ruff retained only five pre-existing findings outside the new
+  implementation.
+- The full legacy test collection remains blocked by `tests/test_watchdog.py`,
+  which depends on a private `config.json` and obsolete hard-coded paths; this
+  is not a failure of the focused simulation tests.
+- A development export with AiiDA UUID
+  `a37346c2-a134-4428-b572-1adddd9d50e7` produced one archive-backed node and a
+  connected new-schema graph containing geometry optimisation, band structure,
+  and two DOS results. Traversal from both linked material roots found all four
+  results and grouped them into one archive import.
+- The downloaded archive reported current format `main_0001`, created by AiiDA
+  2.8.0. `verdi archive import --dry-run` succeeded and skipped the existing
+  UUID-identical entities, confirming that repeat archive import does not
+  duplicate AiiDA provenance or modify profile storage during the dry run.
+- A read-only schema audit on the development openBIS instance returned no
+  errors, reused all ten simulation types, and confirmed obsolete
+  `GEOMETRY_OPTIMIZATION` and `SPM` aliases were absent.
+- A separate read-only check confirmed `SHOW = true` and `SHOW_ON_NAV = true`
+  for all ten simulation object types. Only those two leaf values were intended
+  to change; other `GENERAL_ELN_SETTINGS` content remains out of scope.
+
 ## Known Failure Modes
 
 - `FileNotFoundError` for `~/.aiidalab/aiidalab-eln-config.json`: ELN not yet
@@ -165,6 +291,18 @@ Validated behaviors included:
 - Truth-testing openBIS result collections can be unsafe when the object
   implements array-like semantics; use an explicit length check, for example
   `len(observables_ids) > 0`, when deciding whether observables exist.
+- Passing a Python dictionary directly to an openBIS JSON property caused
+  `class java.util.HashMap cannot be cast to class java.lang.String`. Serialize
+  structured quantity payloads with `json.dumps(...)` before saving; this is
+  fixed in `aiidalab-openbis#120`.
+- An export is not transactional across all openBIS objects and datasets. A
+  failure after creating the archive or atomistic model can leave a partial
+  graph. The development-test partial objects were soft-deleted before retry;
+  future cleanup must remain narrowly scoped and must preserve shared
+  `CODE`/`COMPUTER`/`EXECUTABLE` records.
+- `ElnConfigureWidget` is not exported by the installed
+  `aiidalab-widgets-base` 3.0.0a3. The supported configuration UI comes from the
+  `aiidalab-eln` app; do not restore the removed widgets-base import.
 
 ## Open Follow-Ups
 
@@ -181,6 +319,17 @@ Validated behaviors included:
   them.
 - Confirm and document the official ELN configuration procedure with the app
   maintainers before presenting the missing config file as an app instruction.
+- Complete manual round-trip testing of the new import interface, including one
+  AiiDA-backed selection, one `UNCLASSIFIED_SIMULATION` with an archive, and one
+  data-only simulation with an attached tar file.
+- Keep `aiidalab-openbis#120` draft until the manual export/import loop and
+  narrowly scoped repeat-test cleanup have been exercised. Review partial
+  export cleanup/rollback behavior before treating export as transactional.
+- Reconcile `feature/aiidalabexports` with the Python-3.12 migration branch only
+  after the current Python 3.9 compatibility requirement is intentionally
+  retired; do not combine them during the present review.
+- Continue excluding generated notebook copies such as `0_home-0.ipynb` and
+  `3_import_export_simulations-0.ipynb` from commits.
 
 ## Update History
 
@@ -193,3 +342,7 @@ Validated behaviors included:
 - **2026-07-30:** Added the follow-up register-preparation stale action-icon
   verification and the source-level Python 3.9/ipywidgets 7 compatibility note
   for that specific fix.
+- **2026-09-03:** Added the new simulation schema contract, interactive
+  code/computer/executable resolution, archive import and data-download
+  semantics, development openBIS provisioning, PR #120 state, Python 3.9/3.12
+  validation, known partial-export failure boundary, and open round-trip work.
