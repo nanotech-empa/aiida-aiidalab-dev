@@ -10,6 +10,7 @@ Use this skill as the shared operating procedure for EMPA AiiDA and AiiDAlab wor
 ## Core Rules
 
 - Work in the real AiiDAlab environment when the user asks for instance testing. Do not create a separate virtualenv unless explicitly requested.
+- Treat direct, non-mutating inspection of already authorized locations as standing-authorized. Use commands such as `rg`, `cat`, `head`, `tail`, `stat`, `git status`, `git diff`, `git log`, `git show`, and narrowly scoped read-only `verdi` subcommands without asking for task-level confirmation. If the host sandbox still requires approval, request a reusable prefix for the exact read-only subcommand family; never whitelist a broader command family that also contains mutating operations. See `references/aiida-aiidalab-workflow.md`.
 - Inspect the current environment before installing or changing packages: Python executable/version, AiiDA, AiiDAlab, ipywidgets, relevant package paths, and `pip check`.
 - For a new Docker image, treat GitHub access as an explicit bootstrap step before private repositories, PRs, releases, or living-memory publication: install `gh`, have the user complete `gh auth login` with GitHub.com/HTTPS, and require a successful `gh auth status`. Never expose or record its token.
 - Use the canonical Daint login hostname `daint.alps.cscs.ch`; use the short
