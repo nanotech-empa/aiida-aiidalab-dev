@@ -12,6 +12,32 @@ Before proposing a fix or creating a branch:
 6. Determine whether the fix is absent, present but unreleased, or released. If it already exists, do not duplicate it; identify the first fixed release and test downstream compatibility before changing requirements.
 7. Only after these checks, create a focused branch from the latest intended remote base.
 
+## Match Validation to the Requested Scope
+
+Classify the task before running validation and do not silently promote it to a
+larger scope:
+
+- **Branch or manual-test setup, no code changes:** fetch and switch to the
+  exact requested revisions, preserve prior branches and dirty work, refresh
+  editable metadata only when necessary, confirm import paths, and run only
+  feature-relevant runtime tests. Check the PR's existing CI status and use a
+  green formatting/lint check as evidence instead of repeating it locally.
+- **Implementation work:** run tests and static checks that exercise the files
+  or behavior changed in the current task. Install declared missing tools when
+  those checks are required.
+- **PR or release readiness:** run the repository's complete required test,
+  pre-commit, build, documentation, and packaging checks in addition to the
+  affected-repository audit.
+
+Do not run repository-wide pre-commit, formatting, lint, build, documentation,
+or release tooling merely because a branch was prepared for someone else's
+manual test. Before invoking a broad tool, inspect its configuration for
+language environments or native toolchains it will bootstrap and confirm that
+the result is needed for the user's request. If an unexpected compiler or
+unrelated package build starts, stop at the first indication and report it;
+do not spend time repairing that toolchain unless the requested validation
+actually depends on it.
+
 ## Branches
 
 - Check current branch, upstream, and dirty status before editing.
@@ -19,6 +45,28 @@ Before proposing a fix or creating a branch:
 - Use meaningful branch names that describe the work and follow common prefixes such as `fix/`, `bug/`, `feature/`, `docs/`, or `ci/`.
 - Do not use tool-centered branch names such as `codex/...` or `agent/...`.
 - Do not mix unrelated fixes just because they were discovered in the same debugging session.
+
+## Post-Merge Cleanup
+
+A merged PR proves only that committed content reached the target branch. It
+does not prove that its remote branch was deleted, and it never removes local
+branches, linked worktrees, or uncommitted files.
+
+After a PR is merged or permanently closed:
+
+1. Fetch and verify the authoritative PR state and target-branch revision.
+2. Inspect the branch's linked worktree and dirty status. Compare or consolidate
+   every uncommitted or unique change before deletion.
+3. Remove the obsolete linked worktree, then delete the local branch.
+4. Delete the remote branch when repository policy permits and GitHub did not
+   remove it automatically.
+5. Re-run `git worktree list`, `git branch -vv`, and `git branch -r`; keep only
+   active work and intentional long-lived branches.
+
+When the repository setting `delete_branch_on_merge` is disabled, remote task
+branches require explicit cleanup. Even when it is enabled, local cleanup
+remains mandatory. Do not accumulate one permanent worktree per completed
+memory or documentation update.
 
 ## Commits
 
