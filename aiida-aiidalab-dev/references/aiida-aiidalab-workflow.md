@@ -8,9 +8,9 @@ For real-instance testing, first collect:
 - Versions and import paths for `aiida`, `aiidalab`, `ipywidgets`, and the target packages.
 - `pip check` before and after dependency changes.
 - Current editable installs with `python -m pip show <package>`.
-- Confirm that the environment satisfies the mandatory Python >=3.12 and `aiida-core` >=2.8 floors, then record AiiDAlab, ipywidgets, and the relevant app/plugin versions.
+- Confirm that the environment satisfies the general Python >=3.12 and `aiida-core` >=2.8 floors, or identify the exact maintainer-approved compatibility exception, then record AiiDAlab, ipywidgets, and the relevant app/plugin versions.
 
-Treat an environment below Python 3.12 or `aiida-core` 2.8 as unsupported; report it instead of adapting the code or tests to preserve old-version compatibility. Stop before installing if dependency conflicts are already serious or directly relevant.
+Treat an environment below Python 3.12 or `aiida-core` 2.8 as unsupported unless a maintainer has explicitly approved a temporary compatibility window for the named branch or PR. Keep such an exception local to that work, test both the legacy and current interpreters, record its retirement condition, and do not generalize it to other repositories. Stop before installing if dependency conflicts are already serious or directly relevant.
 
 ## Installs
 
@@ -22,7 +22,7 @@ python -m pip install -e .
 
 Use extras only when required by the tested feature. Prefer minimal dependency changes, and avoid loosening unrelated pins.
 
-Do not add test environments or constraints for Python <3.12 or `aiida-core` <2.8. Discuss other requirement changes before implementing them when they raise AiiDAlab, ipywidgets, or plugin/app minimums, and identify the connected repositories that must be checked.
+Do not add test environments or constraints for Python <3.12 or `aiida-core` <2.8 unless the named branch or PR has an explicit temporary compatibility requirement. In that case, test only the required legacy/current boundary and record when the exception can be removed. Discuss other requirement changes before implementing them when they raise AiiDAlab, ipywidgets, or plugin/app minimums, and identify the connected repositories that must be checked.
 
 ## AiiDA Provenance
 
@@ -39,3 +39,11 @@ Do not add test environments or constraints for Python <3.12 or `aiida-core` <2.
 - When an app submits workflows from another repository, check both sides before finishing: GUI inputs/defaults and workflow inputs/outputs/provenance must agree.
 - For `aiidalab-qe` property plugins, verify the host extension entry point and API before changing settings, workchains, result models, or viewers.
 - AiiDAlab/Jupyter test runs can create numbered notebook copies such as `search-0.ipynb`, `submit-1.ipynb`, or `view-2.ipynb`. Treat these as generated artifacts unless they are demonstrably intentional. When uncertain, compare them with the tracked notebook; copies differing only in cell IDs, execution metadata, or outputs do not belong in commits or PRs.
+- Treat every top-level directory under an AiiDAlab app-discovery root such as `/home/jovyan/apps` as a potential app. Never create logs, caches, temporary downloads, or helper directories there. Anchor runtime paths to the real app root derived from `Path(__file__).resolve()`, not the notebook server's current working directory, and give subprocesses an explicit app-root `cwd` when they use relative resources.
+- Pytest imports test modules during collection, so every top-level `mkdir`, `open`, logger initialization, subprocess launch, and external call is a real side effect even if collection later fails. Keep test-module imports side-effect free; use fixtures such as `tmp_path`, and never construct a runtime path from `Path.cwd().parent`.
+- In a real checkout below an AiiDAlab discovery root, run `scripts/audit_aiidalab_apps_root.py` immediately before and after pytest, including `--collect-only`. A successful focused test is insufficient if collection polluted the shared app root. Add a repository-local session/collection/finish guard when tests have previously polluted that root.
+- Multiple Codex chats and notebook kernels share the same filesystem. Before changing a dirty checkout, inspect recent session activity and live processes. If an unexpected top-level app directory appears, first record `stat`, contents, open users, and process working directories; correlate its creation time with tool calls in the session logs. Remove or move only the exact confirmed artifact after preserving evidence.
+- Some AiiDAlab Docker environments forbid the user namespaces required by the workspace patch helper and report `bwrap: No permissions to create a new namespace`. Once this exact environment limitation is confirmed, do not repeatedly retry the same helper. Use a narrowly scoped, assertion-guarded replacement through an available write mechanism, then inspect the diff and run `git diff --check`, compilation, and focused tests.
+- When one widget code path must support ipywidgets 7 and 8, normalize version-dependent values at the boundary. In particular, `FileUpload.value` can be a mapping in ipywidgets 7 and a tuple/list of file records in ipywidgets 8. Keep the core logic version-neutral and comment the reason for the compatibility branch.
+- Give placeholder dropdown entries an explicit sentinel value and explicitly initialize the dropdown to it. Before any external write, reject `None`, the empty string, and the sentinel so a missing experiment or collection cannot create a partial graph.
+- If large notebook output makes the AiiDAlab page jump into a scroll box, use the same front-end output-area no-scroll hook already used by the installed AiiDAlab home app and verify it in the browser; do not rely only on cell metadata.
