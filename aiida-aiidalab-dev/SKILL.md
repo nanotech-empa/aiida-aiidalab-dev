@@ -42,6 +42,7 @@ Use this skill as the shared operating procedure for EMPA AiiDA and AiiDAlab wor
 - For PR descriptions and public comments, do not cite local PKs as durable evidence. Use environment versions, smoke-test commands, code paths, and qualitative test notes.
 - Mention Codex assistance in PR descriptions when Codex helped prepare the change.
 - Watch dirty worktrees. Never revert user changes or unrelated generated files.
+- **STRICT — Close the Git lifecycle after merge.** Once a PR is merged or closed and its content is verified on the target branch, inspect every linked worktree for uncommitted or unique changes, preserve anything still needed, then remove the obsolete worktree and delete its local and remote branch. Never assume GitHub removed local state; audit with `git worktree list`, `git branch -vv`, and the authoritative PR state. See `references/github-prs.md`.
 - For reported bugs or proposed features, first analyze the situation and propose a concise action path. Then move toward focused branches, implementation, validation, and draft PRs when the change belongs in version control.
 
 ## Reference Routing

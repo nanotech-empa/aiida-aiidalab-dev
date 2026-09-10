@@ -46,6 +46,28 @@ actually depends on it.
 - Do not use tool-centered branch names such as `codex/...` or `agent/...`.
 - Do not mix unrelated fixes just because they were discovered in the same debugging session.
 
+## Post-Merge Cleanup
+
+A merged PR proves only that committed content reached the target branch. It
+does not prove that its remote branch was deleted, and it never removes local
+branches, linked worktrees, or uncommitted files.
+
+After a PR is merged or permanently closed:
+
+1. Fetch and verify the authoritative PR state and target-branch revision.
+2. Inspect the branch's linked worktree and dirty status. Compare or consolidate
+   every uncommitted or unique change before deletion.
+3. Remove the obsolete linked worktree, then delete the local branch.
+4. Delete the remote branch when repository policy permits and GitHub did not
+   remove it automatically.
+5. Re-run `git worktree list`, `git branch -vv`, and `git branch -r`; keep only
+   active work and intentional long-lived branches.
+
+When the repository setting `delete_branch_on_merge` is disabled, remote task
+branches require explicit cleanup. Even when it is enabled, local cleanup
+remains mandatory. Do not accumulate one permanent worktree per completed
+memory or documentation update.
+
 ## Commits
 
 - Write human-meaningful commit messages that describe the change, for example `Fix STM vacuum-slice diagnostic`, `Add skewed-cell viewer support`, or `Document branch naming conventions`.
