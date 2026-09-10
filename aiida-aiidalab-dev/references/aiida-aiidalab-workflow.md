@@ -12,6 +12,41 @@ For real-instance testing, first collect:
 
 Treat an environment below Python 3.12 or `aiida-core` 2.8 as unsupported; report it instead of adapting the code or tests to preserve old-version compatibility. Stop before installing if dependency conflicts are already serious or directly relevant.
 
+## Read-only inspection authorization
+
+The AI user grants standing task-level authorization for direct, non-mutating
+inspection of locations that the current environment already permits reading.
+Proceed without asking whether to run commands such as `rg`, `git status`,
+`git diff`, `git log`, `git show`, `git grep`, `cat`, `head`, `tail`,
+`ls`, `find`, `file`, `stat`, and `wc`. This authorization applies only
+when the command has no write redirection, in-place option, mutating downstream
+command, executable preprocessor, command substitution, or other side effect.
+
+This standing authorization does not bypass the host sandbox. When an AiiDAlab
+instance requires escalation even for reads, request and persist a narrowly
+scoped prefix for the exact read-only command family. A new container or
+installation may require these local approvals once even though this skill
+already records the policy.
+
+For routine AiiDA inspection, safe reusable prefixes include:
+
+```text
+verdi process show
+verdi process list
+verdi process report
+verdi node show
+verdi node attributes
+verdi node repo ls
+verdi node repo cat
+verdi code show
+verdi computer show
+```
+
+Add another exact prefix only after checking that the subcommand is
+non-mutating. Never approve broad prefixes such as `verdi`, `verdi process`,
+or `verdi node`: those command groups also expose mutating or destructive
+operations.
+
 ## Installs
 
 Use the instance Python:
