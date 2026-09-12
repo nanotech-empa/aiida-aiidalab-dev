@@ -1,8 +1,8 @@
 # ELN and openBIS Integration
 
-- **Status:** Development schema provisioned; schema-aligned simulation exchange is in review and live round-trip testing in draft PR #120; startup PR #114 remains open
-- **Last updated:** 2026-09-10
-- **Last verified:** 2026-09-10 for the AiiDAlab app-root logging regression; 2026-09-08 for PR #120 and the active AiiDAlab environment; 2026-09-07 for the development openBIS export graph; 2026-05-22 for the original ELN integration test
+- **Status:** Eleven-type simulation exchange is under live review in draft PR #120; shared openBIS structure import and provenance preservation are split across companion PRs #93, #820, #123, #318, and #87
+- **Last updated:** 2026-09-12
+- **Last verified:** 2026-09-12 for PR heads/file lists, the active Python 3.12/AiiDA 2.8 environment, shared structure import, optional app integration, and AiiDAlab app discovery; 2026-09-10 for the pytest app-root regression
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md)
 
 ## Repository Map
@@ -118,27 +118,34 @@ draft branch for current review.
 ### Schema-aligned simulation exchange
 
 Draft [`aiidalab-openbis#120`](https://github.com/nanotech-empa/aiidalab-openbis/pull/120)
-targets `master` from `feature/aiidalabexports`. On 2026-09-08 it was open,
+targets `master` from `feature/aiidalabexports`. On 2026-09-12 it was open,
 draft, mergeable, and at commit
-[`e21390d`](https://github.com/nanotech-empa/aiidalab-openbis/commit/e21390d9d7ea73b3a232a432e4ad1f4ff641ef75)
-(`Require an experiment before simulation export`). Fabio Lopes's detailed
+[`64a2dd7`](https://github.com/nanotech-empa/aiidalab-openbis/commit/64a2dd7a318b88ec8d7ada8edeebbdd83cdc09e1)
+(`Use a dedicated Executables collection`). Fabio Lopes's detailed
 [review](https://github.com/nanotech-empa/aiidalab-openbis/pull/120#pullrequestreview-5103253765)
 was treated as authoritative pyBIS guidance: all review comments were addressed
 or answered, and he was thanked and asked to test/comment again. Startup
 slowness remains deliberately separated into a later performance PR.
 
-The current schema contract is exactly these ten simulation types:
+The current schema contract is exactly these eleven simulation types:
 
 - `ENERGY_CALCULATION`
 - `GEOMETRY_OPTIMISATION`
 - `BAND_STRUCTURE`
+- `BAND_UNFOLDING`
 - `CHARGE_ANALYSIS`
 - `DOS`
-- `REACTION_BARRIER`
+- `MINIMUM_ENERGY_PATH`
 - `SPM_SIMULATION`
 - `VIBRATIONAL_SPECTROSCOPY`
 - `MOLECULAR_DYNAMICS`
 - `UNCLASSIFIED_SIMULATION`
+
+The earlier generic `REACTION_BARRIER` proposal is superseded by
+`MINIMUM_ENERGY_PATH`. MEP records distinguish NEB, CI-NEB, replica-chain, and
+specified `OTHER` methods and store endpoint structures, path energies,
+forward/reverse barriers, collective variables, and constraints where
+applicable.
 
 The provisioner reuses compatible property and object types, refuses unsafe
 replacement when existing instances would be affected, and changes only
@@ -186,14 +193,25 @@ Pro 7723 at Empa. These are shared provenance records and must survive repeated
 test cleanup.
 
 Duplicate detection is authoritative in openBIS, not in the local AiiDA
-database. The result identity is scoped to an openBIS space and consists of
-`(AIIDA_SOURCE_UUID, AIIDA_RESULT_ROLE)`. This prevents a copied/imported AiiDA
-database from re-exporting someone else's result unnoticed, while allowing an
-intentional independent copy in another space. A structured `openbis_exports`
-AiiDA extra caches links for convenience, but the server-side query remains the
-source of truth. Compound exports reuse components already present in the target
-space and create only missing roles; exporting SPM can therefore reuse an
-existing geometry component and create only the SPM component.
+database. The result identity is scoped to an openBIS space and consists of the
+simulation object type plus `AIIDA_SOURCE_UUID`, where the UUID belongs to the
+concrete result-producing WorkChain. The object type already expresses the
+result role, so the proposed `AIIDA_RESULT_ROLE` property was rejected as
+redundant. This prevents a copied/imported AiiDA database from re-exporting
+someone else's result unnoticed, while allowing an intentional independent copy
+in another space. A structured `openbis_exports` AiiDA extra caches links for
+convenience, but the server-side query remains the source of truth. Compound
+exports reuse components already present in the target space and create only
+missing components; exporting SPM can therefore reuse an existing geometry and
+charge-analysis component and create only the SPM component.
+
+Each provenance block has one archive-backed `AIIDA_NODE`. `WFMS_UUID` retains
+the principal root for compatibility, while structured `AIIDA_ROOT_UUIDS`
+records every root process included in the archive. Multiple scientific result
+objects from one top-level workflow may point to the same `AIIDA_NODE`; a
+preceding independent block such as geometry optimisation keeps its own minimal
+archive. The established connected-node traversal is preserved to minimize
+overlap without reducing an AiiDA action block to one isolated node.
 
 Each exported component links its archive-backed `AIIDA_NODE`, scientific
 parent/child atomistic models, and resolved executables. pyBIS-specific boundary
@@ -220,7 +238,7 @@ a misleading colour map. The upload boundary accepts both the ipywidgets 7
 mapping representation and the ipywidgets 8 tuple/list representation while
 the temporary Python 3.9/3.12 compatibility window remains active.
 
-The import UI discovers all ten schema types, including archive-backed
+The import UI discovers all eleven schema types, including archive-backed
 `UNCLASSIFIED_SIMULATION`. Selected results are grouped by unique `AIIDA_NODE`,
 so a shared archive is imported once. AiiDA then deduplicates by UUID and
 restores the connected provenance graph; it is acceptable for an SPM archive
@@ -237,6 +255,57 @@ top-level directory in its app root as an app, the homepage failed with
 all runtime paths were corrected. The simulation notebook also uses the same
 front-end no-scroll hook as `aiidalab-home`, and export refuses `None`, an empty
 value, or the `-1` placeholder experiment before any openBIS preparation.
+
+### Shared openBIS structure importer and origin round trip
+
+The structure-import path is implemented once in
+[`aiidalab-eln#93`](https://github.com/aiidalab/aiidalab-eln/pull/93), commit
+[`69a3d7d`](https://github.com/aiidalab/aiidalab-eln/commit/69a3d7d6cdaa3c402ea1db0a7b9e53b52018c89d),
+rather than copied into individual applications. It searches openBIS
+`ATOMISTIC_MODEL` records by dimensionality, contained elements, maximum atom
+count, name, and formula, and searches `MOLECULE` concepts by number, name, or
+formula. The openBIS connection is lazy and is made only when Search is
+pressed.
+
+For an AiiDA-backed atomistic model, the importer first reuses the exact local
+`StructureData` UUID when present. Otherwise it inspects the directly linked
+AiiDA archive read-only, creates a temporary thin archive containing only the
+requested `StructureData`, imports it with its UUID preserved, and lets AiiDA
+deduplicate it. A manually uploaded openBIS model without an AiiDA UUID creates
+its first `StructureData` from a supported raw geometry. The resulting standard
+`eln` extra records the openBIS instance, object permID, object type,
+representation, dataset/file, and exact structure fingerprint.
+
+Molecular concepts expose only representations that actually exist: a stored
+geometry, planar CDXML, or a three-dimensional geometry generated from SMILES.
+The importer does not infer CDXML from an ELN preview image. On 2026-09-12 the
+development instance verified this distinction: concept 305 contains only a
+SMILES property and `molecule_305.png`, whereas concept 727 (`3HTPZnP`,
+`C72H52N4Zn`) has raw `727a.cdxml`; the user confirmed that the latter exposes
+and successfully loads both CDXML and SMILES options.
+
+[`aiidalab-widgets-base#820`](https://github.com/aiidalab/aiidalab-widgets-base/pull/820),
+commit
+[`c40ae9d`](https://github.com/cpignedoli/aiidalab-widgets-base/commit/c40ae9d17584c41bf0c2dfc450949f11bc5abffb),
+preserves the `eln` origin through `StructureManagerWidget` edits without
+altering the input node. Stacked
+[`aiidalab-openbis#123`](https://github.com/nanotech-empa/aiidalab-openbis/pull/123),
+commit
+[`b4d7914`](https://github.com/nanotech-empa/aiidalab-openbis/commit/b4d791484b65896e6a81b073af27397f22ecaf74),
+uses that origin during export: an unchanged manual atomistic model is reused
+and receives its first AiiDA UUID only when the server field is empty; edited
+geometry creates a new model; conflicting existing UUIDs are never overwritten;
+and molecular-concept ancestry is linked automatically.
+
+The application integrations are
+[`aiidalab-empa-surfaces#318`](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/318)
+at `f8f53d1` and
+[`aiidalab-empa-nanoribbons#87`](https://github.com/nanotech-empa/aiidalab-empa-nanoribbons/pull/87)
+at `6212b0b`. `aiidalab-eln` is intentionally optional in both applications:
+if it is not installed, submission notebooks still start and simply omit the
+From openBIS importer. Both applications target Python 3.12 and pin the
+provenance-preserving widgets-base commit. Canonical notebooks alone are
+versioned; repository ignore rules protect numbered Jupyter/Appmode copies.
 
 ### Pytest collection polluted the AiiDAlab app root
 
@@ -362,6 +431,24 @@ Validation of the local app-root guard on 2026-09-10 included:
   `tests/test_watchdog.py` import error; it did not recreate the false app.
 - The reusable discovery audit instantiated all 12 visible AiiDAlab apps.
 
+Validation of the shared structure-import stack on 2026-09-12 included:
+
+- 7 focused `aiidalab-eln` importer tests covering filters, available
+  representations, SMILES origin, local UUID reuse, thin-archive extraction,
+  and lazy connection.
+- 39 widgets-base structure tests, including `eln` extra preservation.
+- 78 focused `aiidalab-openbis` provenance/export tests; the full current PR
+  #120 focused suite reports 131 passing tests.
+- JSON and regular-cell compilation for all 12 Surfaces submission notebooks
+  and the nanoribbons submission notebook.
+- A live widget smoke test with and without `aiidalab-eln`; absence omits the
+  importer without crashing, while installed initialization performs no openBIS
+  query.
+- `pip check` and the AiiDAlab app-discovery audit passed. Surfaces PR #318
+  pre-commit CI passed. The nanoribbons local `setup-cfg-fmt` hook remains
+  blocked by an ARM64 environment selecting an x86_64 `ukkonen` object; all
+  directly relevant notebook and whitespace checks passed.
+
 ## Known Failure Modes
 
 - `FileNotFoundError` for `~/.aiidalab/aiidalab-eln-config.json`: ELN not yet
@@ -408,32 +495,37 @@ Validation of the local app-root guard on 2026-09-10 included:
 
 ## Open Follow-Ups
 
-- Commit and publish the `aiidalab-openbis` collection-side-effect removal and pytest discovery-root guard after reviewing it with the ongoing simulation-export changes.
-- PR #114 is intentionally waiting for the broader AiiDAlab upgrade according
-  to the latest collaborator review. Re-check its base and accumulated diff
-  before merging.
-- Complete PR #120's remaining manual loop: replace and verify at least one ELN
-  preview; import an AiiDA-backed result and confirm UUID dedup/provenance;
-  import an archive-backed `UNCLASSIFIED_SIMULATION`; exercise browser download
-  for an archive and a data-only tar/bundle; then narrowly clean the current
-  test graph while preserving shared inventory and real materials.
-- Keep PR #120 draft until those import/download checks and current live-test
-  cleanup are complete. Export is still non-transactional across the full
-  object/dataset graph, although preflight and component identity now make
-  partial results detectable and reusable.
-- Address startup slowness in a separate focused PR. Profile
-  `get_interface_config_info` and replace repeated per-type/per-object requests
-  with bulk/DataFrame-style pyBIS retrieval where supported.
-- Reconcile `feature/aiidalabexports` with the Python-3.12 migration branch only
-  after the temporary Python 3.9 compatibility requirement is intentionally
-  retired; do not combine them during the current review.
-- Continue excluding generated notebook copies such as `0_home-0.ipynb` and
-  `3_import_export_simulations-1.ipynb` from commits.
-- Rotate any development openBIS token that was exposed during interactive
-  testing; credentials and authenticated request payloads must never enter
-  repositories, PR comments, logs, or living memory.
+- Complete broader manual coverage of historical workflow variants in draft PR
+  #120. Molecular-dynamics extraction and Quantum ESPRESSO non-collinear
+  metadata remain future work because supported representative workflows are
+  not yet available.
+- Address simulation-tab startup slowness in a separate focused PR by profiling
+  repeated per-type/per-object pyBIS metadata requests and replacing them with
+  bulk retrieval where supported.
+- Merge the provenance stack in dependency order after review: widgets-base
+  #820 and shared importer #93; draft simulation exchange #120 before stacked
+  export-origin PR #123; then application integrations #318 and #87 as their
+  dependencies become available.
+- Keep representation availability honest. A concept with SMILES but no raw
+  CDXML may offer SMILES-generated 3D geometry, but must not label any
+  reconstructed planar fallback as the original CDXML.
+- PR #114 remains intentionally separate and should be rechecked against the
+  broader AiiDAlab upgrade before merge.
+- Continue excluding numbered Jupyter/Appmode notebook copies from every
+  repository. Do not treat ignored runtime copies as source.
+- Rotate any development openBIS token exposed during interactive testing;
+  credentials and authenticated payloads must never enter repositories,
+  comments, logs, or living memory.
 
 ## Update History
+
+- **2026-09-12:** Updated simulation exchange through PR #120 commit
+  `64a2dd7`: eleven result types, concrete result-producing UUID identity,
+  `AIIDA_ROOT_UUIDS`, minimal archive blocks, expanded QE/CP2K/nanoribbon/
+  BandUPpy/MEP/SPM/vibrational metadata, scientific previews, and current
+  validation/open limitations. Added the shared optional structure importer and
+  provenance round trip across PRs #93, #820, #123, #318, and #87, including
+  the user-verified CDXML/SMILES availability behavior.
 
 - **2026-07-30:** Initial import; PR and release states re-verified.
 - **2026-07-30:** Added July 2026 `aiidalab-openbis#114` ipywidgets 8 bugfix

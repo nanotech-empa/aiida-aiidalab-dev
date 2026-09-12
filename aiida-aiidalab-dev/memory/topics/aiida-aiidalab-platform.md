@@ -1,8 +1,8 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-09-02
-- **Last verified:** 2026-09-02
+- **Last updated:** 2026-09-12
+- **Last verified:** 2026-09-12 for shared ELN structure-origin preservation and generated-notebook protection
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 
 ## Verified Runtime Baseline
@@ -43,6 +43,11 @@ This is a dated observation, not a permanent environment guarantee. Run
   established controls without a demonstrated gap.
 - Numbered notebooks created by Jupyter or Appmode, for example
   `0_home-0.ipynb`, are test artifacts unless proven otherwise.
+- External ELN/openBIS structure origin belongs in the standard `eln` extra and
+  must survive `StructureManagerWidget` edits into newly created
+  `StructureData` nodes without modifying the input node. This provenance
+  contract is implemented for review in `aiidalab-widgets-base#820`; detailed
+  import/export semantics live in the ELN/openBIS topic.
 - Never add a generic “do not store this input/output structure” switch to an
   AiiDA CalcJob or WorkChain. Process inputs and outputs are stored provenance
   by design. If a vibrational workflow creates too many displaced
@@ -818,6 +823,10 @@ ready, mergeable, green, and awaiting review from `yakutovicha`.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-09-12:** Cross-linked widgets-base #820 as the shared preservation
+  layer for openBIS `eln` structure origin and re-verified that numbered
+  Jupyter/Appmode notebooks are generated artifacts protected from commits.
 
 - **2026-09-02:** Added the dedicated ITensor spin-chain cross-link and
   re-verified the normal CSCS authentication-renewal recovery path.
