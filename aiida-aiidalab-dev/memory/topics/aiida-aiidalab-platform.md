@@ -1,8 +1,8 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-09-12
-- **Last verified:** 2026-09-12 for shared ELN structure-origin preservation and generated-notebook protection
+- **Last updated:** 2026-09-13
+- **Last verified:** 2026-09-13 for Surfaces a2 and nanoribbons a0 publication, widgets-base #820 CI, exact release pins, and clean synchronized source branches; 2026-09-12 for generated-notebook protection
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 
 ## Verified Runtime Baseline
@@ -783,7 +783,90 @@ configuration requires unavailable Python 3.10; the Selenium browser test was
 also unavailable in the image. As re-verified on 2026-08-19, PR #20 is open,
 ready, mergeable, green, and awaiting review from `yakutovicha`.
 
+### Surfaces a2 and nanoribbons a0 publication (2026-09-13)
+
+These published previews supersede the earlier a0/a1 installation pins
+for new testing; the historical reconstruction notes remain useful context.
+
+- [Surfaces v2.0.0a2](https://github.com/nanotech-empa/aiidalab-empa-surfaces/releases/tag/v2.0.0a2)
+  was published at 15:01:47 UTC, at
+  `f0fd280acc0e07394a703cdf87988a92516bb1d8`.
+  [PR #319](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/319)
+  was merged into `integration/surfaces-v2.0.0a0`, not stable master.
+  It includes optional openBIS import, PDOS SVG export, empty-selection
+  handling, and adaptation to the current widgets-base representation API.
+- [Nanoribbons v2.3.0a0](https://github.com/nanotech-empa/aiidalab-empa-nanoribbons/releases/tag/v2.3.0a0)
+  was published at 17:51:02 UTC, at
+  `bd3216d51d4169c2550cd4ac70b8a6a36282213b`.
+  Draft [PR #88](https://github.com/nanotech-empa/aiidalab-empa-nanoribbons/pull/88)
+  tracks `integration/nanoribbons-v2.3.0a0` against `aiida-core-2.8`.
+  It combines #85/#86/#87, including historical-node viewer compatibility,
+  combined bands/DOS plots and Igor export, optional openBIS import, and SVG.
+  Interactive bands use native bqplot SVG export; combined PDOS figures offer
+  PNG/PDF/SVG, preserve both spins and selections, and use editable SVG text.
+  The previous PDF MIME type was corrected.
+- Both are prereleases, not replacements for the latest stable releases
+  (Surfaces v1.1.0 and nanoribbons v2.2.0 at verification).
+  Their GitHub release targets and annotated tags resolve to the exact tested
+  commits. Live app checkouts were not switched during release preparation.
+  Canonical notebooks are included; generated Appmode copies remain excluded.
+
+Both previews pin widgets-base to
+`f2773b82017d503c40751f9c082f941eef83ee33` from
+[PR #820](https://github.com/aiidalab/aiidalab-widgets-base/pull/820), rather
+than upstream master: preservation of imported structure extras still needs
+that PR. Its last change adds four test assertions, without changing runtime
+provenance behavior. On verification #820 was open, mergeable, with review
+requested from `yakutovicha`; all eight CI checks passed and 39 local
+structure tests passed. The first Firefox interaction failure passed on retry.
+
+Surfaces a2 retains the a1 backend pins:
+`aiida-nanotech-empa@45c4307a9db39ac5debc7a2b87f0ad869a425c17`,
+`aiida-cp2k@bc927019f7b63f7882e2f2f3b165d51312ce0bb3`,
+`cp2k-spm-tools@8bb2a13fd73af12c7ee5ec1eb688a3b07ed89276`, and
+`aiidalab-alps-files@3ef32074be647ac72393d0ffd26022a64e600d7f`.
+Its documented setup-app companion is
+`b196b60a309f8f518e8bada6f8eb99575c135533`, including first-use repairs.
+Nanoribbons keeps `aiida-core>=2.8,<3`, Python >=3.12,
+`aiida-quantumespresso>=4,<5`, and `aiida-nanotech-empa>=1.0.0b13`;
+no new backend Git pin was required.
+
+Install application notebooks from their Git tags, not only Python wheels:
+
+```bash
+aiidalab install --yes "aiidalab-empa-surfaces@git+https://github.com/nanotech-empa/aiidalab-empa-surfaces.git@v2.0.0a2"
+aiidalab install --yes "aiidalab-empa-setup@git+https://github.com/nanotech-empa/aiidalab-empa-setup.git@b196b60a309f8f518e8bada6f8eb99575c135533"
+aiidalab install --yes "aiidalab-empa-nanoribbons@git+https://github.com/nanotech-empa/aiidalab-empa-nanoribbons.git@v2.3.0a0"
+```
+
+AiiDAlab 26.5.2 skips a direct-URL install when the app directory already
+exists unless `--force` is given. First inspect with `--dry-run --force`;
+preserve the current checkout and local edits before actually using
+`--force`. Tag-install dry runs succeeded; no actual replacement was made.
+The shared importer is separately installed as described in
+[ELN/openBIS](eln-openbis.md#latest-shared-importer-installation-2026-09-13).
+Missing or older aiidalab-eln packages omit that importer without crashing.
+
+Validation: Surfaces passed 91 tests, wheel build, and PR pre-commit CI.
+Nanoribbons passed 25 tests, wheel/source builds, and Python formatting/lint
+checks. Its clean-install GitHub CI, including the tag run and `pip check`,
+also passed with AiiDA 2.9.2, aiida-nanotech-empa 1.1.1, and QE plugin 4.17.0.
+Read-only real-node smoke tests opened detailed and PDOS viewers, checked
+vector SVG and Igor output, and verified unchanged extras for UUIDs
+`e5419648-ef6b-481c-94ab-fbde48821bcc`,
+`b5a71b83-9d01-48e5-acfb-90f17fbf18a3`, and
+`f282af7e-f972-40fd-8df9-f5dbd050b1fe`.
+No new scientific calculations were submitted. Browser clicking of the native
+bqplot SVG button was not manually tested; its callback has unit coverage.
+Surfaces still has seven pre-existing Ruff findings and 46 baseline mypy
+errors; nanoribbons has 16 third-party import-typing diagnostics. These are
+recorded limitations, not passing full static-analysis claims.
+Per-release `PREVIEW_STACK.md` files preserve the detailed validation scope.
+
 ## Open Follow-Ups
+
+- Review the published Surfaces a2 and nanoribbons a0 integration stacks and
+  their open component PRs; the alpha releases do not imply upstream merges.
 
 - Test `aiidalab-empa-setup` branch `fix/daint-known-host-alias` in a fresh
   container with no existing SSH config or known-host entry; if one Inspect /
@@ -823,6 +906,10 @@ ready, mergeable, green, and awaiting review from `yakutovicha`.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-09-13:** Recorded the two published EMPA previews, exact dependency
+  pins, widgets-base reviewer/CI state, SVG coverage, installation safeguards,
+  and read-only validation boundaries.
 
 - **2026-09-12:** Cross-linked widgets-base #820 as the shared preservation
   layer for openBIS `eln` structure origin and re-verified that numbered

@@ -1,8 +1,8 @@
 # ELN and openBIS Integration
 
-- **Status:** Eleven-type simulation exchange is under live review in draft PR #120; shared openBIS structure import and provenance preservation are split across companion PRs #93, #820, #123, #318, and #87
+- **Status:** Simulation exchange (#120), origin preservation (#123), and recoverable export (#124) remain under review; shared importer #93 and widgets-base #820 support the published EMPA preview integrations
 - **Last updated:** 2026-09-13
-- **Last verified:** 2026-09-13 for PR #93/#123 heads/file lists, importer CI, clean synchronized branches, and the parent-relationship export regression; 2026-09-12 for the active Python 3.12/AiiDA 2.8 environment, optional app integration, and AiiDAlab app discovery; 2026-09-10 for the pytest app-root regression
+- **Last verified:** 2026-09-13 for importer #93, export recovery #124, published EMPA integrations, object-documentation head, and clean synchronized source branches; earlier same-day validation covers #123 and its parent-relationship export regression; 2026-09-10 for the pytest app-root regression
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md)
 
 ## Repository Map
@@ -351,6 +351,76 @@ user-reported smoke-test evidence, not a separate server-side graph audit.
 PR #93 CI passed; PR #123 had no reported GitHub checks. Both branches were
 clean and matched their remote heads at session close.
 
+### Recoverable simulation export (2026-09-13)
+
+Draft [PR #124](https://github.com/nanotech-empa/aiidalab-openbis/pull/124),
+head `ef034fed4092f0eebdd087d3bcf92c955970248f`, is stacked on
+`feature/openbis-structure-origin` (#123). Finding an existing simulation
+object is no longer enough to declare export complete. The implementation
+reconstructs completion from server objects, relationships, and dataset file
+inventories, including after a notebook restart, and presents a persistent
+complete/incomplete report with explicit retry.
+
+Retry reuses published results and uploads only missing components: shared
+archives, structure data/previews, result links/previews, and charge-analysis
+attachments including the three Bader files. After upload failure it rechecks
+server state. An unreadable inventory stays unverified rather than becoming
+permission to upload duplicates. Recovery is not a distributed transaction
+or a multi-kernel lock, and file inventories do not establish byte-level
+archive integrity. Manual/unclassified uploads and production experimental
+workflows are outside this implementation.
+
+Valid existing `.aiida` archives are preserved even when local structure
+extras acquire newer openBIS annotations. Extras are mutable local metadata,
+not a reason to replace an archive or a scientific node. Local metadata-update
+failures are distinguished from remote publication failures. Recovery also
+fixes double encoding of newly generated ASE JSON. Main-root archive
+boundaries and historical AiiDA-node support remain unchanged.
+The existing null-parent failure section above records the earlier regression,
+not a requirement for every model to have a molecular parent. Suggested
+concept links are editable; the user's selections are authoritative.
+
+Validation: 174 focused tests passed on Python 3.12, covering recovery,
+integration, widgets, AiiDA utilities, and simulation widgets. Nine recovery
+contract tests and runtime syntax checks passed on Python 3.9. All nine
+changed Python files passed formatting; the five new files passed Ruff, with
+nine inherited findings unchanged in older files. The user confirmed the
+normal molecular-concept-to-CP2K-to-openBIS round trip, with geometry
+optimization and charge analysis. No real-server interruption was deliberately
+injected. The existing Python 3.9 exception remains for the openBIS app, with
+retirement planned for 2027; this is not permission to regress newer shared
+packages.
+
+The implementation contract is in `docs/simulation_object_types.md` in the
+openBIS app. The companion object-specification repository
+`aiidalab-openbis-simulation-doc`, branch `add-openbis-simulation-objects`,
+was clean and synchronized at
+`384589b0f5fcc5df3c60a152c22dad6e24c04ada`.
+The tested export-recovery source and object documentation were committed
+and pushed before closing the session.
+
+### Latest shared importer installation (2026-09-13)
+
+[Importer PR #93](https://github.com/aiidalab/aiidalab-eln/pull/93) was
+reverified open at `01e977a67035dd39741b73e3458a919ddfe884fd`.
+Install this exact shared package in the same Python 3.12 environment as
+the apps, then restart their notebook kernels:
+
+```bash
+python -m pip install --upgrade "aiidalab-eln @ git+https://github.com/aiidalab/aiidalab-eln.git@01e977a67035dd39741b73e3458a919ddfe884fd"
+python -m pip check
+```
+
+One installation serves both Surfaces and nanoribbons; a new instance still
+needs openBIS connection configuration. These were instructions, not an
+installation performed in the live environment. Neither the optional
+importer package nor the separate full openBIS application is bundled into
+the two EMPA prereleases. Their notebook integration and matching widgets-base
+pin are included; see the
+[platform release record](aiida-aiidalab-platform.md#surfaces-a2-and-nanoribbons-a0-publication-2026-09-13).
+Widgets-base #820 now uses `f2773b82017d503c40751f9c082f941eef83ee33`,
+superseding the earlier `c40ae9d` pin without a runtime-code change.
+
 ### Pytest collection polluted the AiiDAlab app root
 
 The empty `/home/jovyan/apps/logs` directory was created during pytest
@@ -529,10 +599,10 @@ Validation of the shared structure-import stack on 2026-09-12 included:
   remove import-time writes, and audit the discovery root before and after
   tests. Runtime paths must also remain app-root absolute.
 - An export is not transactional across all openBIS objects and datasets. A
-  failure after creating the archive or atomistic model can leave a partial
-  graph. The development-test partial objects were soft-deleted before retry;
-  future cleanup must remain narrowly scoped and must preserve shared
-  `CODE`/`COMPUTER`/`EXECUTABLE` records.
+  failure can leave a partial graph. Earlier development tests soft-deleted
+  partial objects before retry; that workaround is superseded for supported
+  AiiDA exports by the recovery contract above. Any separately authorized
+  cleanup must remain narrowly scoped and protect out-of-scope shared records.
 - `ElnConfigureWidget` is not exported by the installed
   `aiidalab-widgets-base` 3.0.0a3. The supported configuration UI comes from the
   `aiidalab-eln` app; do not restore the removed widgets-base import.
@@ -562,6 +632,10 @@ Validation of the shared structure-import stack on 2026-09-12 included:
   comments, logs, or living memory.
 
 ## Update History
+
+- **2026-09-13 (session close):** Added recoverable export #124 and its validation
+  limits, archive/extras preservation policy, object-documentation snapshot,
+  the exact shared importer installation, and published EMPA integration links.
 
 - **2026-09-13:** Recorded relationship extras on reused structures, automatic
   molecule-selector population, and the null-parent regression/fix in PRs #93
