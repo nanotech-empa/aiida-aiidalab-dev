@@ -1,8 +1,8 @@
 # ELN and openBIS Integration
 
 - **Status:** Eleven-type simulation exchange is under live review in draft PR #120; shared openBIS structure import and provenance preservation are split across companion PRs #93, #820, #123, #318, and #87
-- **Last updated:** 2026-09-12
-- **Last verified:** 2026-09-12 for PR heads/file lists, the active Python 3.12/AiiDA 2.8 environment, shared structure import, optional app integration, and AiiDAlab app discovery; 2026-09-10 for the pytest app-root regression
+- **Last updated:** 2026-09-13
+- **Last verified:** 2026-09-13 for PR #93/#123 heads/file lists, importer CI, clean synchronized branches, and the parent-relationship export regression; 2026-09-12 for the active Python 3.12/AiiDA 2.8 environment, optional app integration, and AiiDAlab app discovery; 2026-09-10 for the pytest app-root regression
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md)
 
 ## Repository Map
@@ -297,6 +297,23 @@ and receives its first AiiDA UUID only when the server field is empty; edited
 geometry creates a new model; conflicting existing UUIDs are never overwritten;
 and molecular-concept ancestry is linked automatically.
 
+On 2026-09-13, the importer PR #93 advanced to
+[`01e977a`](https://github.com/aiidalab/aiidalab-eln/commit/01e977a67035dd39741b73e3458a919ddfe884fd).
+It records explicit openBIS parent/child relationships in JSON-safe structure
+extras even when the requested StructureData already exists locally. The
+`eln` extra holds the latest selected origin and `eln_origins` preserves
+distinct earlier origins. This addresses the reuse path without adding inputs
+to QE or other workflows: the user explicitly requires this integration to
+operate through structure extras.
+
+Export PR #123 advanced to
+[`6b31f30`](https://github.com/nanotech-empa/aiidalab-openbis/commit/6b31f30a83e7b845b8d309068b1761712839a7be).
+It resolves explicit molecular-concept parents from these extras or from the
+exact UUID-matched openBIS model and shows them in the molecule selectors.
+An atomistic model may legitimately have no molecular-concept parent; its
+simulation provenance remains valid. No concept is inferred from CH4 or other
+chemical formulas alone.
+
 The application integrations are
 [`aiidalab-empa-surfaces#318`](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/318)
 at `f8f53d1` and
@@ -306,6 +323,33 @@ if it is not installed, submission notebooks still start and simply omit the
 From openBIS importer. Both applications target Python 3.12 and pin the
 provenance-preserving widgets-base commit. Canonical notebooks alone are
 versioned; repository ignore rules protect numbered Jupyter/Appmode copies.
+
+### Null-parent export regression and UI selection order
+
+The initial origin-preservation commit `b4d7914` introduced a regression by
+passing `parents=None` when creating a new atomistic model without an inferred
+molecular parent. Previously the argument was omitted, so exports without
+parents worked. pyBIS interpreted `None` as a relationship target and raised
+`'NoneType' object has no attribute '_permId'`. Commit
+[`b093bb2`](https://github.com/nanotech-empa/aiidalab-openbis/commit/b093bb2d8a6f82eb3b13ecd8cd3c19ed6f3e8090)
+restores the omitted argument when the parent list is empty.
+
+A molecule selected manually in the export UI did not prevent that crash:
+the existing widget code applies selected concepts after `export_workchain`
+returns, to the first upstream atomistic model only when it has no parents.
+The failure happened earlier, while creating the optimized output model.
+Thus the absence of a parent in structure extras did not imply the user had
+left the UI selection empty. The fix lets the existing post-export link step
+run; it does not change relationship policy or modify existing AiiDA workflows.
+
+Validation on 2026-09-13: 81 tests passed in `tests/test_aiida_utils.py`, including
+omission of the empty parent argument, and 59 in
+`tests/test_simulations_widgets.py`, including a mocked export-callback test
+that checks the selected molecule permID is passed to the model update.
+The user subsequently reported the live export appeared to work. This is
+user-reported smoke-test evidence, not a separate server-side graph audit.
+PR #93 CI passed; PR #123 had no reported GitHub checks. Both branches were
+clean and matched their remote heads at session close.
 
 ### Pytest collection polluted the AiiDAlab app root
 
@@ -518,6 +562,11 @@ Validation of the shared structure-import stack on 2026-09-12 included:
   comments, logs, or living memory.
 
 ## Update History
+
+- **2026-09-13:** Recorded relationship extras on reused structures, automatic
+  molecule-selector population, and the null-parent regression/fix in PRs #93
+  and #123. Clarified that manual concept selection is applied after export;
+  recorded focused tests, importer CI, and the user's successful retry report.
 
 - **2026-09-12:** Updated simulation exchange through PR #120 commit
   `64a2dd7`: eleven result types, concrete result-producing UUID identity,
