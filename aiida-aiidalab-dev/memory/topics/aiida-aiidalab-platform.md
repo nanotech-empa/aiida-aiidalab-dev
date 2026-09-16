@@ -1,8 +1,8 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-09-13
-- **Last verified:** 2026-09-13 for Surfaces a2 and nanoribbons a0 publication, widgets-base #820 CI, exact release pins, and clean synchronized source branches; 2026-09-12 for generated-notebook protection
+- **Last updated:** 2026-09-16
+- **Last verified:** 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; 2026-09-13 for release pins/CI details below
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 
 ## Verified Runtime Baseline
@@ -863,6 +863,28 @@ errors; nanoribbons has 16 third-party import-typing diagnostics. These are
 recorded limitations, not passing full static-analysis claims.
 Per-release `PREVIEW_STACK.md` files preserve the detailed validation scope.
 
+### openBIS continuation and Git authentication (2026-09-16)
+
+The newest published previews remain Surfaces v2.0.0a2 and nanoribbons
+v2.3.0a0; no alpha tag was overwritten and no later alpha is currently
+published. The openBIS app is separate: latest work is draft
+[PR #126](https://github.com/nanotech-empa/aiidalab-openbis/pull/126),
+not a change bundled into either app release. Read the
+[single-root handoff](eln-openbis.md#single-root-archives-and-session-handoff-2026-09-16)
+for current deployment, completed schema retirement and pending tests.
+
+The Git host helper failed fetch/push with an Xcode-license error even though
+`gh auth status` was valid. Command-scoped
+`-c credential.helper= -c 'credential.helper=!gh auth git-credential'`
+resolved authentication without global config edits, license acceptance or
+token disclosure. This is not a code/build failure or a reason to change
+dependencies.
+
+The user explicitly requested prompt answers during long work and short
+progress updates so silence is not mistaken for a hung session. Report actual
+completed stages and outstanding validation; follow the host's stricter
+update cadence where applicable.
+
 ## Open Follow-Ups
 
 - Review the published Surfaces a2 and nanoribbons a0 integration stacks and
@@ -906,6 +928,10 @@ Per-release `PREVIEW_STACK.md` files preserve the detailed validation scope.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-09-16:** Reverified unchanged published app previews, cross-linked the
+  openBIS #126 handoff, and recorded scoped Git credential-helper recovery and
+  the long-task communication preference.
 
 - **2026-09-13:** Recorded the two published EMPA previews, exact dependency
   pins, widgets-base reviewer/CI state, SVG coverage, installation safeguards,

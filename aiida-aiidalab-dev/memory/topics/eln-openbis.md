@@ -1,8 +1,8 @@
 # ELN and openBIS Integration
 
-- **Status:** Simulation exchange (#120), origin preservation (#123), and recoverable export (#124) remain under review; shared importer #93 and widgets-base #820 support the published EMPA preview integrations
-- **Last updated:** 2026-09-13
-- **Last verified:** 2026-09-13 for importer #93, export recovery #124, published EMPA integrations, object-documentation head, and clean synchronized source branches; earlier same-day validation covers #123 and its parent-relationship export regression; 2026-09-10 for the pytest app-root regression
+- **Status:** Single-root archive PR #126 is pushed/draft; dev multivalue-root field retired; browser round trip and large-file upload retry remain open
+- **Last updated:** 2026-09-16
+- **Last verified:** 2026-09-16 for PRs #125/#126 and their open dependency stack, clean deployed #126 checkout, schema-migration/diagnostic reports, and published app release list; earlier dated records below retain their original validation scope
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md)
 
 ## Repository Map
@@ -37,7 +37,7 @@
   compatibility while also testing in the current Python 3.12 AiiDAlab
   environment. Do not fold in the separate Python-3.12 migration branch yet;
   reconcile it later as an intentional follow-up.
-- The simulation exchange contract is the new ten-type schema only. There is no
+- The simulation exchange contract is the new eleven-type schema only. There is no
   requirement to import or export legacy `PDOS`, `STM_SIMULATION`,
   `GEOMETRY_OPTIMIZATION`, or `SPM` objects. `DOS` carries the PDOS distinction,
   UK-spelled `GEOMETRY_OPTIMISATION` is canonical, and `SPM_SIMULATION` covers
@@ -178,7 +178,7 @@ The authoritative collection boundaries are:
 - proprietary software:
   `/LAB205_SOFTWARE/COMPUTATIONAL_SIMULATIONS/PROPRIETARY_SOFTWARE_COLLECTION`
 - executables:
-  `/LAB205_SOFTWARE/COMPUTATIONAL_SIMULATIONS/COMPUTATIONAL_SIMULATIONS_EXP_1`
+  `/LAB205_SOFTWARE/COMPUTATIONAL_SIMULATIONS/EXECUTABLE_COLLECTION`
 - local computers:
   `/LAB205_EQUIPMENT/COMPUTING_EQUIPMENT/COMPUTING_EQUIPMENT_LOCAL_IT_HARDWARE`
 - external/HPC computers:
@@ -205,9 +205,10 @@ exports reuse components already present in the target space and create only
 missing components; exporting SPM can therefore reuse an existing geometry and
 charge-analysis component and create only the SPM component.
 
-Each provenance block has one archive-backed `AIIDA_NODE`. `WFMS_UUID` retains
-the principal root for compatibility, while structured `AIIDA_ROOT_UUIDS`
-records every root process included in the archive. Multiple scientific result
+**Superseded by the single-root contract on 2026-09-16:** the earlier design
+assigned one archive-backed `AIIDA_NODE` per provenance block. `WFMS_UUID` retained
+the principal root, while structured `AIIDA_ROOT_UUIDS`
+recorded every root process included in the archive. Multiple scientific result
 objects from one top-level workflow may point to the same `AIIDA_NODE`; a
 preceding independent block such as geometry optimisation keeps its own minimal
 archive. The established connected-node traversal is preserved to minimize
@@ -367,8 +368,8 @@ attachments including the three Bader files. After upload failure it rechecks
 server state. An unreadable inventory stays unverified rather than becoming
 permission to upload duplicates. Recovery is not a distributed transaction
 or a multi-kernel lock, and file inventories do not establish byte-level
-archive integrity. Manual/unclassified uploads and production experimental
-workflows are outside this implementation.
+archive integrity. Manual/unclassified uploads were outside #124 and are now
+covered by #126 below; production experimental workflows remain outside it.
 
 Valid existing `.aiida` archives are preserved even when local structure
 extras acquire newer openBIS annotations. Extras are mutable local metadata,
@@ -398,6 +399,216 @@ was clean and synchronized at
 `384589b0f5fcc5df3c60a152c22dad6e24c04ada`.
 The tested export-recovery source and object documentation were committed
 and pushed before closing the session.
+
+
+### Single-root archives and session handoff (2026-09-16)
+
+[Draft PR #126](https://github.com/nanotech-empa/aiidalab-openbis/pull/126)
+is committed and pushed at
+`961d124528eeed4d83b1918f615302e9ce5f80cb`, branch
+`feature/single-root-aiida-archives`. The deployed openBIS checkout is clean
+and matches this head. The verified open stack is #120 -> #123 -> #124 ->
+#125 -> #126; each targets the preceding feature branch, not master.
+[PR #125](https://github.com/nanotech-empa/aiidalab-openbis/pull/125),
+`700e7df436e6d3be9f33b39ba53baae64edf5e0b`, fixes molecule suggestions after
+legacy preprocessing: inspect the actual workflow input first, then follow
+only standalone calcfunctions with one distinct StructureData input through
+typed INPUT_CALC links. Stop at ambiguous inputs, CalcJobs, workflows or cycles.
+No workflow signature or scientific node is changed. The user reported a
+successful nanoribbon export afterward; this is not a complete graph audit.
+
+**Current contract, superseding the multivalue-root design:**
+
+- `WFMS_UUID` is scalar. One `AIIDA_NODE` represents one main process and one
+  matching archive. `AIIDA_ROOT_UUIDS` is retired, not replaced by CSV, JSON,
+  newline-delimited text or a multivalued `WFMS_UUID`.
+- A manual archive with N main roots becomes N `UNCLASSIFIED_SIMULATION`
+  objects, N `AIIDA_NODE` objects and N regenerated single-root archives.
+  Roots are ProcessNodes with no incoming CALL_CALC/CALL_WORK link **inside
+  the supplied archive**. Zero roots cannot form a simulation archive.
+- First Save inspects/prepares N independently editable schema-driven cards
+  initialized from common parameters, with per-root name/UUID. The user
+  reviews and confirms them; every card is validated before any remote write.
+  Multiple roots require the Unclassified Simulation type.
+- Split directly from the read-only archive backend: preserve UUIDs, call
+  trees, input/output data and repository files, without importing into the
+  user's database or following creators/callers backward into unrelated roots.
+  Shared data may occur in several archives with the same UUID.
+- Only derived archives are uploaded; the original is not an extra attachment.
+  The user's original local file is untouched. Previews, other attachments,
+  executables and selected parents are shared; result properties are editable
+  per card.
+- Manual result identity is object type + root AIIDA_SOURCE_UUID + target
+  space. Reuse saved objects/properties and resume missing files; unknown
+  remote inventories block speculative writes. Lost create/upload responses
+  must not cause duplicates.
+- Automatic classified results still share one archive per main workflow;
+  AIIDA_SOURCE_UUID identifies the actual result-producing process and need
+  not equal the root. ATOMISTIC_MODEL.WFMS_UUID identifies a structure.
+- Simulation import validates that the actual single root matches WFMS_UUID
+  before invoking AiiDA import. There is deliberately no legacy multiroot
+  simulation compatibility layer; experiment functionality remains production
+  and outside this redesign.
+
+Implementation ownership: `src/aiida_archives.py` handles archive inspection,
+root validation and extraction; `src/manual_simulations.py` handles publication
+and recovery; `simulations_widgets.py` provides review/import integration.
+`aiida_utils.py`, `simulation_schema.py` and both schema/usage documents were
+updated together. Shared importer #93 already uses scalar structure UUIDs and
+needs no companion change. Its installed editable source is
+`/home/jovyan/worktrees/aiidalab-eln-openbis-importer`, at `01e977a`, not the
+separate checkout under `apps/aiidalab-eln`.
+
+Validation: **215 tests passed** on Python 3.12.11/AiiDA 2.8.0/pyBIS
+6.9.1.0rc1. The selected files were `test_aiida_archives`,
+`test_manual_simulations`, `test_simulations_widgets`, `test_aiida_utils`,
+`test_export_recovery`, `test_export_recovery_integration`,
+`test_export_recovery_widgets`, `test_molecule_lookup` and
+`test_process_steps_template_order`. Real isolated AiiDA fixtures exercise
+three roots, shared/chained data, nested calls, unchanged source/database,
+root mismatch rejection and interrupted second-record publication. openBIS
+responses are fakes in these tests, not live uploads. Changed-file pre-commit
+and pre/post app-discovery audits passed. Python 3.9.23 syntax compilation
+passed; full 3.9 runtime tests were **not** run because that interpreter lacks
+AiiDA/pytest. Dependencies and the temporary compatibility exception are
+unchanged. Exclude the historical `tests/test_watchdog.py` executable demo:
+it connects to openBIS and uploads at module import.
+
+**Dev schema retirement already completed:** on
+`https://openbis-empa-dev205.ethz.ch`, backed up 25 AIIDA_NODE field values and
+the complete definition/assignment; removed only the sole AIIDA_NODE assignment
+and unused property definition for AIIDA_ROOT_UUIDS. Verified preservation of
+all 3,207 objects, non-target properties/relations, 3,477 datasets, WFMS_UUID
+and other schema assignments. No objects/datasets or AiiDA nodes were deleted.
+Local audit artifacts are under
+`/home/jovyan/reports/openbis-single-root-migration-2026-09-16/`:
+`before.json`, `after.json`, `REPORT.md`, `migrate.py`.
+These are recovery aids, not portable backups. **Do not rerun the completed
+migration. Restart old app kernels before export**, because old code still
+writes the removed field.
+
+Next safe actions: restart the app, user-test a real multi-root upload through
+review/confirmation/publication/reimport, then test normal automatic exports.
+Keep #126 draft until that browser round trip is verified. No new app
+prerelease was made for this change.
+
+### Multivalue defect versus large-upload failure
+
+The 2026-09-16 dev-server diagnostic reproduced a singleton multivalued
+VARCHAR read/update mismatch: raw getSamples returns a scalar UUID, and
+resubmitting it unchanged fails JSON parsing; a one-element list succeeds.
+For two values, both read and write are lists. Ordinary pyBIS updates normalize
+the singleton and succeeded. Tiny 141-byte and three-chunk 22 MiB uploads
+succeeded for absent/single/two-value variants, and a downloaded singleton
+attachment had the same SHA-256. Fabio reported GUI editing/upload problems;
+no complete browser reproduction was performed by the agent.
+The scalar-root design avoids this field altogether without waiting for a
+server release. It does **not** prove the large-transfer failure fixed.
+
+For workflow UUID `d8723417-64b3-48f4-a065-3041c5e688f7`, the user-initiated
+retry on 2026-09-15 created a **local** 1,502,296,760-byte .aiida file with
+about 11 GiB free **locally**, then failed with BrokenPipeError. The target
+AIIDA_NODE `20260915081259711-8959` still had zero datasets. AS and DSS reads
+continued working; sampled sockets were CLOSE_WAIT and file/I/O positions
+stalled. This indicates peer-side closure but does not identify proxy/backend,
+disk exhaustion, a changed server setting, or the reason. Chunk staging does
+not carry the target object's UUID properties; do not equate its failure with
+a later object-edit error. Ask admins to correlate AS/DSS/proxy logs for
+**2026-09-15 07:29–07:34 UTC**, and diagnose a bounded new retry by upload phase.
+
+Local diagnostic records:
+`reports/openbis-upload-retry-2026-09-15.md` and
+`reports/openbis-multivalue-repro-2026-09-16/REPORT.md` under /home/jovyan.
+The three synthetic diagnostic objects `20260916083332783-8981`,
+`20260916083335708-8983`, `20260916083338441-8985` and their six datasets
+were retained; the later schema retirement removes the field, not these records.
+Do not replay the mutation scripts. Large-file retry remains open.
+
+### Stale origin recovery and dev test inventory (2026-09-14)
+
+A self-contained local calculation can acquire an openBIS origin later when
+the importer reuses an existing structure. Deleting its dev model then leaves
+a stale active `eln` reference; it does not mean the calculation originally
+started from openBIS. For structure
+`8f3afb63-b001-4c14-9d6e-a9b0e9530b10`, deleted model
+`20260912130032945-8643` blocked export. The explicitly authorized recovery
+backed up and removed only that active `eln` extra, preserving `eln_origins`,
+other extras, attributes, UUID and links. No archived snapshot was rewritten.
+
+The agreed **future PR** must retain the warning/safe stop, distinguish
+deletion from denied access/wrong instance/network failure, explain the likely
+round-trip history, and offer an explicit confirmed narrow reset with backup.
+Then retry export, not the calculation or a duplicate-node import. Old
+archives can reintroduce stale extras in a fresh database; this still needs
+an explicit recovery policy. Local evidence:
+`reports/openbis-stale-origin-recovery-2026-09-14/`. Do not silently clear
+references or generalize this one authorized reset.
+
+The authorized dev cleanup soft-deleted 37 results, 20 atomistic models,
+18 AIIDA_NODE objects and 103 datasets, preserving all software/computers/
+executables, concepts, collections and experiments. Trash receipts were 519
+(datasets) and 520 (objects); no permanent confirmation. New exports have
+since repopulated the server: the September 14 empty state is not current.
+Never replay that manifest; build and verify a fresh inventory for each cleanup.
+
+The dev project is `/LAB205_CARBON_NANOMATERIALS/DEV_SIMULATIONS`
+(permID `20260914155116707-8745`), alongside 7_AGNR, not the personal space.
+Added concepts: Bulk Si `20260914154548016-8743`, Gas phase
+`20260914154549056-8744` (classification only, not a physical crystal), and
+Monolayer hBN `20260914160524280-8814`; reused existing Au111_concept
+`20251013132511364-2921`. Existing concepts were preserved.
+The missing-CDXML audit lists 378 concepts in the local
+`reports/openbis-cdxml-audit-2026-09-14/molecular-concepts-missing-cdxml.csv`;
+this is a dated snapshot, not current inventory.
+
+The 18 workflow descriptions were annotated with the searchable prefix
+`Test set for openBIS v20260914`, preserving pre-existing description text,
+labels, attributes, extras and links. Durable identities below replace local
+PKs; labels/description annotations are mutable metadata, not scientific
+provenance rewriting. Audit: `reports/openbis-test-set-2026-09-14/`.
+
+| Case | Workflow UUID |
+| --- | --- |
+| QE relax bands PDOS vibrations | `39bca312-8c66-41fe-b6ea-9cea6e8a1d9c` |
+| QE relax bands PDOS | `a37346c2-a134-4428-b572-1adddd9d50e7` |
+| QE band unfolding | `2049ad1a-c0a8-4e85-b93b-9de254871527` |
+| CP2K SCF unfolding | `71b7ed76-5816-46f5-954b-5c8ed1854ab5` |
+| CP2K SCF unfolding | `97b1a122-08cb-440e-b3d2-be3a7e23d87f` |
+| CP2K SCF unfolding | `27d7d7d1-0bc5-4d86-b7e6-1d7ec7c66106` |
+| CP2K STM | `9e7e12b6-5c1b-4eca-872a-85c9ab95ec21` |
+| CP2K orbitals | `ecf793cf-496b-4323-abc6-0a6b68214a95` |
+| CP2K AFM | `b335a736-3c9f-4a70-a77b-f03be081f2df` |
+| CP2K PDOS | `886390f5-aad9-42ad-9400-d8b07872128d` |
+| nanoribbon 6ZGNR | `e5419648-ef6b-481c-94ab-fbde48821bcc` |
+| nanoribbon no cell opt | `b5a71b83-9d01-48e5-acfb-90f17fbf18a3` |
+| nanoribbon no spin | `f282af7e-f972-40fd-8df9-f5dbd050b1fe` |
+| nanoribbon spin | `3e9d653c-c4ad-4307-8360-e68c7637abf5` |
+| CP2K SCF Bader | `2c5b6878-50c2-4327-8c4e-09c327dad6b5` |
+| nanoribbon | `c91c22c7-0184-4a38-bd17-3eb9faf63b88` |
+| nanoribbon EEZGNR | `d8723417-64b3-48f4-a065-3041c5e688f7` |
+| CP2K geo opt C2H4 concept | `6bfe3292-e43c-4a91-96b1-a5d88dc5af54` |
+
+### Scientific preview and metadata contract
+
+Rechecked in source at #126: generated image bytes are proportionally resampled
+with Lanczos to a maximum side of 500 px, preserving aspect ratio, not stretched
+to a square through widget sizing. Reuse the installed app's scientific plots
+where available: nanoribbon bands/DOS and QE bands/DOS/PDOS can share a combined
+preview. Missing/old plotting dependencies can select a generic fallback;
+inspect the installed source/version before blaming the AiiDA data.
+
+CP2K PDOS previews retain molecular projection and available HOMO/LUMO for both
+spin channels. STM selects available maps near -0.5 and +0.5 V with
+`gist_heat` (not seismic); constant maps show no contrast. Orbital previews
+use available spin-resolved HOMO/LUMO and seismic; AFM uses a grayscale
+probe-particle plane nearest tip z = 15 Å. Do not invent unavailable maps or
+orbitals. Stored p-tip fraction 0.8 means 20% s + 80% p, not pure s.
+SPM mode/settings can contain multiple modes, biases, heights and isovalues.
+Preserve total and absolute SCF magnetization when present, including zero,
+also on bands/DOS when geometry optimization was skipped.
+Charge-analysis objects carry the population-value extract and available Bader
+files, not just method names. One vibrational workflow is one object with
+Phonons, Phonons + IR, Phonons + Raman, or Phonons + IR + Raman.
 
 ### Latest shared importer installation (2026-09-13)
 
@@ -609,6 +820,10 @@ Validation of the shared structure-import stack on 2026-09-12 included:
 
 ## Open Follow-Ups
 
+- Prioritize the #126 browser round trip and the separate large-file BrokenPipe
+  retry; do not repeat the completed dev schema retirement. Implement the
+  explicit stale-origin recovery UI as a separate future PR.
+
 - Complete broader manual coverage of historical workflow variants in draft PR
   #120. Molecular-dynamics extraction and Quantum ESPRESSO non-collinear
   metadata remain future work because supported representative workflows are
@@ -632,6 +847,12 @@ Validation of the shared structure-import stack on 2026-09-12 included:
   comments, logs, or living memory.
 
 ## Update History
+
+- **2026-09-16:** Recorded #125/#126, scalar-root splitting/review/recovery,
+  215-test validation and limits, completed dev schema retirement, distinct
+  multivalue and large-upload evidence, stale-origin recovery policy, test-set
+  UUIDs and dev inventories. Corrected the outdated Executables collection and
+  multiroot contract; preserved scientific preview requirements.
 
 - **2026-09-13 (session close):** Added recoverable export #124 and its validation
   limits, archive/extras preservation policy, object-documentation snapshot,
