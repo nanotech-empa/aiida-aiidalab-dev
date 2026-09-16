@@ -38,6 +38,20 @@ unrelated package build starts, stop at the first indication and report it;
 do not spend time repairing that toolchain unless the requested validation
 actually depends on it.
 
+## Credential-helper failures
+
+If Git fails through a host credential helper (for example an Xcode-license
+error) but `gh auth status` confirms valid HTTPS GitHub authentication, use
+a command-scoped helper for the already authorized fetch/push:
+
+```bash
+git -c credential.helper= -c 'credential.helper=!gh auth git-credential' fetch origin
+```
+
+This does not change global Git configuration or require printing tokens.
+Report the helper failure promptly; do not describe it as a stalled Git command.
+Push still requires the user's publication authorization.
+
 ## Branches
 
 - Check current branch, upstream, and dirty status before editing.

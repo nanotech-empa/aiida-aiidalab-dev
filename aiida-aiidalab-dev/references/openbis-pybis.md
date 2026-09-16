@@ -19,7 +19,10 @@
 - Define export identity at the scientific-result granularity needed by the schema. For split workflows, include a stable source UUID and a result role; reuse existing components and create only the missing components.
 - Match shared `CODE`, `COMPUTER`, and `EXECUTABLE` objects before creating anything. Reuse a unique match; prompt the user to select or create when matching is missing or ambiguous. Never move an existing shared object between collections as part of export.
 - Create relationships during object construction when the API supports it. Keep application-side markers separate from server properties.
-- Treat multi-object exports as non-transactional unless rollback is implemented. Validate all required selections before the first write and make partial results identifiable for controlled cleanup.
+- Treat multi-object exports as non-transactional unless rollback is implemented. Validate all reviewed cards before the first write. Reconstruct completion from server objects, links and dataset inventories; retry only missing components, including after a lost response. An unreadable inventory is unverified, not permission to create duplicates.
+- The current preproduction simulation contract has scalar `WFMS_UUID`: one main process per `AIIDA_NODE` and archive. Manual N-root input becomes N reviewed unclassified results and N derived archives; never upload the original in addition. Validate the root on import. See the dated single-root contract in `../memory/topics/eln-openbis.md`; do not reintroduce retired `AIIDA_ROOT_UUIDS`.
+- Split through a read-only archive backend, not by importing the entire source into the user's database. Preserve UUIDs and root call trees/data; do not traverse backward into unrelated creators/callers. Test shared inputs, chained data and nested calls, not only independent toy roots.
+- Local extras are mutable annotations, not a reason to delete/recreate a scientific node or replace its already published archive. Explicit user concept selections override suggestions. Never silently clear an unavailable openBIS origin; first distinguish deletion from access, instance or network failure, then obtain specific approval for a backed-up narrow reset.
 
 ## Import and Download
 
@@ -32,8 +35,12 @@
 - Before deleting test exports, inventory the exact graph read-only: objects, attached datasets, relationships, owners, collections, and references from outside the test scope.
 - Use exact permIDs or UUIDs, preserve shared software/computer/executable/material records, and prefer recoverable soft deletion. Delete attached test datasets and test objects only after validating the target set.
 - Query again afterward to confirm the intended records are inactive and preserved shared records remain active.
+- Never replay an old cleanup or schema-retirement manifest against a repopulated server. Snapshot exact values/assignments and protected state before an authorized retirement; verify unrelated objects/datasets afterward. A completed migration in memory is evidence, not an instruction to run it again.
+- pyBIS `Things.response` may be a list or an `objects`/totalCount mapping. Normalize this at the boundary and verify retrieved counts before using an inventory for destructive planning. Trash receipts can list only top-level entries; verify authoritative totalSamplesCount rather than assuming flat-list length equals the deleted graph size.
 
 ## Credentials and Diagnostics
 
 - Never store session tokens, personal access tokens, or raw authenticated request payloads in source, tests, logs, PR comments, or living memory. Redact diagnostics and rotate any credential exposed in chat or output.
 - Server-generated request JSON can reveal the failing identifier shape, but capture only the minimal redacted evidence needed to explain the fix.
+- Separate a property-serialization/edit defect from an upload transport failure. Identify the failed phase (local archive creation, chunk staging, registration), UTC interval, local file size/free space, and final server inventory. Successful small uploads do not establish large-upload health; BrokenPipe/CLOSE_WAIT alone do not identify disk space or a server configuration change.
+- Capture allowlisted diagnostics rather than raw pyBIS request/error output: exceptions may contain authenticated payloads. Before running tests, inspect import-time side effects. In aiidalab-openbis, exclude the historical `tests/test_watchdog.py` upload demo from ordinary test/collection commands.
