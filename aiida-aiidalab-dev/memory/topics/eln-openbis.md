@@ -1,8 +1,8 @@
 # ELN and openBIS Integration
 
-- **Status:** Single-root archive PR #126 is pushed/draft; dev multivalue-root field retired; browser round trip and large-file upload retry remain open
-- **Last updated:** 2026-09-16
-- **Last verified:** 2026-09-16 for PRs #125/#126 and their open dependency stack, clean deployed #126 checkout, schema-migration/diagnostic reports, and published app release list; earlier dated records below retain their original validation scope
+- **Status:** Integrated Python-3.12 PR #128 is pushed/draft; manual multi-root publication and the previously failing 1.5 GB export succeeded; reimport and repeated-upload comparison remain open
+- **Last updated:** 2026-09-17
+- **Last verified:** 2026-09-17 for open PRs #114/#120/#123-#128, deployed clean #128 checkout, runtime constraints and focused validation; 2026-09-16 for live multi-root/large-upload evidence and dev cleanup receipts; earlier dated records below retain their original validation scope
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md)
 
 ## Repository Map
@@ -32,11 +32,10 @@
   verified by code/API inspection rather than by running a Python 3.9 /
   ipywidgets 7 environment. The broader app compatibility target above remains
   ipywidgets 8 unless maintainers decide otherwise.
-- The schema-aligned simulation exchange in `aiidalab-openbis#120` has an
-  explicit temporary compatibility requirement: keep Python 3.9 source
-  compatibility while also testing in the current Python 3.12 AiiDAlab
-  environment. Do not fold in the separate Python-3.12 migration branch yet;
-  reconcile it later as an intentional follow-up.
+- **Superseded on 2026-09-17:** the schema-aligned simulation stack's temporary
+  Python 3.9 compatibility window is closed by integration PR #128. The
+  integrated application now declares Python >=3.12 and `aiida-core>=2.8,<3`;
+  unsupported older runtimes are no longer a validation target.
 - The simulation exchange contract is the new eleven-type schema only. There is no
   requirement to import or export legacy `PDOS`, `STM_SIMULATION`,
   `GEOMETRY_OPTIMIZATION`, or `SPM` objects. `DOS` carries the PDOS distinction,
@@ -237,7 +236,8 @@ be replaced by drag-and-drop for the main result and predecessor components.
 A constant STM array produces an honest no-spatial-contrast preview instead of
 a misleading colour map. The upload boundary accepts both the ipywidgets 7
 mapping representation and the ipywidgets 8 tuple/list representation while
-the temporary Python 3.9/3.12 compatibility window remains active.
+the then-active temporary Python 3.9/3.12 compatibility window was being
+maintained. That window was later closed by PR #128, as recorded below.
 
 The import UI discovers all eleven schema types, including archive-backed
 `UNCLASSIFIED_SIMULATION`. Selected results are grouped by unique `AIIDA_NODE`,
@@ -388,9 +388,9 @@ changed Python files passed formatting; the five new files passed Ruff, with
 nine inherited findings unchanged in older files. The user confirmed the
 normal molecular-concept-to-CP2K-to-openBIS round trip, with geometry
 optimization and charge analysis. No real-server interruption was deliberately
-injected. The existing Python 3.9 exception remains for the openBIS app, with
-retirement planned for 2027; this is not permission to regress newer shared
-packages.
+injected. At that validation point the openBIS app still carried a Python 3.9
+exception with retirement planned for 2027. PR #128 subsequently closed that
+exception; this historical result is not a current compatibility claim.
 
 The implementation contract is in `docs/simulation_object_types.md` in the
 openBIS app. The companion object-specification repository
@@ -521,8 +521,81 @@ Local diagnostic records:
 `reports/openbis-multivalue-repro-2026-09-16/REPORT.md` under /home/jovyan.
 The three synthetic diagnostic objects `20260916083332783-8981`,
 `20260916083335708-8983`, `20260916083338441-8985` and their six datasets
-were retained; the later schema retirement removes the field, not these records.
-Do not replay the mutation scripts. Large-file retry remains open.
+were retained at that diagnostic point; later authorized cleanup superseded
+that inventory. The schema retirement removes the field, not records by itself.
+Do not replay any old mutation or cleanup script.
+
+### Live multi-root validation, upload diagnostics and integration (2026-09-16/17)
+
+The browser test of manual multi-root publication succeeded. The supplied
+archive, described by the user as two unclassified workflows, contained six
+main roots under the archive-root rule. The review UI produced six independently
+reviewed `UNCLASSIFIED_SIMULATION` records, six scalar-UUID `AIIDA_NODE` records
+and six derived `.aiida` files after read-only provenance traversal. The user
+verified the six remote archive files. This closes publication/UI coverage of
+the #126 split contract; Fabio Lopes will perform reimport validation, which is
+still open.
+
+All planned automatic exports succeeded except initially the nanoribbon workflow
+UUID `d8723417-64b3-48f4-a065-3041c5e688f7`. Fabio reported that manually
+uploading the same archive through openBIS worked. Failed-attempt residue was
+inventoried before cleanup; the only new residue was an empty `AIIDA_NODE`,
+which was soft-deleted under trash receipt 526 without changing local AiiDA.
+
+[Draft PR #127](https://github.com/nanotech-empa/aiidalab-openbis/pull/127),
+commit
+[`b55ad0e`](https://github.com/nanotech-empa/aiidalab-openbis/commit/b55ad0ef956489c8e782eea4e9d13b1284e9b4e6),
+adds allowlisted diagnostics to every simulation export initiated by
+`ExportSimulationsWidget`, covering automatic classified exports, manual/
+unclassified split archives and their attachments. It does not automatically
+cover separate measurement/structure uploaders or external scripts. The GUI
+retains the normal recovery report and adds a downloadable JSON report; a
+private per-attempt JSONL log records archive creation, remote inventory,
+dataset preparation, chunk staging, registration and readback, with a
+15-second heartbeat. It excludes tokens, authenticated URLs, headers, payloads,
+response bodies, arbitrary filenames and exception messages. Local log
+retention is not yet automated.
+
+The pyBIS 6.9.1.0rc1 upload implementation still uses its hard-coded 10 MiB
+chunks, ten queue workers, existing retry adapter, TLS settings and request
+bodies. The diagnostic wrapper is per dataset and does not patch the shared
+client or global module. Nevertheless, event locks and flushed log writes can
+change thread scheduling, so diagnostics are not behavior-neutral and the
+successful retry below is not evidence that the BrokenPipe root cause was
+fixed.
+
+After #127 was loaded, the formerly failing export succeeded. Its fresh archive
+was 1,502,296,865 bytes. The report observed ten simultaneous requests,
+125.234 seconds of chunk transfer, successful dataset registration and
+readback, and no failed request; the full attempt staged 1,502,580,355 bytes in
+151 HTTP-200 requests including small attachments and finished in 219.172
+seconds. This proves a complete successful pyBIS path on that attempt, not why
+earlier attempts failed. A controlled repeated comparison with and without
+diagnostics remains the safe way to evaluate a timing effect.
+
+PR #127 validation covered 232 focused tests plus changed-file pre-commit,
+Python 3.12 runtime checks and pre/post AiiDAlab discovery audits. It preserves
+the existing no-automatic-second-upload recovery rule. Browser download of the
+JSON report was not separately automated.
+
+[Draft integration PR #128](https://github.com/nanotech-empa/aiidalab-openbis/pull/128),
+commit
+[`59273f9`](https://github.com/nanotech-empa/aiidalab-openbis/commit/59273f98c39218d37861ee0da5f0469fc2d7c910),
+merges current `master` (`33a92c0`), authoritative simulation/diagnostic head
+`b55ad0e`, and package/widget head `2b91a2c`. The simulation exporter, archive,
+recovery, schema and diagnostic files were verified byte-identical to #127.
+The integration declares Python >=3.12 and `aiida-core>=2.8,<3`, retains
+`aiidalab-eln>=0.1.4`, and closes the old Python 3.9 exception. It passed 236
+focused tests, editable installation without dependency upgrades, `pip check`,
+real startup imports, ipywidgets 8 accordion smoke tests, changed-file
+pre-commit and app-discovery audits. As of 2026-09-17 it is open, draft, clean
+and mergeable against `master`; GitHub reports no automated checks.
+
+The mandatory BOOLEAN `CONVERGED` field currently accepts unchecked as an
+explicit `false`; required does not mean true. Before production, replace that
+ambiguous checkbox with a no-default Yes/No control: no selection blocks
+export, while No remains valid and exportable. This is intentionally deferred
+from #128 because the open PR stack is already broad.
 
 ### Stale origin recovery and dev test inventory (2026-09-14)
 
@@ -544,12 +617,16 @@ an explicit recovery policy. Local evidence:
 `reports/openbis-stale-origin-recovery-2026-09-14/`. Do not silently clear
 references or generalize this one authorized reset.
 
-The authorized dev cleanup soft-deleted 37 results, 20 atomistic models,
-18 AIIDA_NODE objects and 103 datasets, preserving all software/computers/
-executables, concepts, collections and experiments. Trash receipts were 519
-(datasets) and 520 (objects); no permanent confirmation. New exports have
-since repopulated the server: the September 14 empty state is not current.
-Never replay that manifest; build and verify a fresh inventory for each cleanup.
+The authorized September 14 cleanup soft-deleted 37 results, 20 atomistic
+models, 18 AIIDA_NODE objects and 103 datasets under trash receipts 519/520.
+On September 16 a fresh, separately authorized cleanup removed the repopulated
+test graph and its obsolete test experiment: 88 objects, 118 datasets and one
+experiment under receipts 521-523. Follow-up cleanup of the earlier BrokenPipe
+node and Fabio's test dataset used receipts 524-525; the final empty residue
+from the new failed attempt used receipt 526. Every action was soft deletion
+after a new inventory and preserved shared software/computers/executables,
+concepts and unrelated collections. These are historical receipts, not a
+replayable manifest; subsequent successful exports repopulated dev again.
 
 The dev project is `/LAB205_CARBON_NANOMATERIALS/DEV_SIMULATIONS`
 (permID `20260914155116707-8745`), alongside 7_AGNR, not the personal space.
@@ -561,11 +638,17 @@ The missing-CDXML audit lists 378 concepts in the local
 `reports/openbis-cdxml-audit-2026-09-14/molecular-concepts-missing-cdxml.csv`;
 this is a dated snapshot, not current inventory.
 
-The 18 workflow descriptions were annotated with the searchable prefix
-`Test set for openBIS v20260914`, preserving pre-existing description text,
-labels, attributes, extras and links. Durable identities below replace local
-PKs; labels/description annotations are mutable metadata, not scientific
-provenance rewriting. Audit: `reports/openbis-test-set-2026-09-14/`.
+The 18 workflow descriptions below were updated from the searchable prefix
+`Test set for openBIS v20260914` to `Test set for openBIS v20260916`, preserving
+pre-existing description text, labels, attributes, extras and links. Marker
+text was in descriptions, not extras. Two additional finished workflow
+descriptions received the same v20260916 convention: CP2K Replica UUID
+`df8264d0-6923-413d-aaea-3977b76fc8ed` and CP2K NEB UUID
+`8e5fa4a9-33c1-4dbc-89f9-3f695e52e5cc`; their original descriptions were
+preserved below the marker. Durable UUIDs replace local PKs; description
+annotations are mutable metadata, not scientific provenance rewriting. Audits:
+`reports/openbis-test-set-2026-09-16/` and
+`reports/openbis-test-set-neb-2026-09-17/`.
 
 | Case | Workflow UUID |
 | --- | --- |
@@ -820,9 +903,14 @@ Validation of the shared structure-import stack on 2026-09-12 included:
 
 ## Open Follow-Ups
 
-- Prioritize the #126 browser round trip and the separate large-file BrokenPipe
-  retry; do not repeat the completed dev schema retirement. Implement the
-  explicit stale-origin recovery UI as a separate future PR.
+- Review and live-test consolidated draft PR #128. Fabio Lopes still owns the
+  archive reimport check. Repeat the formerly failing large upload enough times
+  to compare intermittent behavior; #127 diagnostics may affect scheduling and
+  do not establish a BrokenPipe fix. Do not repeat the completed dev schema
+  retirement or any cleanup manifest.
+- Before production, replace the mandatory convergence checkbox with an explicit
+  no-default Yes/No control, keep No exportable, add diagnostic-log retention,
+  and implement the confirmed stale-origin recovery UI as separate focused work.
 
 - Complete broader manual coverage of historical workflow variants in draft PR
   #120. Molecular-dynamics extraction and Quantum ESPRESSO non-collinear
@@ -838,8 +926,9 @@ Validation of the shared structure-import stack on 2026-09-12 included:
 - Keep representation availability honest. A concept with SMILES but no raw
   CDXML may offer SMILES-generated 3D geometry, but must not label any
   reconstructed planar fallback as the original CDXML.
-- PR #114 remains intentionally separate and should be rechecked against the
-  broader AiiDAlab upgrade before merge.
+- PR #114 remains open and merge-conflicted against `master`; its relevant
+  package/widget fixes are integrated in #128. Review the consolidated result
+  rather than merging #114 independently without re-resolving current code.
 - Continue excluding numbered Jupyter/Appmode notebook copies from every
   repository. Do not treat ignored runtime copies as source.
 - Rotate any development openBIS token exposed during interactive testing;
@@ -847,6 +936,11 @@ Validation of the shared structure-import stack on 2026-09-12 included:
   comments, logs, or living memory.
 
 ## Update History
+
+- **2026-09-17:** Recorded successful six-root browser publication, successful
+  instrumented 1.5 GB upload with timing caveat, #127 safe diagnostics, #128
+  Python-3.12 integration and validation, updated test-set descriptions, fresh
+  cleanup receipts, and deferred convergence/log-retention/reimport work.
 
 - **2026-09-16:** Recorded #125/#126, scalar-root splitting/review/recovery,
   215-test validation and limits, completed dev schema retirement, distinct

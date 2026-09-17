@@ -1,8 +1,8 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-09-16
-- **Last verified:** 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; 2026-09-13 for release pins/CI details below
+- **Last updated:** 2026-09-17
+- **Last verified:** 2026-09-17 for the integrated openBIS Python-3.12 branch, runtime metadata and PR #128 state; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 
 ## Verified Runtime Baseline
@@ -867,10 +867,12 @@ Per-release `PREVIEW_STACK.md` files preserve the detailed validation scope.
 
 The newest published previews remain Surfaces v2.0.0a2 and nanoribbons
 v2.3.0a0; no alpha tag was overwritten and no later alpha is currently
-published. The openBIS app is separate: latest work is draft
-[PR #126](https://github.com/nanotech-empa/aiidalab-openbis/pull/126),
-not a change bundled into either app release. Read the
-[single-root handoff](eln-openbis.md#single-root-archives-and-session-handoff-2026-09-16)
+published. The openBIS app is separate. Draft
+[PR #126](https://github.com/nanotech-empa/aiidalab-openbis/pull/126) was the
+September 16 handoff, not a change bundled into either app release; draft
+[PR #128](https://github.com/nanotech-empa/aiidalab-openbis/pull/128) is now the
+integrated review branch. Read the
+[openBIS topic](eln-openbis.md#live-multi-root-validation-upload-diagnostics-and-integration-2026-09-1617)
 for current deployment, completed schema retirement and pending tests.
 
 The Git host helper failed fetch/push with an Xcode-license error even though
@@ -884,6 +886,36 @@ The user explicitly requested prompt answers during long work and short
 progress updates so silence is not mistaken for a hung session. Report actual
 completed stages and outstanding validation; follow the host's stricter
 update cadence where applicable.
+
+### Integrated openBIS Python 3.12 line (2026-09-17)
+
+[Draft `aiidalab-openbis#128`](https://github.com/nanotech-empa/aiidalab-openbis/pull/128)
+is the consolidated review branch against `master`, at commit `59273f9`. It
+preserves the complete simulation/diagnostic implementation from #127 while
+integrating current master and the applicable packaging/ipywidgets fixes from
+#114. Its declared floors are Python >=3.12 and `aiida-core>=2.8,<3`; the old
+openBIS-specific Python 3.9 window is closed. `aiidalab-eln>=0.1.4` remains the
+connector floor and other dependency pins were not changed.
+
+The merge preserved history with two merge commits and resolved conflicts by
+declaring #127 the simulation-export source of truth. A direct file comparison
+verified the exporter/archive/recovery/schema/diagnostic paths unchanged from
+#127. Runtime integration added focused regressions for package metadata,
+ipywidgets accordion grow/shrink/reset, observable-title preservation and
+empty-action templates. Validation on Python 3.12.11/AiiDA 2.8.0 comprised 236
+focused tests, editable installation without upgrades, `pip check`, installed
+metadata assertions, real startup imports, changed-file pre-commit and
+AiiDAlab app-discovery audits.
+
+Editable-install diagnostics exposed a reusable packaging trap: an ignored
+in-tree `*.egg-info` can shadow newly installed `.dist-info` when
+`importlib.metadata` runs from the checkout. Regenerate the local egg-info and
+assert both the metadata source path and `Requires-Python`/`Requires-Dist`
+values before claiming a support-floor migration complete.
+
+As of 2026-09-17 #128 is open, draft, clean and mergeable, with no GitHub check
+runs reported. The original stacked PRs remain open for review history; the
+integration PR does not mean they have landed on upstream `master`.
 
 ## Open Follow-Ups
 
@@ -928,6 +960,10 @@ update cadence where applicable.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-09-17:** Recorded openBIS integration PR #128, closure of its Python
+  3.9 exception, authoritative-source merge validation, runtime checks and the
+  stale in-tree egg-info packaging trap.
 
 - **2026-09-16:** Reverified unchanged published app previews, cross-linked the
   openBIS #126 handoff, and recorded scoped Git credential-helper recovery and
