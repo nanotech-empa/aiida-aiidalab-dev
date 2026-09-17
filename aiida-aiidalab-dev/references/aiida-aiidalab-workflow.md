@@ -49,6 +49,14 @@ operations.
 
 ## Installs
 
+After an editable install, verify not only the imported module path but also
+the metadata source selected from the checkout. An ignored in-tree
+`*.egg-info` can shadow a newly installed `.dist-info` for
+`importlib.metadata`, leaving stale `Requires-Python` or `Requires-Dist` values.
+When that exact mismatch is observed, regenerate the project egg-info with the
+repository's packaging command and reassert the metadata source and constraints;
+do not infer success from `pip install` output alone.
+
 Use the instance Python:
 
 ```bash

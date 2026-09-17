@@ -82,6 +82,17 @@ branches require explicit cleanup. Even when it is enabled, local cleanup
 remains mandatory. Do not accumulate one permanent worktree per completed
 memory or documentation update.
 
+## Integration branches
+
+When consolidating a stacked feature line with current default-branch and
+packaging/runtime work, name the authoritative source for each behavior before
+resolving conflicts. Preserve merge parents when review history matters, add
+focused regressions for manual conflict resolutions, and compare critical
+source-of-truth files directly against their authoritative head. A green merge
+with no conflicts is not evidence that the intended implementation survived.
+Keep the original PRs available until the consolidated diff and live behavior
+are reviewed.
+
 ## Commits
 
 - Write human-meaningful commit messages that describe the change, for example `Fix STM vacuum-slice diagnostic`, `Add skewed-cell viewer support`, or `Document branch naming conventions`.
