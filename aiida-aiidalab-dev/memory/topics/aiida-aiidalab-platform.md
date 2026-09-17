@@ -2,7 +2,7 @@
 
 - **Status:** Active development ecosystem
 - **Last updated:** 2026-09-17
-- **Last verified:** 2026-09-17 for the integrated openBIS Python-3.12 branch, runtime metadata and PR #128 state; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
+- **Last verified:** 2026-09-17 for Ritom configuration/isolated AiiDA registrations, the integrated openBIS Python-3.12 branch, runtime metadata and PR #128 state; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 
 ## Verified Runtime Baseline
@@ -917,7 +917,60 @@ As of 2026-09-17 #128 is open, draft, clean and mergeable, with no GitHub check
 runs reported. The original stacked PRs remain open for review history; the
 integration PR does not mean they have landed on upstream `master`.
 
+### Ritom scratch migration and isolated codes (September 17)
+
+After Capstor became unavailable, the spin-chain runtime/checkpoints were
+preserved on Ritom. The new continuation uses isolated Computer
+`daint.alps_lp83_ritom`, UUID `35b437bd-4f76-4c2e-9cbd-3dc5a7c884fa`, on
+`daint.alps.cscs.ch`, with workdir `/ritom/scratch/cscs/{username}/aiida/`.
+This is an isolated registration, not a relabelled original Computer. Its
+configured memory request is 268435456 kB (256 GiB); this is not a measurement
+of physical RAM on every node. Check the relevant node/hardware pool before
+making packing claims, and do not reuse earlier unsupported 870-GB assumptions.
+
+The shared configuration owner is `aiidalab-alps-files`, not the setup app's
+Python source. Production
+[PR #10](https://github.com/nanotech-empa/aiidalab-alps-files/pull/10),
+`fix/ritom-scratch-workdirs`, was **merged into main on September 17**.
+It replaces Daint/Eiger scratch workdirs with Ritom while preserving computer
+and code labels. Development branch `codex/add-config-schema-version` also
+contains the migration at `d6afbbfd2da2aef3f1ab9618f4be5a851efb53cc`.
+An earlier report that PR #10 was still awaiting merge is superseded.
+
+Changing shared configuration or a Computer workdir does not move existing
+runtime environments, uenv repositories, checkpoints or immutable RemoteData
+paths. The separate, verified L101 continuation and its status are recorded in
+the [spin-chain topic](itensor-spin-chains.md#l101-preservation-and-ritom-continuation-september-1517).
+
+The user explicitly deferred setup-app Apply after it listed isolated
+computers as not foreseen by the selected configuration. The inspected app
+queues disabling such computers; unconfigured code actions can also hide or
+relabel codes. Do not treat that warning as harmless or apply a config merely
+because the source PR is merged. Review the complete proposed changes and
+protect active experimental registrations first.
+
+Instead, the requested standalone CP2K registration was created:
+`cp2k-2024.3@daint.alps_lp83_ritom`, Code UUID
+`826c006f-0cc3-497c-ab48-17d1e3a95d08`. It keeps the previous CP2K setup:
+`cp2k/2024.3:v2`, view `cp2k`, executable
+`/user-environment/env/cp2k/bin/cp2k.psmp`, CP2K data under
+`/users/cpi/src/cp2k/data`, and the Computer's
+`srun --cpu-bind=socket /users/cpi/bin/mps-wrapper.sh` launch command.
+The executable was smoke-tested inside the uenv. A bare code executable-path
+check outside that uenv does not by itself establish a broken installation.
+No general setup-app Apply was performed by this spin-chain session.
+
+Short QE/debug requests starting while longer jobs report reserved/unavailable
+nodes can be explained by fitting before a maintenance reservation. Inspect
+actual walltimes and reservation timing before blaming the application or code.
+The September 17 L23 run used scheduler deadlines and completed before 14:00
+CEST; no new remote verification is implied during the later maintenance.
+
 ## Open Follow-Ups
+
+- Before applying the merged Ritom configuration locally, review unconfigured
+  computer/code actions and protect isolated registrations and active work;
+  verify old RemoteData paths separately rather than assuming migration.
 
 - Review the published Surfaces a2 and nanoribbons a0 integration stacks and
   their open component PRs; the alpha releases do not imply upstream merges.
@@ -960,6 +1013,11 @@ integration PR does not mean they have landed on upstream `master`.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-09-17:** Added verified Ritom configuration/Computer/CP2K records,
+  setup Apply safety boundary and spin-chain continuation cross-link; corrected
+  PR #10 from awaiting merge to merged without changing the parallel openBIS
+  update below.
 
 - **2026-09-17:** Recorded openBIS integration PR #128, closure of its Python
   3.9 exception, authoritative-source merge validation, runtime checks and the

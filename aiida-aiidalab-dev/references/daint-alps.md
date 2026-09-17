@@ -35,6 +35,39 @@
 - Killing an AiiDA process with force can orphan the Slurm job. Verify with `squeue` and cancel orphaned jobs deliberately.
 - Record scheduler job names/IDs in local notes, but do not put them in durable PR evidence unless needed for debugging context.
 
+## Checkpointed work and maintenance deadlines
+
+- Track completed task files and per-task recurrence progress separately. A
+  constant unfinished-task count can hide genuine iteration progress or a
+  restart defect; inspect saved iteration numbers and explicit resume messages
+  before scaling or claiming successful continuation. Batch checks at a
+  reasonable cadence rather than repeatedly polling the scheduler.
+- Before a known shutdown, budget for the slowest task, initialization,
+  checkpointing, collection and AiiDA retrieval. A shorter partition walltime
+  is not evidence that a run fits. Check the workflow's segment/node-hour
+  limits: a one-segment budget will stop rather than automatically continue.
+  Verify scheduler deadline syntax/timezone and the actual generated script.
+- A continuation after a budget stop must use supported WorkChain inputs and
+  immutable parent state; do not rewrite stored inputs or process internals.
+  Report a successful separate continuation separately from the status of the
+  original full workflow. A scheduler completion is not yet successful AiiDA
+  parsing/retrieval or scientific agreement with a reference.
+
+## Scratch migration and resource definitions
+
+- Updating a Computer workdir does not relocate existing RemoteData, runtime
+  environments, uenv repositories or checkpoint paths. Inventory and verify a
+  destination snapshot, then use a new supported continuation from that state.
+  Preserve configured computer labels when updating the shared definitions;
+  use distinct labels for explicitly isolated experimental registrations.
+- Inspect setup-app Apply actions before applying configuration changes around
+  isolated computers/codes: entries absent from a config can be disabled,
+  hidden or relabelled. A configuration PR merge is not proof that the local
+  AiiDA definitions or historical paths have changed.
+- Keep configured memory requests distinct from measured physical node RAM and
+  usable process memory. Do not infer uniform hardware capacity from a billing
+  TRES value, one exceptional node, or an AiiDA default.
+
 ## uenv Pattern
 
 Keep the prepend text and wrapper path reviewable. Any change to MPI environment, uenv, view, or executable path can change scientific/runtime behavior and should be discussed before patching.
