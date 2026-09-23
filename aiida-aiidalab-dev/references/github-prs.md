@@ -84,6 +84,35 @@ memory or documentation update.
 
 ## Integration branches
 
+Before editing an alpha or preview stack, write down its topology from current
+remote state:
+
+1. The alpha assembly branch in each affected repository.
+2. Every canonical component PR and branch whose head supplies that assembly,
+   including stacked PR bases and exact head commits.
+3. Every downstream preview manifest or dependency pin that consumes those
+   heads.
+4. The canonical PR or branch that owns each proposed change.
+
+Treat the open component PR heads as the maintained implementation lines.
+Apply every workflow, API, dependency, viewer, or compatibility change to the
+canonical PR that owns it, preserving any intentional stacked-PR bases. The
+integration branch is a derived alpha assembly for testing those exact heads;
+it is not an implementation merge target and must not replace or supersede the
+component PRs.
+
+After the canonical PR heads move, refresh the assembly branch and downstream
+exact commit pins, then retest the combined environment. Treat published alpha
+tags as immutable tested snapshots; create the next tag only after the
+maintained component stack and derived assembly are ready.
+
+Do not create a parallel integration branch, replacement component PR,
+successor release-preparation line, or delivery PR targeting the integration
+branch merely to collect newer commits. A metadata-only alpha release step is
+separate from implementation and must be identified explicitly before it is
+created. If the intended branch owner, stack order, or update path is
+ambiguous, stop before editing and resolve the topology with the user.
+
 When consolidating a stacked feature line with current default-branch and
 packaging/runtime work, name the authoritative source for each behavior before
 resolving conflicts. Preserve merge parents when review history matters, add
@@ -114,6 +143,28 @@ are reviewed.
 - For review comments, separate actionable fixes from design discussion.
 - Push follow-up commits rather than force-pushing unless the user asks for history cleanup.
 - After every push or automated bot change, inspect the authoritative GitHub PR file list and full diff against the current base. Local status and the latest commit alone cannot reveal unrelated files already present in the PR or changes added by automation.
+
+### Public-write safety
+
+Before creating or editing a PR, issue, review reply, or public comment:
+
+1. Resolve the exact `owner/repository`, object number, base branch, head branch,
+   and current head commit. Do not infer a repository from a bare number copied
+   from another discussion.
+2. Write cross-repository references as `owner/repository#number` or as a full
+   URL. Use bare `#number` only when the referenced object belongs to the same
+   repository as the body or comment.
+3. Preserve the established formatting and style of files primarily authored
+   by someone else. Keep compatibility edits focused; do not combine them with
+   cosmetic restructuring unless the restructuring is required and explained.
+4. Send multiline Markdown through a body file or standard input. Do not pass
+   escaped `\\n` sequences that may render literally, and do not rely on shell
+   quoting that can expand command substitutions or corrupt backticks.
+5. Read the object back from GitHub after every mutation and inspect the
+   rendered body or comment, links, base/head, current head commit, and PR diff.
+   Correct malformed or stale text by editing the original when that preserves
+   the discussion; do not add a second noisy correction comment unless the
+   correction itself needs an audit trail.
 
 ## Bug and Feature Intake
 

@@ -1,8 +1,8 @@
 # ELN and openBIS Integration
 
-- **Status:** Integrated Python-3.12 PR #128 and its stacked startup-performance PR #132 are pushed, draft, clean and mergeable; two local CDXML reconstruction/search prototypes are validated for development use but remain unversioned and outside the production upload flow; Fabio's browser test, archive reimport and repeated large-upload comparison remain open
+- **Status:** Integrated Python-3.12 nanotech-empa/aiidalab-openbis#128 now includes AQE 4/AQE 5 result exchange; stacked startup nanotech-empa/aiidalab-openbis#132 must be refreshed onto that head; two local CDXML reconstruction/search prototypes remain unversioned and outside production upload; Fabio's browser test, archive reimport and repeated large-upload comparison remain open
 - **Last updated:** 2026-09-23
-- **Last verified:** 2026-09-23 for open PRs #128/#132, their exact heads/bases, deployed clean #132 checkout, export-UI order and startup profiling/validation, and the local CDXML reconstruction/search prototypes and dev index; 2026-09-16/17 for live multi-root/large-upload evidence and dev cleanup receipts; earlier dated records below retain their original validation scope
+- **Last verified:** 2026-09-23 for nanotech-empa/aiidalab-openbis#128 AQE 4/AQE 5 compatibility at `a923dd46`, nanotech-empa/aiidalab-openbis#132 divergence, export-UI order and startup profiling/validation, and the local CDXML reconstruction/search prototypes and dev index; 2026-09-16/17 for live multi-root/large-upload evidence and dev cleanup receipts; earlier dated records below retain their original validation scope
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md)
 
 ## Repository Map
@@ -694,9 +694,43 @@ executables with human-readable relationship labels. The focused performance
 suite passed 88 tests; the full safe suite passed 254 tests with the historical
 `tests/test_watchdog.py` demo excluded. Changed-file Ruff checks, environment
 checks and AiiDAlab discovery audits passed. The user verified the faster
-browser startup; Fabio's independent browser test remains. If accepted, merge
-#132 into #128, then merge #128 into `master`;
-Fabio can test #132 directly because it contains the complete #128 ancestry.
+browser startup; Fabio's independent browser test remains. **Superseded after
+nanotech-empa/aiidalab-openbis#128 advanced:** refresh
+nanotech-empa/aiidalab-openbis#132 onto the current
+nanotech-empa/aiidalab-openbis#128 head before combined
+browser testing or merge.
+
+### AQE 4/AQE 5 simulation exchange compatibility (2026-09-23)
+
+Draft
+[aiidalab-openbis#128](https://github.com/nanotech-empa/aiidalab-openbis/pull/128)
+has advanced to `a923dd467d46758b0a5d2f44f7ef169e08b79b61`. Commit
+`a923dd46` makes optimized-structure detection reuse the existing
+AQE-version namespace helper: historical AQE 4 results are read from
+`PwRelaxWorkChain.inputs.base`, while AQE 5 results are read from
+`inputs.base_relax`. This is deliberately read/import/export compatibility;
+the current EMPA calculation lines submit new QE work through AQE 5.
+
+The focused tests cover both relaxation layouts and the optimized-structure
+path. The safe suite passed 251 tests with the historical
+`tests/test_watchdog.py` import demo excluded, changed-file pre-commit passed,
+and read-only representative-node checks extracted relax and both normal/projected
+bands properties from AQE 4 and AQE 5 results. Local PKs used during inspection
+are intentionally not retained as durable memory.
+
+Temporary
+[aiidalab-openbis#131](https://github.com/nanotech-empa/aiidalab-openbis/pull/131)
+was closed without merge after its focused commit was moved onto the canonical
+nanotech-empa/aiidalab-openbis#128 branch. This keeps the compatibility change on the maintained Python
+3.12/openBIS integration line rather than creating a parallel delivery PR.
+
+The performance branch
+[aiidalab-openbis#132](https://github.com/nanotech-empa/aiidalab-openbis/pull/132)
+remains at `b0d3101832da373ea811b419bf1d7d64263dbec7`. It and the advanced
+nanotech-empa/aiidalab-openbis#128 base have diverged by one commit each. Bring
+nanotech-empa/aiidalab-openbis#132 up to the current
+nanotech-empa/aiidalab-openbis#128 head before combined browser testing or merge; do not drop either the startup
+optimization or the AQE-version compatibility commit.
 
 ### Stale origin recovery and dev test inventory (2026-09-14)
 
@@ -1009,13 +1043,18 @@ Validation of the shared structure-import stack on 2026-09-12 included:
   cache tests; generalize or reject unsupported elements and periodicities;
   resolve the four current CDXML failures; define incremental refresh/cache
   invalidation; and connect review to upload only after graph acceptance.
-- Have Fabio browser-test stacked draft PR #132. If accepted, merge #132 into
-  #128 and then #128 into `master`; do not close #128 as superseded because it
-  is the integration base. Fabio Lopes still owns the archive reimport check.
-  Repeat the formerly failing large upload enough times to compare intermittent
-  behavior; #127 diagnostics may affect scheduling and do not establish a
-  BrokenPipe fix. Do not repeat the completed dev schema retirement or any
-  cleanup manifest.
+- First refresh stacked draft nanotech-empa/aiidalab-openbis#132 onto current
+  nanotech-empa/aiidalab-openbis#128 so it contains both the
+  startup optimization and AQE 4/AQE 5 exchange compatibility. Then have Fabio
+  browser-test nanotech-empa/aiidalab-openbis#132; if accepted, merge it into
+  nanotech-empa/aiidalab-openbis#128 and then merge that integration PR into
+  `master`. Do not close nanotech-empa/aiidalab-openbis#128 as superseded
+  because it is the integration base.
+  Fabio Lopes still owns the archive reimport check. Repeat the formerly failing
+  large upload enough times to compare intermittent behavior;
+  nanotech-empa/aiidalab-openbis#127 diagnostics
+  may affect scheduling and do not establish a BrokenPipe fix. Do not repeat
+  the completed dev schema retirement or any cleanup manifest.
 - Before production, replace the mandatory convergence checkbox with an explicit
   no-default Yes/No control, keep No exportable, add diagnostic-log retention,
   and implement the confirmed stale-origin recovery UI as separate focused work.
@@ -1044,6 +1083,12 @@ Validation of the shared structure-import stack on 2026-09-12 included:
   comments, logs, or living memory.
 
 ## Update History
+
+- **2026-09-23:** Moved AQE 4/AQE 5 relax-namespace export compatibility
+  from temporary nanotech-empa/aiidalab-openbis#131 into canonical
+  nanotech-empa/aiidalab-openbis#128 at `a923dd46`, recorded focused
+  tests/read-only checks, and marked nanotech-empa/aiidalab-openbis#132 one
+  commit behind the advanced base.
 
 - **2026-09-23:** Recorded the local periodic CDXML reconstruction/editor and
   read-only openBIS structural-search prototypes, graph and valence decisions,

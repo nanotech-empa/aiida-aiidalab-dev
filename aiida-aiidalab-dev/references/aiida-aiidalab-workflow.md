@@ -12,6 +12,34 @@ For real-instance testing, first collect:
 
 Treat an environment below Python 3.12 or `aiida-core` 2.8 as unsupported unless a maintainer has explicitly approved a temporary compatibility window for the named branch or PR. Keep such an exception local to that work, test both the legacy and current interpreters, record its retirement condition, and do not generalize it to other repositories. Stop before installing if dependency conflicts are already serious or directly relevant.
 
+## Broker and Process Control
+
+Do not infer the broker from the AiiDA version. Run `verdi status` and inspect
+the active profile. The verified AiiDA 2.9 instance on 2026-09-23 used RabbitMQ
+3.10.25 successfully; another 2.9 profile may use `core.zeromq`.
+
+After a successful `verdi process play`, the short-lived CLI client can emit
+a `RabbitmqBroker ... was not closed explicitly` warning followed by a Python
+logging error involving a missing `FileHandler`. If the command already says
+that the play request was processed, verify the process state and daemon health
+before diagnosing a failed resume. Treat this as client cleanup/logging noise,
+not as evidence that RabbitMQ, the daemon, or the resumed workflow failed.
+
+## Restart and Pause Policy
+
+AiiDA 2.8 adds `BaseRestartWorkChain.on_unhandled_failure` and
+`pause_on_max_iterations`, but does not enable the desired behavior merely
+because core was upgraded. An unset unhandled-failure policy aborts, and the
+max-iteration pause is opt-in.
+
+When an app wants `restart_and_pause` plus pause on exhausted iterations, set
+those values on every populated restart-workchain namespace after all selected
+property-plugin builders have been assembled. Preserve explicitly supplied
+values so later UI or caller-level overrides remain possible. Validate the
+actual submitted builder and deliberately interrupt a small local child
+calculation; a specification-level port check alone does not prove pause and
+resume behavior.
+
 ## Read-only inspection authorization
 
 The AI user grants standing task-level authorization for direct, non-mutating

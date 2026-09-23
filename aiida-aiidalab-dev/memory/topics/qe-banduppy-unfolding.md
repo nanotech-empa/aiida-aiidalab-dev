@@ -1,8 +1,8 @@
 # QE and BandUPpy Unfolding
 
-- **Status:** End-to-end prototype works locally and on Daint; workflow PR and packaging follow-ups remain open
-- **Last updated:** 2026-07-30
-- **Last verified:** 2026-07-30
+- **Status:** AQE 5/BandUPpy 1.0 workflow stack is ready for review; app-level AQE 5 unfolding and production scaling remain open
+- **Last updated:** 2026-09-23
+- **Last verified:** 2026-09-23 for nanotech-empa/aiida-nanotech-empa#208 and nanotech-empa/aiida-nanotech-empa#216 heads, bases, dependency target, tests, and alpha-topology boundary; earlier scientific results retain their dated scope
 - **Related topics:** [platform](aiida-aiidalab-platform.md), [spin systems](spin-polarized-systems.md)
 
 ## Repository Ownership
@@ -152,49 +152,60 @@ A configured Daint code named `banduppy-python@daint.alps_lp83` existed on
 
 ## Current PR State and Risks
 
-[`aiida-nanotech-empa#208`](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/208)
-is open and unstable. Its local scientific smoke tests target Python 3.12.11,
-AiiDA 2.8.0, and BandUPpy 0.3.4. As of 2026-07-30 it still targets the
-`aiida-core-2.8` branch, and GitHub CI fails in Python 3.9-3.11 jobs and
-pre-commit, conflicting with the intended Python 3.12/AiiDA 2.8 floor. Update
-from the latest intended upstream base, confirm the PR file list contains only
-QE unfolding changes, and validate BandUPpy 1.0.0 before changing CI or
-dependency metadata.
+[aiida-nanotech-empa#208](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/208)
+is now an open, non-draft PR at
+`a3e08b8915ddd03adf8520c76a56ef91ec0ea822`, deliberately stacked on
+[AQE 5 support PR #216](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/216)
+rather than on an alpha integration branch.
+nanotech-empa/aiida-nanotech-empa#216 targets `master` at
+`42f43da416e5f494e50315f3ebedd670147a99dd`; it must merge first.
 
-App PR #1 is merged. Draft
-[`#2`](https://github.com/nanotech-empa/aiidalab-empa-qe-postprocess/pull/2)
-adds missing package requirements and depends on workflow PR #208. Draft
-[`#3`](https://github.com/nanotech-empa/aiidalab-empa-qe-postprocess/pull/3)
-is stacked on #2 and contains the publication export controls. On 2026-07-30,
-manual testing confirmed that legend and reference-line controls affect both
-the displayed figure and the downloaded SVG, and that SVG download works after
-the Jupyter file-route correction. Focused validation also passed module
-compilation/import, Ruff, and `git diff --check`.
+The workflow has been updated to released BandUPpy 1.0, Python 3.12.11, AiiDA
+2.9.0, and `aiida-quantumespresso` 5.0.0. The dependency is
+`banduppy>=1,<2`; the remembered local 0.3.4 source patch is superseded.
+Validation passed nine tests, complete entry-point loading, generated-runner
+compilation, folded-k-point/mapping generation, and repository pre-commit.
+This establishes builder and local implementation compatibility, not a new
+production-scale Daint result. The next important check is an app-level
+unfolding calculation on the AQE 5 alpha instance.
 
-For the broader AiiDAlab QE ecosystem, the remembered NumPy 2 compatibility
-issue discussed in July 2026 was
-[`aiidalab-widgets-base#734`](https://github.com/aiidalab/aiidalab-widgets-base/pull/734):
-remove the obsolete `BandsDataViewer` and `bokeh` dependency. This was verified
-on 2026-07-30 as a merged widgets-base PR, not as a change in the unfolding
-workflow or QE physics.
+The app remains split into
+[aiidalab-empa-qe-postprocess#2](https://github.com/nanotech-empa/aiidalab-empa-qe-postprocess/pull/2)
+for package requirements and stacked
+[aiidalab-empa-qe-postprocess#3](https://github.com/nanotech-empa/aiidalab-empa-qe-postprocess/pull/3)
+for SVG export controls. Do not move those implementations to the Surfaces
+alpha branch. Update their dependency reference only after the canonical
+workflow stack is stable.
+
+The exact backend aggregate commit
+`1a1ce00bfa62913b2665a357374aa2be759eec8e` combines the current AQE 5
+component heads with the existing CP2K preview for integrated testing. It is a
+derived alpha source pin, not a merge destination. Closed aggregate
+nanotech-empa/aiida-nanotech-empa#217 must not be revived as the implementation PR.
 
 ## Open Follow-Ups
 
-- Repair and modernize CI for workflow PR #208 without adding unrelated
-  formatting changes.
-- Test the workflow with released BandUPpy 1.0.0 and replace the remembered
-  local 0.3.4 patch with an evidence-backed dependency decision.
-- Merge/rebase app PRs #2 and #3 in stack order after the workflow interface is
-  stable.
+- Review and merge nanotech-empa/aiida-nanotech-empa#216, then its stacked
+  BandUPpy PR nanotech-empa/aiida-nanotech-empa#208.
+- Run an app-level AQE 5 unfolding calculation on the alpha instance before
+  declaring the migration scientifically exercised end to end.
+- Refresh nanotech-empa/aiidalab-empa-qe-postprocess#2 and
+  nanotech-empa/aiidalab-empa-qe-postprocess#3 against the stable canonical
+  workflow interface,
+  preserving their stack order and avoiding integration-branch targets.
 - Validate noncollinear/SOC behavior before claiming support.
 - Validate Daint production scaling with denser k paths and appropriate band
   windows.
 - Decide and expose independent resources for the pristine primitive reference.
-- Update `aiidalab-empa-setup` and `aiidalab-alps-files` when Daint installation
-  is made production-standard.
+- Update `aiidalab-empa-setup` and `aiidalab-alps-files` when Daint
+  installation is made production-standard.
 
 ## Update History
 
+- **2026-09-23:** Updated the workflow to BandUPpy 1.0 and AQE 5, recorded
+  nanotech-empa/aiida-nanotech-empa#208's canonical stack on
+  nanotech-empa/aiida-nanotech-empa#216, nine-test/pre-commit validation, the derived
+  alpha-only aggregate boundary, and the pending app-level unfolding test.
 - **2026-07-30:** Initial import; repository and CI states re-verified.
 - **2026-07-30:** Added the cross-repository NumPy 2/Bokeh note for
   widgets-base #734.

@@ -2,7 +2,7 @@
 
 - **Status:** Active development ecosystem
 - **Last updated:** 2026-09-23
-- **Last verified:** 2026-09-23 for the integrated openBIS Python-3.12 branch, PRs #128/#132, export-UI order and startup-performance validation; 2026-09-17 for Ritom configuration/isolated AiiDA registrations; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
+- **Last verified:** 2026-09-23 for the AQE 5 QE-app/EMPA migration, localhost support codes, integrated openBIS Python-3.12 branch, PRs nanotech-empa/aiidalab-openbis#128 and nanotech-empa/aiidalab-openbis#132, export-UI order and startup-performance validation; 2026-09-17 for Ritom configuration/isolated AiiDA registrations; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 
 ## Verified Runtime Baseline
@@ -211,6 +211,93 @@ should be inspected before opening a PR.
 Do not assume #1512 can be used as the base for the Python 3.9 PR. It contains
 Python 3.12-only dependency, Docker, nbclassic, and integration-test work that
 Daniel explicitly wanted separated.
+
+### Current AQE 5 QE-app line and dependency resolution (2026-09-23)
+
+The current real instance was re-verified with Python 3.12.11, AiiDA 2.9.0,
+AiiDAlab 26.6.0, ipywidgets 8.1.8, `aiidalab-qe` 26.9.0rc1,
+`aiida-quantumespresso` 5.0.0, NumPy 2.5.2, Pint 0.24.4, and a clean
+`pip check`. The active profile uses RabbitMQ 3.10.25; AiiDA 2.9 does not
+imply a brokerless or ZeroMQ profile.
+
+Ready-for-review
+[aiidalab/aiidalab-qe#1581](https://github.com/aiidalab/aiidalab-qe/pull/1581)
+is the maintained AQE 5 migration against current `main`. Its verified head is
+`dd96f52eeeeeefdcb6573843254ac56eb8b347bc`. The Docker, package, pre-commit,
+documentation, and Codecov project checks all pass at that head; reviewer
+approval remains open. It supersedes the overlapping implementation in
+aiidalab/aiidalab-qe#1484 and continues the exploration in
+aiidalab/aiidalab-qe#1471.
+
+The migration is intentionally AQE 5-only for new submissions while retaining
+the narrow read path needed for historical AQE 4 results:
+
+- `PwRelaxWorkChain` construction uses AQE 5 `base_relax`; the result viewer
+  falls back to historical `relax.base` only when reading old workflows.
+- AQE 5 exposes `base_init_relax` and `base_relax`, with no AQE 4
+  `base_final_scf` input. The app removes `base_init_relax` to preserve its
+  prior single-stage behavior. With `relax_type="none"`, `base_relax` runs
+  exactly one SCF.
+- AQE 5 `PwBandsWorkChain` no longer contains a relaxation namespace. The app
+  therefore removes the obsolete relax exclusions and overrides from its
+  normal and projected-bands builders.
+- DOS and PROJWFC input keys use AQE 5 lowercase `deltae`. Searches of the
+  current QE post-processing, vibroscopy, and Bader plugins found no additional
+  `DeltaE` construction sites; `aiida-nanotech-empa` had its own site and is
+  corrected separately in its canonical backend PR.
+- AiiDA 2.8's `BaseRestartWorkChain` controls are opt-in:
+  `on_unhandled_failure` has effective default `abort`, and
+  `pause_on_max_iterations` is not enabled merely by upgrading core. The app
+  now recursively assigns `restart_and_pause` and `True` to populated
+  restart-workchain namespaces after all property-plugin builders are attached,
+  while preserving any explicit values. Manual tests that deliberately killed
+  `pw.x` children confirmed pause, inspection, `verdi process play`, and
+  continuation behavior.
+
+The prerequisite
+[aiidateam/aiida-wannier90-workflows#121](https://github.com/aiidateam/aiida-wannier90-workflows/pull/121)
+merged and was released as
+[v3.1.0](https://github.com/aiidateam/aiida-wannier90-workflows/releases/tag/v3.1.0).
+[aiidalab/aiidalab-qe-wannier90#68](https://github.com/aiidalab/aiidalab-qe-wannier90/pull/68)
+also merged at `635e10c3c2b14fa68ff05d824d53cc517eb62e2d`. Because the QE-Wannier
+plugin remains under PyPI quarantine, aiidalab/aiidalab-qe#1581 installs it from its upstream Git
+repository rather than PyPI or the temporary personal-fork commit.
+
+The NumPy 2/Pint failure was also resolved precisely. The dependency chain is
+`aiida-nanotech-empa -> aiida-cp2k -> aiida-gaussian-datatypes ->
+cp2k-input-tools -> Pint`; it is not a direct `aiida-gaussian` dependency.
+Pint 0.23 imports `numpy.cumproduct`, which NumPy 2 removed. Released
+`cp2k-input-tools` 0.9.1 permits `Pint>=0.15,<0.25`, so Pint 0.24.4 is the
+tested compatible resolution and `pip check` is clean. No NumPy downgrade or
+unreleased `cp2k-input-tools` fork is needed for this environment.
+
+### AQE 5 localhost support-code reconstruction (2026-09-23)
+
+The local test profile was completed with QE 7.4 plus
+`phonopy-3.5.1@localhost`, `python-3.12@localhost`,
+`wannier90-4.0.1@localhost`, `wan2skeaf@localhost`,
+`skeaf_v1p3p0_r149@localhost`, and `critic2-1.2.2@localhost`. All six
+support-code registrations pass `verdi code test`.
+
+Wannier90 4.0.1 and SKEAF 1.3.0 came from conda-forge in the native ARM64 prefix
+`/home/jovyan/opt/local-codes`. The working Wannier90 code activates that
+prefix in its prepend and runs with its matching OpenMPI; the earlier no-MPI
+registration without activation is superseded and should not be selected.
+`aiida-skeaf` supplies the AiiDA plugins and `wan2skeaf` converter, while
+the actual SKEAF binary comes from conda-forge. A manual QE-app run completed
+the QE bands, NSCF, `pw2wannier90`, Wannier optimization, and plotting stages.
+
+Critic2 was not actually documented by the earlier localhost memory. The
+validated repair builds official tag `1.2`, commit `9731d53`, which reports
+version 1.2.2, and installs both the binary and
+`share/critic2` data under the native prefix. Its AiiDA calculation/parser
+entry points come from `aiidalab-qe-pp`, not an `aiida-critic2`
+distribution. The current
+`nanotech-empa/aiidalab-for-teaching` Dockerfile at
+`4e3a6169e8c656d87a38a04a4b881b7956281822` registers
+`/usr/local/bin/critic2` but does not install that executable; it is therefore
+not a complete Critic2 bootstrap recipe. The full reconstruction and validation
+commands now live in `references/local-development-codes.md`.
 
 ### QE property-plugin compatibility
 
@@ -463,6 +550,56 @@ Durable outcomes and decisions:
   actual target: a narrow Python 3.9/AiiDA 2.8 compatibility PR and a separate
   Python 3.12/Notebook 7/nbclassic PR. For EMPA-owned apps, the porting target
   remains Python 3.12/AiiDA 2.8 unless explicitly changed.
+
+### Canonical EMPA AQE 5 topology (2026-09-23)
+
+The downstream policy is: AQE 5 for every new QE submission; AQE 4
+compatibility only where historical results must be viewed, imported, or
+exported. In particular, `aiidalab-openbis` must exchange both AQE 4 and AQE 5
+results even though newly submitted workflows start from AQE 5.
+
+The canonical implementation and review targets are:
+
+- [nanotech-empa/aiida-nanotech-empa#216](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/216),
+  head `42f43da416e5f494e50315f3ebedd670147a99dd`, against `master`, owns
+  Python >=3.12, AiiDA >=2.8 and AQE 5 support, including lowercase PROJWFC
+  `deltae` and AQE 5 retrieval options.
+- [nanotech-empa/aiida-nanotech-empa#208](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/208),
+  head `a3e08b8915ddd03adf8520c76a56ef91ec0ea822`, is deliberately stacked
+  on nanotech-empa/aiida-nanotech-empa#216 and owns the QE BandUPpy workflow. It now targets released BandUPpy
+  1.0 and AQE 5.
+- [nanotech-empa/aiidalab-empa-nanoribbons#85](https://github.com/nanotech-empa/aiidalab-empa-nanoribbons/pull/85),
+  head `227c3c3cd9a50207e1120854673fb511068d2031`, against `main`, is the
+  canonical app compatibility PR. Draft
+  nanotech-empa/aiidalab-empa-nanoribbons#88 is only the combined alpha
+  assembly of canonical app PRs nanotech-empa/aiidalab-empa-nanoribbons#85,
+  nanotech-empa/aiidalab-empa-nanoribbons#86, and
+  nanotech-empa/aiidalab-empa-nanoribbons#87. Merged
+  nanotech-empa/aiidalab-empa-nanoribbons#89 changed the alpha
+  assembly metadata; it did not replace those component review targets.
+- [nanotech-empa/aiidalab-openbis#128](https://github.com/nanotech-empa/aiidalab-openbis/pull/128),
+  head `a923dd467d46758b0a5d2f44f7ef169e08b79b61`, now contains the
+  AQE 4/AQE 5 relaxation-namespace import/export compatibility at commit
+  `a923dd46`. Temporary nanotech-empa/aiidalab-openbis#131 was closed after
+  that change was moved to nanotech-empa/aiidalab-openbis#128.
+- [nanotech-empa/aiidalab-empa-surfaces#321](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/321)
+  is a draft metadata-only alpha preparation. It targets the existing
+  integration branch and must not become an implementation destination.
+
+Closed
+[nanotech-empa/aiida-nanotech-empa#217](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/217)
+was a test-only aggregate against `integration/surfaces-v2.0.0a0`; it is
+explicitly not mergeable implementation work. Assembly commit
+`1a1ce00bfa62913b2665a357374aa2be759eec8e` remains useful only as an exact
+tested source pin while the canonical backend PRs and CP2K preview are
+unreleased. The local editable installation from that aggregate is a test
+environment, not the branch to continue developing.
+
+The required update order is: change and review canonical component PRs, refresh
+the derived alpha assembly and exact downstream pins, retest the combined
+Surfaces/Nanoribbons/openBIS environment, then publish a new immutable alpha
+snapshot. Never merge implementation into an integration branch merely because
+the alpha currently points there.
 
 ### AiiDAlab home control page
 
@@ -988,9 +1125,23 @@ CEST; no new remote verification is implied during the later maintenance.
 
 ## Open Follow-Ups
 
-- Browser-test `aiidalab-openbis#132`; if accepted, merge it into #128 and then
-  merge #128 into `master`. Fabio can test #132 directly because it includes
-  the complete #128 integration history.
+- Obtain review for aiidalab/aiidalab-qe#1581 at its all-green
+  `dd96f52` head; coordinate closure of overlapping aiidalab/aiidalab-qe#1471
+  and aiidalab/aiidalab-qe#1484 with their authors after the maintained PR is
+  accepted.
+- Review and merge nanotech-empa/aiida-nanotech-empa#216 before its stacked
+  BandUPpy PR nanotech-empa/aiida-nanotech-empa#208. Then refresh only the derived alpha assembly and downstream
+  exact pins; do not target `integration/surfaces-v2.0.0a0` with
+  implementation PRs.
+- Bring nanotech-empa/aiidalab-openbis#132 up to the new
+  nanotech-empa/aiidalab-openbis#128 AQE-compatibility head before
+  Fabio's combined browser test; as verified on 2026-09-23 the branches have
+  diverged by one commit each.
+
+- After refreshing nanotech-empa/aiidalab-openbis#132 onto
+  nanotech-empa/aiidalab-openbis#128, browser-test the combined branch; if
+  accepted, merge it into nanotech-empa/aiidalab-openbis#128 and then merge
+  that integration PR into `master`.
 
 - Before applying the merged Ritom configuration locally, review unconfigured
   computer/code actions and protect isolated registrations and active work;
@@ -1002,7 +1153,8 @@ CEST; no new remote verification is implied during the later maintenance.
 - Test `aiidalab-empa-setup` branch `fix/daint-known-host-alias` in a fresh
   container with no existing SSH config or known-host entry; if one Inspect /
   Apply cycle reaches Daint without terminal interaction or a page reload,
-  commit it and open a focused PR against `integration/surfaces-v2.0.0a0`.
+  rebase it onto current `main` and open a focused PR against `main`; refresh
+  the derived alpha assembly only after that canonical PR moves.
 - Review and merge `aiidalab-mfa-cscs#20`, then verify the first released app
   version containing the permission repair in a Kubernetes-backed instance.
 
@@ -1037,6 +1189,12 @@ CEST; no new remote verification is implied during the later maintenance.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-09-23:** Recorded the AQE 5 QE-app migration and green
+  aiidalab/aiidalab-qe#1581 head,
+  opt-in AiiDA 2.8 failure policy, released Wannier prerequisites, corrected
+  Pint dependency chain, reconstructed localhost QE/Wannier/SKEAF/Critic2
+  stack, and canonical EMPA component-versus-alpha topology.
 
 - **2026-09-23:** Updated openBIS #128 to its master-aligned head and recorded
   the reordered export workflow, stacked startup-performance PR #132, verified

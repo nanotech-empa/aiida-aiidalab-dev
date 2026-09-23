@@ -36,6 +36,26 @@ When adding or changing an HPC code:
 - Verify the code in AiiDA and smoke-test the wrapper on the target machine.
 - Check whether `aiidalab-empa-setup` and `aiidalab-alps-files` need matching updates so future instances can configure the code reproducibly.
 
+## Quantum ESPRESSO 5 Migration Boundary
+
+For the current EMPA runtime line, build and submit new QE workflows only with
+`aiida-quantumespresso` 5. Keep AQE 4 compatibility only in readers,
+viewers, archive import/export, and other paths that consume historical nodes.
+Do not add AQE 4 builder branches to every application merely because old
+results must remain visible.
+
+Audit these AQE 5 boundaries in every connected backend and app:
+
+- `PwRelaxWorkChain` uses `base_relax` and optional `base_init_relax`;
+  historical AQE 4 nodes used `base` and `base_final_scf`.
+- `PwBandsWorkChain` no longer owns a relaxation namespace.
+- QE namelist parameter keys validated by the plugin may change casing, such as
+  DOS/PROJWFC `DeltaE` to `deltae`.
+- AiiDA 2.8 restart/pause inputs are opt-in and may need explicit app defaults.
+- Property plugins, workflow packages, result viewers, ELN exporters, and alpha
+  dependency pins must be audited independently. A compatibility change in one
+  repository is not evidence that the full app stack is ready.
+
 ## Mandatory PR-Readiness Audit
 
 Before saying that cross-repository work is complete or PR-ready:
