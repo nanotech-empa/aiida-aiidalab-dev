@@ -1,8 +1,8 @@
 # ELN and openBIS Integration
 
-- **Status:** Integrated Python-3.12 PR #128 is pushed/draft; manual multi-root publication and the previously failing 1.5 GB export succeeded; reimport and repeated-upload comparison remain open
-- **Last updated:** 2026-09-17
-- **Last verified:** 2026-09-17 for open PRs #114/#120/#123-#128, deployed clean #128 checkout, runtime constraints and focused validation; 2026-09-16 for live multi-root/large-upload evidence and dev cleanup receipts; earlier dated records below retain their original validation scope
+- **Status:** Integrated Python-3.12 PR #128 and its stacked startup-performance PR #132 are pushed, draft, clean and mergeable; Fabio's browser test, archive reimport and repeated large-upload comparison remain open
+- **Last updated:** 2026-09-23
+- **Last verified:** 2026-09-23 for open PRs #128/#132, their exact heads/bases, deployed clean #132 checkout, export-UI order and startup profiling/validation; 2026-09-16/17 for live multi-root/large-upload evidence and dev cleanup receipts; earlier dated records below retain their original validation scope
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md)
 
 ## Repository Map
@@ -597,6 +597,48 @@ ambiguous checkbox with a no-default Yes/No control: no selection blocks
 export, while No remains valid and exportable. This is intentionally deferred
 from #128 because the open PR stack is already broad.
 
+### Export workflow and startup performance (2026-09-23)
+
+[Draft PR #128](https://github.com/nanotech-empa/aiidalab-openbis/pull/128)
+has advanced to commit
+[`c93929e`](https://github.com/nanotech-empa/aiidalab-openbis/commit/c93929e6649be99b304bca3f118ba6f0fa23fc58).
+It contains current `master` at `be0a8eb`, is 52 commits ahead and zero behind,
+and remains open, draft, clean and mergeable with no reported check runs. The
+simulation export UI now follows the user workflow: select the experiment,
+choose `Simulation in this AiiDAlab instance` or an external simulation/archive,
+select and check the local workflow PK, select optional related openBIS objects,
+review the derived results, then use the explicit `Export to openBIS` action.
+Reaction-product controls are hidden when that schema type is unavailable.
+This UI revision is commit
+[`72d93db`](https://github.com/nanotech-empa/aiidalab-openbis/commit/72d93dba81bb0325ea43e55f328ef8dc17a05d6c)
+and passed the then-current 250-test safe suite.
+
+[Draft PR #132](https://github.com/nanotech-empa/aiidalab-openbis/pull/132),
+commit
+[`b0d3101`](https://github.com/nanotech-empa/aiidalab-openbis/commit/b0d3101832da373ea811b419bf1d7d64263dbec7),
+is a one-commit, zero-behind stack on #128. It is open, draft, clean and
+mergeable, with no reviews, comments or check runs at verification. Profiling
+showed that fetching object types took only 0.265 s, while iterating 161 pyBIS
+lazy wrappers and accessing their metadata took 23.827 s even though the
+returned `Things.df` was already populated. The fix consumes bulk DataFrames,
+requests only needed display properties, and defers atomistic-model and
+executable inventories until the user selects the external/manual mode. It
+retains object-iteration fallbacks for clients without `.df` and caches the
+deferred inventory after its first load.
+
+On the live development instance, import of `simulations_widgets` fell from
+24.422 s to 1.467 s and construction of the default local-export widget fell
+from 15.392 s to 0.178 s. The import widget remained 0.007 s; the first switch
+to external mode took 0.823 s and later switches were effectively immediate.
+Live checks preserved all 19 experiments, 26 atomistic models and 21
+executables with human-readable relationship labels. The focused performance
+suite passed 88 tests; the full safe suite passed 254 tests with the historical
+`tests/test_watchdog.py` demo excluded. Changed-file Ruff checks, environment
+checks and AiiDAlab discovery audits passed. The user verified the faster
+browser startup; Fabio's independent browser test remains. If accepted, merge
+#132 into #128, then merge #128 into `master`;
+Fabio can test #132 directly because it contains the complete #128 ancestry.
+
 ### Stale origin recovery and dev test inventory (2026-09-14)
 
 A self-contained local calculation can acquire an openBIS origin later when
@@ -903,11 +945,13 @@ Validation of the shared structure-import stack on 2026-09-12 included:
 
 ## Open Follow-Ups
 
-- Review and live-test consolidated draft PR #128. Fabio Lopes still owns the
-  archive reimport check. Repeat the formerly failing large upload enough times
-  to compare intermittent behavior; #127 diagnostics may affect scheduling and
-  do not establish a BrokenPipe fix. Do not repeat the completed dev schema
-  retirement or any cleanup manifest.
+- Have Fabio browser-test stacked draft PR #132. If accepted, merge #132 into
+  #128 and then #128 into `master`; do not close #128 as superseded because it
+  is the integration base. Fabio Lopes still owns the archive reimport check.
+  Repeat the formerly failing large upload enough times to compare intermittent
+  behavior; #127 diagnostics may affect scheduling and do not establish a
+  BrokenPipe fix. Do not repeat the completed dev schema retirement or any
+  cleanup manifest.
 - Before production, replace the mandatory convergence checkbox with an explicit
   no-default Yes/No control, keep No exportable, add diagnostic-log retention,
   and implement the confirmed stale-origin recovery UI as separate focused work.
@@ -916,9 +960,9 @@ Validation of the shared structure-import stack on 2026-09-12 included:
   #120. Molecular-dynamics extraction and Quantum ESPRESSO non-collinear
   metadata remain future work because supported representative workflows are
   not yet available.
-- Address simulation-tab startup slowness in a separate focused PR by profiling
-  repeated per-type/per-object pyBIS metadata requests and replacing them with
-  bulk retrieval where supported.
+- Startup slowness is addressed in focused draft PR #132 through bulk pyBIS
+  retrieval and lazy inactive-mode inventories. The remaining gate is Fabio's
+  browser test followed by the #132 -> #128 -> `master` merge sequence.
 - Merge the provenance stack in dependency order after review: widgets-base
   #820 and shared importer #93; draft simulation exchange #120 before stacked
   export-origin PR #123; then application integrations #318 and #87 as their
@@ -936,6 +980,11 @@ Validation of the shared structure-import stack on 2026-09-12 included:
   comments, logs, or living memory.
 
 ## Update History
+
+- **2026-09-23:** Recorded #128 alignment with current `master`, the reordered
+  export workflow, focused startup PR #132, the verified pyBIS lazy-wrapper
+  bottleneck, bulk/lazy implementation, before/after timings, live inventory
+  checks, 254-test validation and the intended nested merge order.
 
 - **2026-09-17:** Recorded successful six-root browser publication, successful
   instrumented 1.5 GB upload with timing caveat, #127 safe diagnostics, #128

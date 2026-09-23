@@ -1,8 +1,8 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-09-17
-- **Last verified:** 2026-09-17 for Ritom configuration/isolated AiiDA registrations, the integrated openBIS Python-3.12 branch, runtime metadata and PR #128 state; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
+- **Last updated:** 2026-09-23
+- **Last verified:** 2026-09-23 for the integrated openBIS Python-3.12 branch, PRs #128/#132, export-UI order and startup-performance validation; 2026-09-17 for Ritom configuration/isolated AiiDA registrations; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 
 ## Verified Runtime Baseline
@@ -887,7 +887,7 @@ progress updates so silence is not mistaken for a hung session. Report actual
 completed stages and outstanding validation; follow the host's stricter
 update cadence where applicable.
 
-### Integrated openBIS Python 3.12 line (2026-09-17)
+### Integrated openBIS Python 3.12 line (2026-09-17/23)
 
 [Draft `aiidalab-openbis#128`](https://github.com/nanotech-empa/aiidalab-openbis/pull/128)
 is the consolidated review branch against `master`, at commit `59273f9`. It
@@ -913,9 +913,29 @@ in-tree `*.egg-info` can shadow newly installed `.dist-info` when
 assert both the metadata source path and `Requires-Python`/`Requires-Dist`
 values before claiming a support-floor migration complete.
 
-As of 2026-09-17 #128 is open, draft, clean and mergeable, with no GitHub check
-runs reported. The original stacked PRs remain open for review history; the
-integration PR does not mean they have landed on upstream `master`.
+As of 2026-09-23 #128 has advanced to `c93929e`, contains current `master` at
+`be0a8eb`, and is 52 commits ahead and zero behind. It remains open, draft,
+clean and mergeable, with no GitHub check runs reported. The original stacked
+PRs remain open for review history; the integration PR does not mean they have
+landed on upstream `master`.
+
+Commit `72d93db` in #128 reorders simulation export around the user's task:
+experiment, source/local workflow PK, optional related openBIS objects, derived
+result review, then an explicit export action. It renames the source choice to
+`Simulation in this AiiDAlab instance` and hides unavailable reaction-product
+controls. The safe suite passed 250 tests at this revision.
+
+[Draft `aiidalab-openbis#132`](https://github.com/nanotech-empa/aiidalab-openbis/pull/132),
+commit `b0d3101`, is one commit ahead and zero behind #128. It replaces
+per-object pyBIS lazy metadata access with bulk `Things.df` consumption and
+defers external-only atomistic-model/executable inventories until that mode is
+selected. In the live instance this reduced `simulations_widgets` import from
+24.422 s to 1.467 s and default local-export construction from 15.392 s to
+0.178 s while preserving 19 experiments, 26 atomistic models and 21
+executables. The full safe suite passed 254 tests. #132 is open, draft, clean
+and mergeable pending Fabio's browser test; if accepted, merge #132 into #128
+and then #128 into `master`. Detailed profiling and validation live in the
+[openBIS topic](eln-openbis.md#export-workflow-and-startup-performance-2026-09-23).
 
 ### Ritom scratch migration and isolated codes (September 17)
 
@@ -968,6 +988,10 @@ CEST; no new remote verification is implied during the later maintenance.
 
 ## Open Follow-Ups
 
+- Browser-test `aiidalab-openbis#132`; if accepted, merge it into #128 and then
+  merge #128 into `master`. Fabio can test #132 directly because it includes
+  the complete #128 integration history.
+
 - Before applying the merged Ritom configuration locally, review unconfigured
   computer/code actions and protect isolated registrations and active work;
   verify old RemoteData paths separately rather than assuming migration.
@@ -1013,6 +1037,10 @@ CEST; no new remote verification is implied during the later maintenance.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-09-23:** Updated openBIS #128 to its master-aligned head and recorded
+  the reordered export workflow, stacked startup-performance PR #132, verified
+  before/after timings, 254-test validation and nested merge plan.
 
 - **2026-09-17:** Added verified Ritom configuration/Computer/CP2K records,
   setup Apply safety boundary and spin-chain continuation cross-link; corrected
