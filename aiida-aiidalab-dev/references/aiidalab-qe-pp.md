@@ -14,6 +14,11 @@
 - Treat PythonJob as a remote execution dependency: verify the configured Python executable, Python version, and required packages on the target computer.
 - Treat Critic2 as a separately configured AiiDA code. Verify its calculation and parser entry points, executable, computer, and smoke test before relying on STM results.
 - Do not copy example code labels, computer names, executable paths, or environment activation commands into reusable defaults.
+- The `critic2` AiiDA calculation/parser entry points are distributed by
+  `aiidalab-qe-pp`; the native Critic2 program is still a separate external
+  installation. For the validated pinned build, data-directory requirement,
+  registration, and the incomplete teaching-image assumption, read
+  `local-development-codes.md`.
 
 ## Development Checks
 

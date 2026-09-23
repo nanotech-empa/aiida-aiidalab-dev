@@ -115,6 +115,169 @@ interchangeable. Never point a localhost code at a Daint wrapper, never copy a
 Daint prepend script into a local code, and never treat a local pass as a Daint
 runtime validation.
 
+## QE App Support Codes on Localhost
+
+This additional localhost stack was validated on 2026-09-23 in the real Linux
+`aarch64` AiiDAlab container with Python 3.12.11, AiiDA 2.9.0,
+`aiida-quantumespresso` 5.0.0, NumPy 2.5.2, and a healthy RabbitMQ-backed
+daemon. Re-resolve every path and package on a new image.
+
+### Quantum ESPRESSO 7.4
+
+The QE app setup provided the complete QE 7.4 conda environment at
+`/home/jovyan/.conda/envs/quantum-espresso-7.4`. Local codes such as
+`pw-7.4@localhost`, `projwfc-7.4@localhost`, `dos-7.4@localhost`,
+`pp-7.4@localhost`, and `pw2wannier90-7.4@localhost` point to the matching
+`*.x` executable and use this prepend:
+
+```sh
+eval "$(conda shell.posix hook)"
+conda activate /home/jovyan/.conda/envs/quantum-espresso-7.4
+export OMP_NUM_THREADS=1
+```
+
+Keep all steps of a QE workflow on compatible local executables. A code selected
+accidentally on Daint cannot run merely because the parent workflow was
+submitted from the local app.
+
+### Shared native prefix for Wannier90, SKEAF, and Critic2
+
+A dedicated architecture-native prefix kept the compiled support codes and
+their MPI runtime together:
+
+```console
+LOCAL_CODES_PREFIX=/home/jovyan/opt/local-codes
+mamba create -y -p "${LOCAL_CODES_PREFIX}" -c conda-forge \
+  wannier90=4.0.1 skeaf=1.3.0 cmake make \
+  gcc_linux-aarch64 gfortran_linux-aarch64
+```
+
+Those compiler package names are specific to the validated ARM64 container.
+Check `uname -m` and select the native conda-forge compiler packages on a
+different architecture. Do not copy this prefix or its binaries between ARM64
+and x86_64.
+
+Conda-forge `wannier90=4.0.1` links to the prefix-local OpenMPI libraries.
+An absolute executable path alone is therefore insufficient for a reliable
+AiiDA MPI launch. Register the MPI code with the matching environment activated:
+
+```console
+verdi code create core.code.installed --non-interactive \
+  --label wannier90-4.0.1 --computer localhost \
+  --filepath-executable /home/jovyan/opt/local-codes/bin/wannier90.x \
+  --default-calc-job-plugin wannier90.wannier90 \
+  --prepend-text 'eval "$(conda shell.posix hook)"
+conda activate /home/jovyan/opt/local-codes
+export OMP_NUM_THREADS=1' \
+  --with-mpi
+```
+
+Verify with `ldd` that `wannier90.x` resolves `libmpi`, `liblapack`, and
+the Fortran runtime from the same prefix. A prior
+`wannier90-4.0.1-nompi@localhost` registration without environment activation
+is retained only as historical local state and must not be selected for the
+validated QE-app path.
+
+The conda-forge SKEAF package supplies the native executable that the
+`aiida-skeaf` Python package does not bundle. The latter supplies the
+`wan2skeaf` console command and AiiDA plugins:
+
+```console
+verdi code create core.code.installed --non-interactive \
+  --label skeaf_v1p3p0_r149 --computer localhost \
+  --filepath-executable /home/jovyan/opt/local-codes/bin/skeaf \
+  --default-calc-job-plugin skeaf.skeaf --no-with-mpi
+
+verdi code create core.code.installed --non-interactive \
+  --label wan2skeaf --computer localhost \
+  --filepath-executable /home/jovyan/.local/bin/wan2skeaf \
+  --default-calc-job-plugin skeaf.wan2skeaf --no-with-mpi
+```
+
+### Critic2 1.2.2
+
+Critic2 is a native executable, while its `critic2` calculation and parser
+entry points are provided by `aiidalab-qe-pp`; there is no separate installed
+`aiida-critic2` distribution in this stack.
+
+Build the official tag `1.2`, commit
+`9731d53`, into the same native prefix. The tag identifies itself at runtime
+as Critic2 1.2.2. Use `cmake --install`, not a copied build-tree binary, so
+`share/critic2` is installed and the executable can find its atomic-density,
+CIF, and library data without an ad hoc `CRITIC_HOME`:
+
+```console
+CRITIC2_WORK=$(mktemp -d /tmp/critic2-build.XXXXXX)
+git clone --depth 1 --branch 1.2 \
+  https://github.com/aoterodelaroza/critic2.git "${CRITIC2_WORK}/src"
+
+cmake -S "${CRITIC2_WORK}/src" -B "${CRITIC2_WORK}/build" \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_INSTALL_PREFIX=/home/jovyan/opt/local-codes \
+  -DCMAKE_C_COMPILER=/home/jovyan/opt/local-codes/bin/aarch64-conda-linux-gnu-gcc \
+  -DCMAKE_Fortran_COMPILER=/home/jovyan/opt/local-codes/bin/aarch64-conda-linux-gnu-gfortran
+cmake --build "${CRITIC2_WORK}/build" --parallel
+cmake --install "${CRITIC2_WORK}/build"
+```
+
+Resolve the compiler paths again on non-ARM64 images. The validated build used
+Release mode, external BLAS/LAPACK, and OpenMP. Confirm both the program and its
+data installation before registration:
+
+```console
+/home/jovyan/opt/local-codes/bin/critic2 --version
+ldd /home/jovyan/opt/local-codes/bin/critic2
+```
+
+The version output must report 1.2.2, show
+`/home/jovyan/opt/local-codes/share/critic2` as the compiled and found data
+directory, and `ldd` must contain no `not found` entry. Register Critic2 as
+non-MPI; its parallelism is OpenMP:
+
+```console
+verdi code create core.code.installed --non-interactive \
+  --label critic2-1.2.2 --computer localhost \
+  --filepath-executable /home/jovyan/opt/local-codes/bin/critic2 \
+  --default-calc-job-plugin critic2 --no-with-mpi
+```
+
+Do not treat the teaching image as a Critic2 installation recipe. At
+`nanotech-empa/aiidalab-for-teaching` commit
+`4e3a6169e8c656d87a38a04a4b881b7956281822`, its startup configuration
+registers `/usr/local/bin/critic2`, but its Dockerfile does not build or copy a
+Critic2 executable. Code registration never installs the external program.
+
+### Phonopy and PythonJob
+
+The QE vibroscopy and PythonJob tests used these non-MPI registrations:
+
+| Local label | CalcJob plugin | Executable |
+| --- | --- | --- |
+| `phonopy-3.5.1@localhost` | `phonopy.phonopy` | `/home/jovyan/.local/bin/phonopy` |
+| `python-3.12@localhost` | `pythonjob.pythonjob` | `/opt/conda/bin/python` |
+
+Resolve the commands in the active environment instead of copying these paths
+blindly.
+
+### Validation boundary
+
+The following code checks all passed on 2026-09-23:
+
+```console
+verdi code test critic2-1.2.2@localhost
+verdi code test wannier90-4.0.1@localhost
+verdi code test skeaf_v1p3p0_r149@localhost
+verdi code test wan2skeaf@localhost
+verdi code test phonopy-3.5.1@localhost
+verdi code test python-3.12@localhost
+```
+
+A manual QE-app Wannier run also completed the QE bands, NSCF,
+`pw2wannier90`, Wannier optimization, and Wannier plotting stages with the
+environment-activated Wannier90 code. These checks validate executable
+availability and the matching local MPI runtime. They do not replace separate
+scientific validation of every optional post-processing path.
+
 ## Preview Source Baseline
 
 For the Surfaces 2.0.0a0 preview, keep the Python sources aligned with the
