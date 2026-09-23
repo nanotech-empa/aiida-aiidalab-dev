@@ -52,7 +52,7 @@ Use this skill as the shared operating procedure for EMPA AiiDA and AiiDAlab wor
 Read only the reference needed for the current task:
 
 - AiiDA/AiiDAlab apps, dependency installs, notebooks, widgets, and provenance: `references/aiida-aiidalab-workflow.md`.
-- openBIS/pyBIS schemas, identifiers, relationships, export identity, shared-object matching, and safe cleanup: `references/openbis-pybis.md`.
+- openBIS/pyBIS schemas, identifiers, relationships, export identity, shared-object matching, CDXML reconstruction and structural search, and safe cleanup: `references/openbis-pybis.md`.
 - Ubuntu Docker on Apple Silicon/ARM64, native-extension builds, and Conda cross-compilation traps: `references/ubuntu-arm64-builds.md`.
 - Repository topology, cross-repository checks, and compatibility targets: `references/repository-ecosystem.md`.
 - Scientific code, physical validity, reference reproducibility and numerical benchmarking: `references/scientific-code-safety.md`.
