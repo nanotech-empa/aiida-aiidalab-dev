@@ -1,8 +1,8 @@
 # ELN and openBIS Integration
 
-- **Status:** Integrated Python-3.12 PR #128 and its stacked startup-performance PR #132 are pushed, draft, clean and mergeable; Fabio's browser test, archive reimport and repeated large-upload comparison remain open
+- **Status:** Integrated Python-3.12 PR #128 and its stacked startup-performance PR #132 are pushed, draft, clean and mergeable; two local CDXML reconstruction/search prototypes are validated for development use but remain unversioned and outside the production upload flow; Fabio's browser test, archive reimport and repeated large-upload comparison remain open
 - **Last updated:** 2026-09-23
-- **Last verified:** 2026-09-23 for open PRs #128/#132, their exact heads/bases, deployed clean #132 checkout, export-UI order and startup profiling/validation; 2026-09-16/17 for live multi-root/large-upload evidence and dev cleanup receipts; earlier dated records below retain their original validation scope
+- **Last verified:** 2026-09-23 for open PRs #128/#132, their exact heads/bases, deployed clean #132 checkout, export-UI order and startup profiling/validation, and the local CDXML reconstruction/search prototypes and dev index; 2026-09-16/17 for live multi-root/large-upload evidence and dev cleanup receipts; earlier dated records below retain their original validation scope
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md)
 
 ## Repository Map
@@ -284,6 +284,65 @@ development instance verified this distinction: concept 305 contains only a
 SMILES property and `molecule_305.png`, whereas concept 727 (`3HTPZnP`,
 `C72H52N4Zn`) has raw `727a.cdxml`; the user confirmed that the latter exposes
 and successfully loads both CDXML and SMILES options.
+
+### Periodic CDXML reconstruction and structural search prototypes (2026-09-23)
+
+Two notebook prototypes were built locally to explore a future structure-upload
+workflow. They are not in a Git repository, are not part of the openBIS app or
+shared importer, and must not be treated as deployed production features.
+
+The reconstruction prototype accepts an AiiDA structure identifier and is
+currently limited to planar, one-dimensionally bonded C/H systems. It derives a
+conservative periodic heavy-atom graph with ASE covalent radii, counts explicit
+hydrogens, and solves a deterministic single/double-bond assignment as a mixed
+integer valence problem. C-C reference lengths of 1.47 and 1.34 angstrom rank
+valid single/double alternatives. They do not define connectivity. Plausible
+longer C-C edges up to 2.25 angstrom are suggested only when both endpoints
+have spare coordination; mutually unique candidates may be inferred
+automatically, while all candidates remain visible for review.
+
+The notebook editor shows three cells with inward-facing square brackets. A
+user can select two carbons to add or remove a bond, accept or reject pending
+long-bond suggestions, and set or clear a radical electron on a carbon. Every
+edit reruns the valence solver and export is enabled only for a valid result.
+The layout optimizer targets equal bond lengths and regular-polygon angles for
+bounded rings while retaining the periodic quotient graph and a weak anchor to
+the projected ASE geometry. Export writes only heavy-atom nodes, records the
+hydrogen counts for implicit interpretation, and writes the central repeat unit
+plus its crossing bonds as a CDXML bracketed group. The user visually verified
+the final structure in both the existing importer and ChemDraw after the bracket
+orientation and a missed long bond were corrected.
+
+The companion structural-search notebook is read-only and currently reports
+module version 0.5.0. It refuses an openBIS hostname without dev, reads
+MOLECULE SMILES properties plus CDXML files from attachment/raw datasets, and
+caches derived descriptors and openBIS identifiers without credentials or raw
+authenticated requests. Its 2026-09-23 dev snapshot contains 915 molecule
+objects: 703 valid SMILES representations, 365 ordinary CDXML representations,
+three periodic CDXML representations, 368 parsed CDXML files, four CDXML parse
+failures, and 707 objects with at least one searchable representation. Nine
+objects have at least one recorded representation error. This is a dated dev
+snapshot, not a production inventory.
+
+Finite structures use RDKit canonical isomeric SMILES for strict identity and
+standardized fragment-parent, uncharged, canonical-tautomer SMILES for
+equivalence. Periodic structures are converted to a quotient graph whose exact
+key combines canonical three-cell and five-cell cyclic covers, making the key
+independent of atom IDs, coordinates, bracket direction, and displayed-cell
+count for the supported cases. Periodic-to-finite comparison is disabled by
+default and available only as an exploratory option. Results distinguish exact,
+equivalent, containment, and Morgan-radius-2/Tanimoto similarity; only exact
+establishes a duplicate. After visual review showed that lower scores were not
+useful, the user-facing quality slider was remapped so 0 means Tanimoto 0.75 and
+100 means 1.00.
+
+Two UI failures shaped the final prototype. RDKit normalization emitted a large
+red log stream during index construction; bulk parsing now blocks RDKit logs
+and retains concise per-record errors instead. The original query preview drew
+the internal periodic cyclic cover and also failed when RDKit returned an
+IPython image lacking a Pillow-style save method. Image conversion now accepts
+bytes, IPython image data, or Pillow images, and the query preview renders the
+actual CDXML coordinates, bonds, radicals, and inward-facing brackets.
 
 [`aiidalab-widgets-base#820`](https://github.com/aiidalab/aiidalab-widgets-base/pull/820),
 commit
@@ -945,6 +1004,11 @@ Validation of the shared structure-import stack on 2026-09-12 included:
 
 ## Open Follow-Ups
 
+- Before production CDXML integration, move both local prototypes into an
+  owned, versioned repository; add focused graph, periodic-key, editor, and
+  cache tests; generalize or reject unsupported elements and periodicities;
+  resolve the four current CDXML failures; define incremental refresh/cache
+  invalidation; and connect review to upload only after graph acceptance.
 - Have Fabio browser-test stacked draft PR #132. If accepted, merge #132 into
   #128 and then #128 into `master`; do not close #128 as superseded because it
   is the integration base. Fabio Lopes still owns the archive reimport check.
@@ -980,6 +1044,11 @@ Validation of the shared structure-import stack on 2026-09-12 included:
   comments, logs, or living memory.
 
 ## Update History
+
+- **2026-09-23:** Recorded the local periodic CDXML reconstruction/editor and
+  read-only openBIS structural-search prototypes, graph and valence decisions,
+  user-verified ChemDraw/importer behavior, dev index snapshot, corrected
+  logging/preview failures, similarity scale, and production follow-ups.
 
 - **2026-09-23:** Recorded #128 alignment with current `master`, the reordered
   export workflow, focused startup PR #132, the verified pyBIS lazy-wrapper

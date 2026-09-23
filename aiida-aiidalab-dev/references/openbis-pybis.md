@@ -38,6 +38,45 @@
 - Importing an archive does not install missing AiiDA plugins, apps, viewers, codes, or credentials; report those as user-environment responsibilities.
 - An unclassified simulation can still be importable when it links an AiiDA archive. A simulation without an archive is data-only and should expose its non-preview datasets for download instead.
 
+## CDXML Reconstruction and Structural Search
+
+- Treat connectivity reconstruction, drawing regularization, and duplicate
+  search as separate stages. Geometry supplies evidence for a graph; it is not
+  the graph itself. Never fix a missing edge by globally widening a distance
+  cutoff when that could create unrelated bonds.
+- For a geometry with explicit hydrogens, infer conservative heavy-atom bonds
+  first, then solve bond orders under element valence and explicit-H
+  constraints. Bond-length reference values may rank otherwise valid
+  single/double assignments, but must not override valence. Surface plausible
+  longer bonds separately for review.
+- A review UI should let the user add or remove a selected bond and set or
+  clear radical electrons. Re-run the valence solver after every edit and
+  disable export while the edited graph has no valid valence assignment.
+- CDXML should omit explicit hydrogen nodes when the intended drawing uses
+  implicit hydrogens, while preserving their counts in the atom attributes
+  used for chemical interpretation. For a periodic drawing, encode the repeat
+  unit and crossing bonds explicitly and make the two bracket lips face the
+  enclosed repeat unit.
+- Regularize the two-dimensional drawing independently of the optimized ASE
+  coordinates: target a common bond length and regular-polygon ring angles,
+  keep the periodic quotient graph fixed, and retain a light anchor to the
+  projected geometry so the recognizable topology is not arbitrarily flipped.
+- Duplicate search must compare normalized chemical graphs rather than CDXML
+  coordinates, atom IDs, bracket orientation, or the number of displayed
+  cells. Keep periodic and finite representations in separate search classes
+  by default. A periodic exact key can be checked with more than one canonical
+  cyclic cover of its quotient graph to avoid collisions from a single cover.
+- Report strict identity, normalized-parent equivalence, substructure, and
+  fingerprint similarity as different match classes. Only strict identity is
+  sufficient evidence of a duplicate. Treat a Morgan/Tanimoto result as a
+  suggestion; the current prototype's useful UI range maps 0--100 to
+  Tanimoto 0.75--1.00, based on user review of lower-scoring results.
+- A read-only openBIS index may cache canonical descriptors and identifiers,
+  but never credentials or raw authenticated requests. Restrict exploratory
+  indexing to the intended instance, retain per-record parse errors, suppress
+  noisy third-party logs during bulk parsing, and render the submitted CDXML
+  coordinates for the query preview rather than an internal periodic cover.
+
 ## Safe Test Cleanup
 
 - Before deleting test exports, inventory the exact graph read-only: objects, attached datasets, relationships, owners, collections, and references from outside the test scope.
