@@ -13,8 +13,9 @@ def visible_app_directories(root):
     for path in sorted(root.iterdir()):
         if (
             not path.name.startswith(".")
+            and path.name != "home"
+            and not path.name.endswith("__pycache__")
             and path.is_dir()
-            and not path.name.endswith(("home", "__pycache__"))
         ):
             yield path
 
@@ -33,6 +34,16 @@ def main():
     failures = []
 
     for path in visible_app_directories(root):
+        if path.name.startswith("home-"):
+            failures.append(
+                (
+                    path,
+                    RuntimeError(
+                        "duplicate versioned home alias is visible as an ordinary app"
+                    ),
+                )
+            )
+            continue
         try:
             AiidaLabApp(path.name, None, str(root), watch=False)
         except Exception as exception:  # Report every malformed visible app.
