@@ -1,8 +1,8 @@
 # ELN and openBIS Integration
 
-- **Status:** Integrated Python-3.12 nanotech-empa/aiidalab-openbis#128 now includes AQE 4/AQE 5 result exchange; stacked startup nanotech-empa/aiidalab-openbis#132 must be refreshed onto that head; two local CDXML reconstruction/search prototypes remain unversioned and outside production upload; Fabio's browser test, archive reimport and repeated large-upload comparison remain open
-- **Last updated:** 2026-09-23
-- **Last verified:** 2026-09-23 for nanotech-empa/aiidalab-openbis#128 AQE 4/AQE 5 compatibility at `a923dd46`, nanotech-empa/aiidalab-openbis#132 divergence, export-UI order and startup profiling/validation, and the local CDXML reconstruction/search prototypes and dev index; 2026-09-16/17 for live multi-root/large-upload evidence and dev cleanup receipts; earlier dated records below retain their original validation scope
+- **Status:** Draft nanotech-empa/aiidalab-openbis#133 versions molecular SMILES/CDXML search and the unified target `MOLECULE` schema on top of startup PR #132; periodic CDXML reconstruction/editing remains a local prototype outside production upload; integrated Python-3.12 PR #128 includes AQE 4/AQE 5 result exchange and startup PR #132 still needs refresh onto that head; Fabio's browser test, archive reimport and repeated large-upload comparison remain open
+- **Last updated:** 2026-09-24
+- **Last verified:** 2026-09-24 for draft nanotech-empa/aiidalab-openbis#133 at `c28f6af`, its target schema documentation and validation; 2026-09-23 for nanotech-empa/aiidalab-openbis#128 AQE 4/AQE 5 compatibility at `a923dd46`, nanotech-empa/aiidalab-openbis#132 divergence, export-UI order and startup profiling/validation, and the local CDXML reconstruction prototype/dev search inventory; 2026-09-16/17 for live multi-root/large-upload evidence and dev cleanup receipts; earlier dated records below retain their original validation scope
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md)
 
 ## Repository Map
@@ -343,6 +343,61 @@ the internal periodic cyclic cover and also failed when RDKit returned an
 IPython image lacking a Pillow-style save method. Image conversion now accepts
 bytes, IPython image data, or Pillow images, and the query preview renders the
 actual CDXML coordinates, bonds, radicals, and inward-facing brackets.
+
+### Versioned molecular search and target schema (2026-09-24)
+
+Draft
+[`aiidalab-openbis#133`](https://github.com/nanotech-empa/aiidalab-openbis/pull/133)
+versions the structural-search part of the prototype on branch
+`feature/product-cxsmiles`, stacked on startup PR #132. Its verified head is
+[`c28f6af`](https://github.com/nanotech-empa/aiidalab-openbis/commit/c28f6af74654292612d90f60ebae6ef506a77e55),
+with the search implementation introduced by
+[`3e94b07`](https://github.com/nanotech-empa/aiidalab-openbis/commit/3e94b07).
+The UI accepts either SMILES text or a CDXML file, searches every available
+CDXML attachment plus stored SMILES, and exposes exact identity, normalized
+equivalence, substructure and Morgan/Tanimoto similarity. Exact identity is the
+duplicate criterion; a similarity result alone does not establish that an
+object already exists. The user-facing similarity scale maps 0 to Tanimoto
+0.75 and 100 to 1.00 because lower scores were experimentally unhelpful.
+
+The normative molecular model is a decision captured in
+`docs/openBIS_schema_documentation.md`, not a transcription of the current
+development server. `dev205` may contain obsolete types or omit newly approved
+fields; those differences define deployment/migration work and must not be
+copied back into the target document. This rule resolved
+[`aiidalab-openbis#130`](https://github.com/nanotech-empa/aiidalab-openbis/issues/130)
+as follows:
+
+- One openBIS `MOLECULE` object type represents both finite precursor molecules
+  and periodic product molecules. They are separated by the existing
+  `PRECURSOR_COLLECTION` and the new `PRODUCT_COLLECTION`, not by object type.
+- Finite molecules use `SMILES`. Periodic repeat structures use `CXSMILES` when
+  available. CDXML remains the editable ChemDraw representation in both cases.
+- `MOLECULE` accepts zero or more `MOLECULE` parents, as Fabio requested. The
+  relation is optional and multivalued.
+- There is no distinct target `REACTION_PRODUCT_CONCEPT` or
+  `MOLECULE_CONCEPT` type. Compatibility names in Python/configuration resolve
+  to `MOLECULE`; the reaction-product link points to a product `MOLECULE`.
+- `ATOMISTIC_MODEL` remains a separate geometry/provenance object. The schema
+  change does not replace or rewrite atomistic models; its single molecule
+  relationship can point to concepts from either molecule collection.
+
+The target schema document also records the approved eleven simulation object
+types, their property assignments, vocabularies, metadata and relationships.
+The schema classes, LinkML YAML, AI-agent lookup tools and collection
+configuration were aligned with that document in `e568d85`. Commit `c28f6af`
+removed retired simulation definitions from the normative document; the old
+deployed state was consulted only to identify migration gaps. The product
+collection was empty during the dev audit and the planned first end-to-end
+population test is
+a GNR product after the workflow is ready.
+
+PR #133 does not yet implement geometry-to-CDXML reconstruction, user review of
+ambiguous bonds/radicals, creation of a missing molecule during simulation
+upload, or automatic/prompted CXSMILES generation. The local reconstruction
+notebook remains the evidence and design prototype for those steps. Independent
+ChemAxon/ChemDraw CXSMILES and bracketed-CDXML round trips are still required
+before production rollout.
 
 [`aiidalab-widgets-base#820`](https://github.com/aiidalab/aiidalab-widgets-base/pull/820),
 commit
@@ -1038,11 +1093,22 @@ Validation of the shared structure-import stack on 2026-09-12 included:
 
 ## Open Follow-Ups
 
-- Before production CDXML integration, move both local prototypes into an
-  owned, versioned repository; add focused graph, periodic-key, editor, and
-  cache tests; generalize or reject unsupported elements and periodicities;
-  resolve the four current CDXML failures; define incremental refresh/cache
-  invalidation; and connect review to upload only after graph acceptance.
+- Review and land draft aiidalab-openbis#133 after refreshing its stacked base
+  as needed. Before production use, independently round-trip representative
+  finite and periodic examples through ChemAxon/ChemDraw and plan the
+  dev/production
+  schema migration from stale deployed types/fields to the normative target.
+- Move the local geometry-to-CDXML reconstruction/editor into an owned,
+  versioned implementation; add focused graph/editor tests; generalize or
+  reject unsupported elements and periodicities; resolve ambiguous bonds and
+  radicals through explicit review; then integrate it into 0D/1D simulation
+  upload. After graph acceptance, search the appropriate molecule collection
+  and offer creation of a missing `MOLECULE`, generating/prompting for CXSMILES
+  for periodic products. Use a GNR as the first product-collection test.
+- Resolve the four dated dev CDXML parse failures and define incremental search
+  index refresh/cache invalidation. Image-only sketch recognition and PNG
+  similarity search remain out of the agreed first scope; supported query
+  inputs are SMILES and CDXML.
 - First refresh stacked draft nanotech-empa/aiidalab-openbis#132 onto current
   nanotech-empa/aiidalab-openbis#128 so it contains both the
   startup optimization and AQE 4/AQE 5 exchange compatibility. Then have Fabio
@@ -1083,6 +1149,14 @@ Validation of the shared structure-import stack on 2026-09-12 included:
   comments, logs, or living memory.
 
 ## Update History
+
+- **2026-09-24:** Recorded draft aiidalab-openbis#133, the versioned
+  SMILES/CDXML search, the normative one-`MOLECULE`/two-collection schema,
+  optional multivalue molecule parents required by #130, SMILES/CXSMILES roles,
+  the separation from `ATOMISTIC_MODEL`, removal of retired simulation
+  definitions, validation, deployment gaps and the
+  remaining reconstruction/ChemAxon/production work. Explicitly recorded that
+  the target `.md` and approved decisions outrank stale `dev205` definitions.
 
 - **2026-09-23:** Moved AQE 4/AQE 5 relax-namespace export compatibility
   from temporary nanotech-empa/aiidalab-openbis#131 into canonical
