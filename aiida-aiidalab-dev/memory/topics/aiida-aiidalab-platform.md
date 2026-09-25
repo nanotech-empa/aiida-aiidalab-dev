@@ -1,8 +1,8 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-09-23
-- **Last verified:** 2026-09-23 for the AQE 5 QE-app/EMPA migration, localhost support codes, integrated openBIS Python-3.12 branch, PRs nanotech-empa/aiidalab-openbis#128 and nanotech-empa/aiidalab-openbis#132, export-UI order and startup-performance validation; 2026-09-17 for Ritom configuration/isolated AiiDA registrations; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
+- **Last updated:** 2026-09-25
+- **Last verified:** 2026-09-25 for the short-lived/thread-confined AiiDA ORM rule, merged aiida-aiidalab-dev#43/#44 and synchronized validated installed skill; 2026-09-23 for the AQE 5 QE-app/EMPA migration, localhost support codes, integrated openBIS Python-3.12 branch, PRs nanotech-empa/aiidalab-openbis#128 and nanotech-empa/aiidalab-openbis#132, export-UI order and startup-performance validation; 2026-09-17 for Ritom configuration/isolated AiiDA registrations; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 
 ## Verified Runtime Baseline
@@ -58,6 +58,26 @@ This is a dated observation, not a permanent environment guarantee. Run
 - Keep dependency-only, workflow/API, visualization, and environment-setup
   changes in separate PRs. In particular, do not solve NumPy 2 compatibility by
   downgrading to NumPy 1.
+
+### Short-lived and thread-confined AiiDA ORM nodes (2026-09-25)
+
+Edan clarified an operational database/session constraint: a loaded AiiDA
+`Node` must be local to the immediate operation and thread that loaded it. A
+long-lived widget, service, module global, cache, callback or closure stores an
+identifier or plain serialized data rather than an ORM instance. The consuming
+operation calls `load_node` only when needed and stops retaining that instance
+when it finishes. At a thread boundary, each worker loads its own instance and
+returns identifiers or plain data; a caller that needs the node afterward loads
+again in its own thread. This also applies to nodes discovered through links,
+outputs, groups and query results.
+
+The rule was added as a RED FLAG through
+[`aiida-aiidalab-dev#43`](https://github.com/nanotech-empa/aiida-aiidalab-dev/pull/43)
+and broadened from thread confinement to short lifetime in
+[`aiida-aiidalab-dev#44`](https://github.com/nanotech-empa/aiida-aiidalab-dev/pull/44),
+merged at `7b2cc49` and `693e7ea` respectively. Both the repository skill and
+installed skill passed `quick_validate.py` and were byte-identical after the
+update.
 
 ## Development Process Guards
 
@@ -1189,6 +1209,11 @@ CEST; no new remote verification is implied during the later maintenance.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-09-25:** Recorded Edan's short-lived and thread-confined AiiDA ORM
+  invariant and merged skill PRs #43/#44: retain identifiers/plain data in
+  long-lived state, call `load_node` at each immediate use, and never pass or
+  return live ORM nodes across worker boundaries.
 
 - **2026-09-23:** Recorded the AQE 5 QE-app migration and green
   aiidalab/aiidalab-qe#1581 head,
