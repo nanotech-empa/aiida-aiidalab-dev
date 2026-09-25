@@ -1,8 +1,8 @@
 # ELN and openBIS Integration
 
-- **Status:** Draft nanotech-empa/aiidalab-openbis#133 versions molecular SMILES/CDXML search and the unified target `MOLECULE` schema on top of startup PR #132; periodic CDXML reconstruction/editing remains a local prototype outside production upload; integrated Python-3.12 PR #128 includes AQE 4/AQE 5 result exchange and startup PR #132 still needs refresh onto that head; Fabio's browser test, archive reimport and repeated large-upload comparison remain open
-- **Last updated:** 2026-09-24
-- **Last verified:** 2026-09-24 for draft nanotech-empa/aiidalab-openbis#133 at `c28f6af`, its target schema documentation and validation; 2026-09-23 for nanotech-empa/aiidalab-openbis#128 AQE 4/AQE 5 compatibility at `a923dd46`, nanotech-empa/aiidalab-openbis#132 divergence, export-UI order and startup profiling/validation, and the local CDXML reconstruction prototype/dev search inventory; 2026-09-16/17 for live multi-root/large-upload evidence and dev cleanup receipts; earlier dated records below retain their original validation scope
+- **Status:** Draft nanotech-empa/aiidalab-openbis#133 integrates molecular SMILES/CDXML search, reviewed geometry-to-CDXML generation, missing-`MOLECULE` creation and the unified target schema on top of startup PR #132; the exact draft head is installed on dev for testing, while independent ChemDraw/ChemAxon periodic round trips, the first product-collection creation and production schema rollout remain open; integrated Python-3.12 PR #128 includes AQE 4/AQE 5 result exchange and startup PR #132 still needs refresh onto that head; Fabio's broader browser test, archive reimport and repeated large-upload comparison remain open
+- **Last updated:** 2026-09-25
+- **Last verified:** 2026-09-25 for draft nanotech-empa/aiidalab-openbis#133 and the installed app at `ded3d24`, its focused/full tests, dev205 end-to-end molecular creation test, preview scaling and live-manifest cache synchronization; 2026-09-23 for nanotech-empa/aiidalab-openbis#128 AQE 4/AQE 5 compatibility at `a923dd46`, nanotech-empa/aiidalab-openbis#132 divergence, export-UI order and startup profiling/validation, and the original CDXML reconstruction/search inventory; 2026-09-16/17 for live multi-root/large-upload evidence and dev cleanup receipts; earlier dated records below retain their original validation scope
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md)
 
 ## Repository Map
@@ -285,11 +285,13 @@ SMILES property and `molecule_305.png`, whereas concept 727 (`3HTPZnP`,
 `C72H52N4Zn`) has raw `727a.cdxml`; the user confirmed that the latter exposes
 and successfully loads both CDXML and SMILES options.
 
-### Periodic CDXML reconstruction and structural search prototypes (2026-09-23)
+### Periodic CDXML reconstruction and structural search prototypes (2026-09-23; superseded)
 
 Two notebook prototypes were built locally to explore a future structure-upload
-workflow. They are not in a Git repository, are not part of the openBIS app or
-shared importer, and must not be treated as deployed production features.
+workflow. At that date they were not in a Git repository or part of the openBIS
+app/shared importer. Their prototype-only status was superseded on 2026-09-25
+when the reviewed implementation was integrated into draft PR #133; the dated
+algorithm and inventory evidence below still explain that implementation.
 
 The reconstruction prototype accepts an AiiDA structure identifier and is
 currently limited to planar, one-dimensionally bonded C/H systems. It derives a
@@ -344,15 +346,20 @@ IPython image lacking a Pillow-style save method. Image conversion now accepts
 bytes, IPython image data, or Pillow images, and the query preview renders the
 actual CDXML coordinates, bonds, radicals, and inward-facing brackets.
 
-### Versioned molecular search and target schema (2026-09-24)
+### Versioned molecular search, creation flow and target schema (2026-09-24–25)
 
 Draft
 [`aiidalab-openbis#133`](https://github.com/nanotech-empa/aiidalab-openbis/pull/133)
-versions the structural-search part of the prototype on branch
-`feature/product-cxsmiles`, stacked on startup PR #132. Its verified head is
-[`c28f6af`](https://github.com/nanotech-empa/aiidalab-openbis/commit/c28f6af74654292612d90f60ebae6ef506a77e55),
-with the search implementation introduced by
-[`3e94b07`](https://github.com/nanotech-empa/aiidalab-openbis/commit/3e94b07).
+versions the structural-search and reviewed creation workflow on branch
+`feature/product-cxsmiles`, stacked on startup PR #132. Its verified and
+installed head is
+[`ded3d24`](https://github.com/nanotech-empa/aiidalab-openbis/commit/ded3d242f8d07b6b7d2a12f07de0fc0e625b02f0).
+The search implementation began in
+[`3e94b07`](https://github.com/nanotech-empa/aiidalab-openbis/commit/3e94b07),
+the reviewed periodic generator was integrated in
+[`a35bb43`](https://github.com/nanotech-empa/aiidalab-openbis/commit/a35bb43),
+and the complete search/create/attach/reindex/select flow was added in
+[`f710f52`](https://github.com/nanotech-empa/aiidalab-openbis/commit/f710f52).
 The UI accepts either SMILES text or a CDXML file, searches every available
 CDXML attachment plus stored SMILES, and exposes exact identity, normalized
 equivalence, substructure and Morgan/Tanimoto similarity. Exact identity is the
@@ -392,12 +399,52 @@ collection was empty during the dev audit and the planned first end-to-end
 population test is
 a GNR product after the workflow is ready.
 
-PR #133 does not yet implement geometry-to-CDXML reconstruction, user review of
-ambiguous bonds/radicals, creation of a missing molecule during simulation
-upload, or automatic/prompted CXSMILES generation. The local reconstruction
-notebook remains the evidence and design prototype for those steps. Independent
-ChemAxon/ChemDraw CXSMILES and bracketed-CDXML round trips are still required
-before production rollout.
+The 2026-09-24 statement that PR #133 lacked geometry-to-CDXML reconstruction
+and creation is superseded. After an AiiDA workflow is checked, precursor and
+product selectors can open the integrated editor for planar C/H structures
+with exactly one bonded periodic direction. The user reviews inferred bonds,
+long-bond candidates and radicals; export remains disabled until carbon valence
+is valid. The generated CDXML/PNG remain in notebook memory, and the reviewed
+CDXML becomes the active collection-scoped search query without emulating a
+browser upload.
+
+An exact or normalized-equivalent match blocks duplicate creation. Otherwise
+the user can create a `MOLECULE` in the selector's configured collection. The
+app refreshes the live collection immediately before writing, validates and
+stores `SMILES` or periodic `CXSMILES`, attaches the reviewed CDXML as
+`ATTACHMENT` and PNG as `ELN_PREVIEW`, reindexes the object, verifies an exact
+match and selects it for the simulation. The optional `CXSMILES` assignment was
+added and verified additively on dev205. This flow does not change
+`ATOMISTIC_MODEL` objects or their existing concept relationship semantics.
+
+A live dev205 end-to-end test created a periodic `C12H2` 6ZGNR in
+`PRECURSOR_COLLECTION` because the precursor **Add molecule** control was used,
+stored matching CXSMILES/CDXML/PNG, reindexed it as exact and selected it. That
+test record was then deleted to permit a clean repeat; it was not the still-open
+first product-collection population test. The stored PNG was a valid
+`667 × 1434` image. A separate UI error stretched previews: commit
+[`ded3d24`](https://github.com/nanotech-empa/aiidalab-openbis/commit/ded3d242f8d07b6b7d2a12f07de0fc0e625b02f0)
+now computes both displayed dimensions with
+`min(1, 300 / max(width, height))`, sets both native image traits and layout
+sizes, and never upscales smaller images.
+
+Each AiiDAlab instance keeps a collection/server-specific local index, while
+openBIS remains authoritative. Commit
+[`21b2cca`](https://github.com/nanotech-empa/aiidalab-openbis/commit/21b2cca3a8e5eb39dfcb1479986ab9382b8d39c3)
+checks a lightweight live manifest before every search. An unchanged manifest
+reuses the cache, deletions are pruned, and new objects, structural-property
+changes or CDXML dataset changes rebuild the index before matching. Therefore
+one collaborator sees molecules created by another on the next **Search**;
+existing displayed results do not update in the background. **Update index**
+remains an explicit force-rebuild control. The create path still performs a
+full pre-write refresh. A truly simultaneous creation of the same structure can
+still race without a server-side uniqueness constraint, lock or idempotency key.
+
+Validation at the final draft series included 291 tests in the full suite
+(excluding the pre-existing watchdog collection problem), 83 focused search and
+simulation-widget tests against the installed app, fatal Ruff checks and clean
+AiiDAlab app-root audits. Independent ChemAxon/ChemDraw CXSMILES and
+bracketed-CDXML round trips are still required before production rollout.
 
 [`aiidalab-widgets-base#820`](https://github.com/aiidalab/aiidalab-widgets-base/pull/820),
 commit
@@ -1096,19 +1143,25 @@ Validation of the shared structure-import stack on 2026-09-12 included:
 - Review and land draft aiidalab-openbis#133 after refreshing its stacked base
   as needed. Before production use, independently round-trip representative
   finite and periodic examples through ChemAxon/ChemDraw and plan the
-  dev/production
-  schema migration from stale deployed types/fields to the normative target.
-- Move the local geometry-to-CDXML reconstruction/editor into an owned,
-  versioned implementation; add focused graph/editor tests; generalize or
-  reject unsupported elements and periodicities; resolve ambiguous bonds and
-  radicals through explicit review; then integrate it into 0D/1D simulation
-  upload. After graph acceptance, search the appropriate molecule collection
-  and offer creation of a missing `MOLECULE`, generating/prompting for CXSMILES
-  for periodic products. Use a GNR as the first product-collection test.
-- Resolve the four dated dev CDXML parse failures and define incremental search
-  index refresh/cache invalidation. Image-only sketch recognition and PNG
-  similarity search remain out of the agreed first scope; supported query
-  inputs are SMILES and CDXML.
+  dev/production schema migration from stale deployed types/fields to the
+  normative target.
+- Browser-test the integrated generator/search/create flow from both precursor
+  and product selectors. The first `PRODUCT_COLLECTION` population must still
+  use a reviewed GNR; the completed precursor test does not substitute for it.
+  Keep the current automatic generator limited to supported planar C/H
+  structures with exactly one bonded periodic direction until additional
+  elements or periodicities have explicit graph and valence rules.
+- Resolve the four dated dev CDXML parse failures. The per-AiiDAlab index now
+  validates a live openBIS manifest on every search, so correctness no longer
+  depends on a manual refresh. A Git-synchronized, automatically published
+  descriptor cache remains a possible scale optimization for production, but
+  it must contain no credentials/raw authenticated payloads and must not replace
+  the live openBIS authority check. Image-only recognition and PNG similarity
+  search remain outside the agreed SMILES/CDXML input scope.
+- The pre-create full refresh narrows duplicate races but cannot prevent two
+  users from creating the same structure simultaneously. Add a server-side
+  unique structural key, lock, or idempotent creation mechanism if strict
+  concurrent uniqueness is required.
 - First refresh stacked draft nanotech-empa/aiidalab-openbis#132 onto current
   nanotech-empa/aiidalab-openbis#128 so it contains both the
   startup optimization and AQE 4/AQE 5 exchange compatibility. Then have Fabio
@@ -1149,6 +1202,13 @@ Validation of the shared structure-import stack on 2026-09-12 included:
   comments, logs, or living memory.
 
 ## Update History
+
+- **2026-09-25:** Superseded the prototype-only and missing-creation state of
+  #133. Recorded the integrated reviewed CDXML generator, in-memory search,
+  dev205 create/attach/reindex/select test and cleanup, explicit 300-pixel
+  aspect-ratio scaling, automatic live-manifest cache synchronization,
+  multiuser behavior, validation, remaining concurrent-creation race, optional
+  future Git-distributed cache and production/product-collection gates.
 
 - **2026-09-24:** Recorded draft aiidalab-openbis#133, the versioned
   SMILES/CDXML search, the normative one-`MOLECULE`/two-collection schema,

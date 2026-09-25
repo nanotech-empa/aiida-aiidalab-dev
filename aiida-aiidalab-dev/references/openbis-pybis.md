@@ -76,6 +76,20 @@
   indexing to the intended instance, retain per-record parse errors, suppress
   noisy third-party logs during bulk parsing, and render the submitted CDXML
   coordinates for the query preview rather than an internal periodic cover.
+- Treat openBIS as authoritative when a structural-search index is cached per
+  AiiDAlab instance. Before each user-initiated search, compare a lightweight
+  live manifest covering object identifiers, relevant structural properties,
+  modification timestamps and CDXML datasets. Reuse an unchanged cache, prune
+  deletion-only changes, and rebuild before matching when objects/properties or
+  datasets changed. Force a full refresh immediately before creating a missing
+  molecular concept. This check narrows but does not eliminate simultaneous
+  duplicate creation; strict concurrency requires a server-side unique key,
+  lock, or idempotency mechanism.
+- Preserve the stored preview bytes and aspect ratio. For a maximum displayed
+  side, compute both rendered dimensions from the source image, set both native
+  image dimensions and layout dimensions explicitly, and do not upscale an
+  image already below the limit; relying on one dimension plus browser `auto`
+  can leave an ipywidgets image at its intrinsic size.
 
 ## Safe Test Cleanup
 
