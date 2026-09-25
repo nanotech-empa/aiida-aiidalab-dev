@@ -95,6 +95,34 @@ Use extras only when required by the tested feature. Prefer minimal dependency c
 
 Do not add test environments or constraints for Python <3.12 or `aiida-core` <2.8 unless the named branch or PR has an explicit temporary compatibility requirement. In that case, test only the required legacy/current boundary and record when the exception can be removed. Discuss other requirement changes before implementing them when they raise AiiDAlab, ipywidgets, or plugin/app minimums, and identify the connected repositories that must be checked.
 
+## Threaded AiiDA ORM access
+
+Treat loaded AiiDA `Node` objects as thread-confined. A worker must receive an
+identifier or plain serialized input, call `load_node` inside that worker, use
+the resulting ORM instance only there, and return an identifier or plain data.
+Do not capture a node loaded by the caller in a threaded closure, place a live
+node on a cross-thread queue, or return a live node for another thread to use.
+If the caller needs the node after the future completes, it loads a fresh
+instance in its own thread.
+
+```python
+# Wrong: `node` crosses from the calling thread into the worker.
+node = load_node(node_uuid)
+future = executor.submit(analyze, node)
+
+# Correct: only an identifier crosses the boundary.
+def analyze_in_worker(identifier):
+    node = load_node(identifier)
+    return {"uuid": str(node.uuid), "result": analyze(node)}
+
+future = executor.submit(analyze_in_worker, node_uuid)
+```
+
+Apply the same rule to nodes reached through links, outputs, groups, or query
+results: traverse and load them inside the thread that consumes them. Review
+`ThreadPoolExecutor`, worker queues, future callbacks, timers, and background
+widget handlers for accidental captures or returns of ORM objects.
+
 ## AiiDA Provenance
 
 - A WorkChain cannot take a WorkChain object as a normal input if the provenance connection must be a data node. Use stable data-node inputs, e.g. `RemoteData`, `Dict`, `StructureData`, `KpointsData`, and store external UUID strings only as metadata or `Str` inputs where appropriate.
