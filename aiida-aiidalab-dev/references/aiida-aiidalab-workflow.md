@@ -95,15 +95,35 @@ Use extras only when required by the tested feature. Prefer minimal dependency c
 
 Do not add test environments or constraints for Python <3.12 or `aiida-core` <2.8 unless the named branch or PR has an explicit temporary compatibility requirement. In that case, test only the required legacy/current boundary and record when the exception can be removed. Discuss other requirement changes before implementing them when they raise AiiDAlab, ipywidgets, or plugin/app minimums, and identify the connected repositories that must be checked.
 
-## Threaded AiiDA ORM access
+## AiiDA ORM object lifetime and threaded access
 
-Treat loaded AiiDA `Node` objects as thread-confined. A worker must receive an
-identifier or plain serialized input, call `load_node` inside that worker, use
-the resulting ORM instance only there, and return an identifier or plain data.
-Do not capture a node loaded by the caller in a threaded closure, place a live
-node on a cross-thread queue, or return a live node for another thread to use.
-If the caller needs the node after the future completes, it loads a fresh
-instance in its own thread.
+Treat loaded AiiDA `Node` objects as short-lived, operation-local, and
+thread-confined. Long-lived application state stores an identifier or plain
+serialized data, never a live ORM node. Load the node immediately before the
+operation that needs it and stop retaining that instance when the operation
+finishes. A later callback, refresh, timer, request, or widget action loads a
+fresh instance rather than reusing one kept in an attribute, global, cache, or
+closure.
+
+```python
+# Wrong: a long-lived widget retains a live ORM instance.
+self.node = load_node(node_uuid)
+
+# Correct: retain the identifier and load only inside the immediate action.
+self.node_uuid = node_uuid
+
+def render(self):
+    node = load_node(self.node_uuid)
+    return render_node(node)
+```
+
+The same lifetime rule becomes mandatory at a thread boundary. A worker must
+receive an identifier or plain serialized input, call `load_node` inside that
+worker, use the resulting ORM instance only there, and return an identifier or
+plain data. Do not capture a node loaded by the caller in a threaded closure,
+place a live node on a cross-thread queue, or return a live node for another
+thread to use. If the caller needs the node after the future completes, it
+loads a fresh instance in its own thread.
 
 ```python
 # Wrong: `node` crosses from the calling thread into the worker.
@@ -119,9 +139,10 @@ future = executor.submit(analyze_in_worker, node_uuid)
 ```
 
 Apply the same rule to nodes reached through links, outputs, groups, or query
-results: traverse and load them inside the thread that consumes them. Review
-`ThreadPoolExecutor`, worker queues, future callbacks, timers, and background
-widget handlers for accidental captures or returns of ORM objects.
+results: traverse and load them inside the immediate operation and the thread
+that consumes them. Review `ThreadPoolExecutor`, worker queues, future
+callbacks, timers, background widget handlers, long-lived service objects, and
+application caches for retained, captured, returned, or shared ORM objects.
 
 ## AiiDA Provenance
 
