@@ -63,7 +63,7 @@ Before saying that cross-repository work is complete or PR-ready:
 1. Enumerate every affected repository, including the workflow/backend, GUI/app, packaging or dependency owner, shared widgets, and setup/config or code-registration repository when applicable.
 2. In each repository, compare the complete branch with its intended current PR base. Do not rely only on the files that became dirty during the current session.
 3. Inspect tracked, staged, and untracked files. Classify runtime and test artifacts explicitly instead of assuming every new file belongs in the PR.
-4. Verify that imports, entry points, dependency metadata, documentation, workflow inputs/outputs, provenance contracts, and code-registration/setup changes agree across repository boundaries. In affected EMPA repositories, also verify that test and CI files contain no Python <3.12 or `aiida-core` <2.8 jobs or constraints.
+4. Verify that imports, entry points, dependency metadata, documentation, workflow inputs/outputs, provenance contracts, and code-registration/setup changes agree across repository boundaries. For modern EMPA work, check the support targets below and report outstanding CI/metadata alignment; do not silently broaden a focused PR to change unrelated packages.
 5. Create or update every required companion PR and link the related PRs. If a companion change is still missing, report it as unfinished rather than declaring the work ready.
 
 ## Compatibility Targets
@@ -71,9 +71,14 @@ Before saying that cross-repository work is complete or PR-ready:
 For EMPA-owned repositories covered by this playbook, use these mandatory minimums:
 
 - Python >=3.12.
-- `aiida-core` >=2.8.
+- `aiida-core` >=2.9.2.
+- AiiDAlab >=26.9.0 (release `v26.09.0`).
 
-Do not test unsupported older versions. Remove Python <3.12 and `aiida-core` <2.8 from GitHub Actions matrices, tox/nox environments, test dependency constraints, package classifiers, compatibility fixtures, and similar testing metadata in affected repositories.
+These modern-line targets were explicitly chosen on 2026-09-26. Align affected
+CI matrices, tox/nox environments, constraints and classifiers in scoped
+compatibility work; report discrepancies rather than assuming alignment.
+Preserve the explicitly separate openBIS `v0.1.0` legacy production snapshot
+(Python 3.9/AiiDA 2.6), and respect mature upstream support policies.
 
 Before changing requirements, state the intended matrix:
 

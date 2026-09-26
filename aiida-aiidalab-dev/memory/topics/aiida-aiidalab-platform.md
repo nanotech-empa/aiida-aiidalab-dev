@@ -1,7 +1,8 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-09-25
+- **Last updated:** 2026-09-26
+- **Latest verification scope:** 2026-09-26 for the current chat and “Review aiidalab PR 537”, remote PR states, the modern support-policy decision, published lifecycle fixes and CI split. Older environment/test observations below retain their dates; no new production rollout or memory soak was performed for this import.
 - **Last verified:** 2026-09-25 for the short-lived/thread-confined AiiDA ORM rule, merged aiida-aiidalab-dev#43/#44 and synchronized validated installed skill; 2026-09-23 for the AQE 5 QE-app/EMPA migration, localhost support codes, integrated openBIS Python-3.12 branch, PRs nanotech-empa/aiidalab-openbis#128 and nanotech-empa/aiidalab-openbis#132, export-UI order and startup-performance validation; 2026-09-17 for Ritom configuration/isolated AiiDA registrations; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 
@@ -27,8 +28,13 @@ This is a dated observation, not a permanent environment guarantee. Run
 
 - Test instance integration in the actual notebook/kernel environment. Do not
   hide conflicts in a temporary virtual environment.
-- EMPA application work targets Python 3.12 and AiiDA 2.8 unless a mature
-  upstream project has a different explicit policy.
+- **Superseded baseline, 2026-09-26:** modern EMPA application work targets
+  Python >=3.12, AiiDA >=2.9.2 and AiiDAlab >=26.9.0 (`v26.09.0`), following
+  the user's explicit current-release-or-later decision in “Review aiidalab
+  PR 537”. Mature upstream policies remain independent. The separate openBIS
+  `v0.1.0` legacy snapshot targets Python 3.9/AiiDA 2.6; it does not lower the
+  modern target. Policy is not evidence that installed versions or every
+  package/CI declaration have already been aligned.
 - AiiDA workflow and CalcJob logic belongs in plugin repositories such as
   `aiida-nanotech-empa`, `aiida-qe`, or `aiida-cp2k`. Submission, search, and
   visualization belong in the connected AiiDAlab app.
@@ -1143,25 +1149,162 @@ actual walltimes and reservation timing before blaming the application or code.
 The September 17 L23 run used scheduler deadlines and completed before 14:00
 CEST; no new remote verification is implied during the later maintenance.
 
+## September 26 consolidation: runtime, reviews and lifecycle work
+
+This section imports the current QE/openBIS chat and the separate **“Review
+aiidalab PR 537”** chat. It supersedes older pending-review and branch-refresh
+statements only where completion is explicitly recorded here.
+
+### Runtime and merged work
+
+The development instance was updated to AiiDA **2.9.2** at Edan's request;
+the other chat recorded Python 3.12.11 and AiiDAlab **26.6.0** still installed.
+That AiiDAlab version is below the newly chosen modern target; adopting the
+policy did not itself upgrade the instance. Check the interpreter and metadata
+again before the next environment change. Do not relabel earlier 2.9.0 test
+results as 2.9.2 results.
+
+Fresh GitHub verification on 2026-09-26 established:
+
+| PR | State / durable result |
+| --- | --- |
+| [aiidalab/aiidalab-qe#1581](https://github.com/aiidalab/aiidalab-qe/pull/1581) | Merged September 24, merge `14b82e55263674af2c18aaa659e1d527d47909e1`; AQE 5 migration is no longer awaiting Edan's approval. |
+| [aiidalab/aiidalab-qe#1583](https://github.com/aiidalab/aiidalab-qe/pull/1583) | Merged September 25; requirement now `aiida-quantumespresso>=5.1,<6`, replacing reliance on unreleased upstream changes. |
+| [aiidalab/aiidalab-qe#1584](https://github.com/aiidalab/aiidalab-qe/pull/1584) | Pause/play UI merged September 26, merge `2d9d9cab91e8c647bf698f86d3b6a356517c61b`. |
+| [aiidalab/aiidalab-qe#1586](https://github.com/aiidalab/aiidalab-qe/pull/1586) | Follower daemon-thread change merged September 26, merge `70c00340d09e5727ea34edf04ef9a9320adf452c`. |
+| [aiidalab/aiidalab-widgets-base#821](https://github.com/aiidalab/aiidalab-widgets-base/pull/821) | Monitor daemon-thread change merged September 26, merge `259345017f1ca86a47aef6d34565f029f9140338`. |
+| [aiidalab/aiidalab#536](https://github.com/aiidalab/aiidalab/pull/536) | Thread guidance merged September 26, merge `2bd167cefea967b293e18c1139a7ed3dcaf0d1cf`. |
+| [nanotech-empa/aiida-nanotech-empa#198](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/198) | Sasha's requested SCF tests completed; merged September 26, merge `b2a47c4ec59ffced346a908a026cc24a2c3c1e9d`. Four OT/final-diagonalization and Surfaces-extra cases; 14 focused tests, no workflow-logic change. |
+
+The Wannier dependency remains an exact upstream-Git pin: the user's ban on
+installing the affected PyPI distribution is **not** lifted merely because a
+release exists. The validated localhost Wannier90, SKEAF, Critic2 (including
+runtime data files), and other code recipes already recorded in this topic and
+`references/local-development-codes.md` remain authoritative dated evidence.
+
+### App reinstall review: backend #537 and Home #250
+
+[aiidalab/aiidalab#537](https://github.com/aiidalab/aiidalab/pull/537) was
+reviewed at `2b396274da5ac725c2b3de616719d32e679e0095`. Intercepted-installer
+probes found two issues without mutating the environment: reinstall could
+reach pip for an app rejected by `_strict_dependencies_met()` (e.g. an
+`ipywidgets<8` requirement), and a failing post-install hook after dependency
+installation could skip installed-cache refresh. Seventeen tests passed;
+`test_prereleases` failed identically on the base because its fixture assumes
+AiiDA is absent. See the
+[original report](https://github.com/aiidalab/aiidalab/pull/537#issuecomment-5844080058)
+and [scope clarification](https://github.com/aiidalab/aiidalab/pull/537#issuecomment-5844207778).
+
+Protecting installed shared-platform versions through constraints, including
+transitive installs and hooks, was proposed for maintainer discussion, **not
+implemented or accepted as a hard blocker**. Daniel Hollas subsequently agreed
+that incompatible reinstall should be disabled in the
+[discussion](https://github.com/aiidalab/aiidalab/pull/537#issuecomment-5845275942).
+At import, #537 is open at **`f6e2b4669f1a38cff644b36d4286a74983eb5881`**;
+the older findings must be rechecked on that head before being repeated as
+current defects.
+
+[aiidalab/aiidalab-home#250](https://github.com/aiidalab/aiidalab-home/pull/250)
+is open at `16f6a16fcce4cc95195fa79854d1f037f94b7fbe`. Success/error/log and
+busy-state widget probes passed with the new backend. The older-backend
+missing-method objection was withdrawn after the user's baseline decision;
+backend/Home release coordination and real button-click coverage still matter.
+See the [review](https://github.com/aiidalab/aiidalab-home/pull/250#issuecomment-5844152829).
+
+### Confirmed server-memory accumulation and current report location
+
+The September 24 A/B investigation separated Jupyter **server** memory from
+kernel/widget memory. With two disconnected QE kernels, server RSS grew from
+16,191,228 to 16,325,756 KiB in 601 seconds (about 224 KiB/s). Shutting down
+exactly those two revalidated zero-connection kernels released approximately
+14.6 GiB and left server RSS around 979 MiB, then flat-to-decreasing. A separate
+20-second subscription observed 1,798 widget `comm_msg` updates, roughly 90/s,
+from one setup progress bar already displaying `OK`.
+
+The deterministic app trigger was `AnimationRate(1.0) -> 1.0`: traitlets sees
+equal numeric values and does not notify the observer that stops the animation,
+leaving a 10-ms backend loop active. The platform amplification was unbounded
+offline-message buffering plus activity tracking: widget traffic refreshes
+`last_activity`, preventing **idle** culling even with no frontend. An idle
+timeout is not a maximum kernel lifetime. The measured environment was AiiDA
+2.9.0, Jupyter Server 2.16.0, Notebook 7.4.5, ipywidgets 8.1.8, traitlets 5.14.3
+and QE commit `14b82e55263674af2c18aaa659e1d527d47909e1`.
+
+The report originally posted as `aiidalab/aiidalab#534` now resides at
+[aiidalab/aiidalab-docker-stack#592](https://github.com/aiidalab/aiidalab-docker-stack/issues/592),
+still open on September 26, with Edan and Sasha tagged. It links archived
+[aiidalab/issues#13](https://github.com/aiidalab/issues/issues/13).
+Draft [aiidalab/aiidalab-docker-stack#593](https://github.com/aiidalab/aiidalab-docker-stack/pull/593)
+at `8ad74b1f36d36495bdee6064aaaafb72c1937c13` proposes disabling
+`MappingKernelManager.buffer_offline_messages`; this is **not yet a deployed
+fix**. Test transient disconnect/reconnect behavior because buffered output
+will no longer replay. Connection-aware culling independent of IOPub traffic
+and an upstream bounded-buffer design remain distinct follow-ups.
+
+Do not retrospectively attribute the earlier September 23 Docker stop to this
+leak: host inspection reported `OOM=false`, exit code 0 and no Docker error.
+The stop's initiator was not established. The later controlled measurements
+prove this accumulation mechanism, not the cause of that earlier stop.
+
+### Lifecycle audit: published first batch and its limits
+
+- Draft [nanotech-empa/aiidalab-empa-surfaces#322](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/322),
+  `fix/widget-lifecycle` -> `master`, head
+  `452b8ed178b7070fc616cf65bc62e9e0817410a6`: close discarded series widgets,
+  owned outputs/layouts/styles and unlink fragment UKS links once, without
+  closing the shared `BOX_LAYOUT`. Fifty-four tests and four canonical-stack
+  tip tests passed.
+- openBIS preview/form/image disposal, observer cleanup, discarded pyBIS stdout
+  and one-use chemical-query-cache cleanup are incorporated in the maintained
+  #128/#132/#133 stack. Exact refreshed heads and test limitations are in
+  [ELN/openBIS](eln-openbis.md#september-26-legacy-release-and-maintained-stack-refresh).
+- [aiidalab/aiidalab-qe-pp#48](https://github.com/aiidalab/aiidalab-qe-pp/pull/48),
+  `bug/error-timeout-lifecycle` -> `main`, head
+  `f238498167ce073e49f182a6c74c5cdc49572013`, is open and **not draft** at
+  import. Nine tests cover one replaceable asyncio callback, weak model
+  reference, cancellation on close and no headless timer thread. Andres's
+  [timing question](https://github.com/aiidalab/aiidalab-qe-pp/pull/48#discussion_r4111537716)
+  was [answered](https://github.com/aiidalab/aiidalab-qe-pp/pull/48#discussion_r4111827641):
+  3/10 seconds are error-message visibility durations, not machine calibration.
+  Preserve them for this focused fix; named/configurable policy is separate.
+
+Daemon-thread changes let kernels exit but do not prove widget collection or
+bounded RSS. Focused ownership tests are **not** a production memory-leak
+clearance or a 50-user Kubernetes soak test. Remaining audit work includes
+setup-selector/deadline cleanup (do not enable disabled polling), Bader install
+helper/error ownership, temporary-download expiry, viewer/link/ORM lifetime,
+PyMOL cleanup (native RSS growth not established), and durable uploader
+supervision/log rotation. Do not stop durable writes on viewer close.
+Discarding stdout avoids accumulation but `redirect_stdout` remains
+process-global; concurrent pyBIS logging needs separate treatment. Kernel/server
+culling and offline-message retention also need deployment-level validation.
+Any credential-looking notebook material requires owner assessment/rotation;
+never copy its value into memory or tests.
+
+### CI split reviewed in the other chat
+
+[nanotech-empa/aiida-nanotech-empa#227](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/227)
+was merged September 26 as `3747e799965e1d68508a4ff1ada8bfa72910a78b`.
+Collection showed 45 unit plus 37 example tests, with no omissions/overlap;
+examples run only on Python 3.13 after the unit matrix. The reviewed
+[CI run](https://github.com/nanotech-empa/aiida-nanotech-empa/actions/runs/36231908005)
+used AiiDA 2.9.2, retained 39.62% coverage and consumed about 42 runner-minutes.
+Expensive examples were not duplicated locally. The still-declared core >=2.8
+and Python 3.11 CI entry need separate modern-policy alignment; this focused
+CI split did not claim to complete it.
+
 ## Open Follow-Ups
 
-- Obtain review for aiidalab/aiidalab-qe#1581 at its all-green
-  `dd96f52` head; coordinate closure of overlapping aiidalab/aiidalab-qe#1471
-  and aiidalab/aiidalab-qe#1484 with their authors after the maintained PR is
-  accepted.
+- aiidalab/aiidalab-qe#1581 is merged; verify whether its overlapping
+  aiidalab/aiidalab-qe#1471 and aiidalab/aiidalab-qe#1484 discussions need
+  closure rather than treating #1581 as pending approval.
 - Review and merge nanotech-empa/aiida-nanotech-empa#216 before its stacked
   BandUPpy PR nanotech-empa/aiida-nanotech-empa#208. Then refresh only the derived alpha assembly and downstream
   exact pins; do not target `integration/surfaces-v2.0.0a0` with
   implementation PRs.
-- Bring nanotech-empa/aiidalab-openbis#132 up to the new
-  nanotech-empa/aiidalab-openbis#128 AQE-compatibility head before
-  Fabio's combined browser test; as verified on 2026-09-23 the branches have
-  diverged by one commit each.
-
-- After refreshing nanotech-empa/aiidalab-openbis#132 onto
-  nanotech-empa/aiidalab-openbis#128, browser-test the combined branch; if
-  accepted, merge it into nanotech-empa/aiidalab-openbis#128 and then merge
-  that integration PR into `master`.
+- openBIS #128/#132/#133 conflicts and stacked refresh are completed as of
+  September 26. Follow the exact heads, legacy-production safeguard and
+  remaining browser/chatbot/merge gates in [ELN/openBIS](eln-openbis.md).
 
 - Before applying the merged Ritom configuration locally, review unconfigured
   computer/code actions and protect isolated registrations and active work;
@@ -1190,8 +1333,9 @@ CEST; no new remote verification is implied during the later maintenance.
   longer block standard `aiida-cp2k` parsing if #231 is merged.
 - Fix the standalone CP2K unfolding viewer in surfaces PR #284.
 - Continue splitting `aiidalab-qe#1512` according to review feedback.
-- Inspect and test the already advanced `aiida-core-2.8-py39` branch in a real
-  Python 3.9/AiiDA 2.8 environment before opening its focused PR.
+- The historical `aiida-core-2.8-py39` proposal is not an active modern-line
+  target. Reopen it only with explicit maintainer authorization; the current
+  legacy production safeguard is openBIS `v0.1.0`, not an inferred old branch.
 - Continue the EMPA compatibility audit with current branch/PR state rather than
   relying on local PKs or the older metadata-only compatibility commits.
 - Add the local muon parent-submission regression test to PR #85, align the Git
@@ -1209,6 +1353,14 @@ CEST; no new remote verification is implied during the later maintenance.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-09-26:** Consolidated this chat and “Review aiidalab PR 537”: explicit
+  modern support policy, merged QE/core/widgets/SCF work, scoped installer
+  review, confirmed offline-buffer accumulation and transferred report #592,
+  published first lifecycle batch, remaining memory-risk checks, CI
+  split and corrected openBIS follow-ups. CP2K unfolding details live in their
+  owning topic; no alpha pin, installed app or production environment changed
+  during this documentation import.
 
 - **2026-09-25:** Recorded Edan's short-lived and thread-confined AiiDA ORM
   invariant and merged skill PRs #43/#44: retain identifiers/plain data in

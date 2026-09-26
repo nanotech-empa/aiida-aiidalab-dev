@@ -12,6 +12,12 @@ Before proposing a fix or creating a branch:
 6. Determine whether the fix is absent, present but unreleased, or released. If it already exists, do not duplicate it; identify the first fixed release and test downstream compatibility before changing requirements.
 7. Only after these checks, create a focused branch from the latest intended remote base.
 
+Inspect `remote.<name>.fetch`: a single-branch clone can fetch `main`/`master`
+successfully while leaving PR tracking refs stale. Explicitly fetch every
+stacked head/base needed for a merge. Immediately after a push, compare GitHub's
+reported head with the pushed commit; retry a stale response before interpreting
+mergeability. Do not change a PR based on cached pre-push state.
+
 ## Match Validation to the Requested Scope
 
 Classify the task before running validation and do not silently promote it to a
@@ -123,6 +129,13 @@ Keep the original PRs available until the consolidated diff and live behavior
 are reviewed.
 
 ## Commits
+
+When preserving legacy production before modernizing the default branch, tag
+the exact reviewed source and explicitly document its supported runtime. A tag
+does not freeze dependencies, container images or database schemas. Obtain
+deployment-owner confirmation that production follows the tag and retains its
+tested environment before treating it as protected from future default-branch
+changes. Do not infer that creating the release changed production.
 
 - Write human-meaningful commit messages that describe the change, for example `Fix STM vacuum-slice diagnostic`, `Add skewed-cell viewer support`, or `Document branch naming conventions`.
 - Do not mention Codex in commit messages unless the commit is specifically changing Codex-related documentation or tooling.

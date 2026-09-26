@@ -28,3 +28,8 @@
 - Load completed outputs in result widgets; do not silently rerun post-processing during visualization.
 - Validate cube, LDOS, STM, and wavefunction viewers with physically meaningful coordinates, units, and energy references.
 - Check dependency pins narrowly, especially the declared PythonJob requirement, before changing the compatibility range.
+- Error-message visibility timeouts are UI durations, not machine-performance
+  calibration or calculation walltime. Preserve their existing values during a
+  focused lifecycle fix; make any new configurable policy a separate decision.
+  Own and cancel the pending callback when a message is replaced or its model
+  closes, and avoid keeping the model alive through a timer closure.
