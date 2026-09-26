@@ -8,9 +8,9 @@ For real-instance testing, first collect:
 - Versions and import paths for `aiida`, `aiidalab`, `ipywidgets`, and the target packages.
 - `pip check` before and after dependency changes.
 - Current editable installs with `python -m pip show <package>`.
-- Confirm that the environment satisfies the general Python >=3.12 and `aiida-core` >=2.8 floors, or identify the exact maintainer-approved compatibility exception, then record AiiDAlab, ipywidgets, and the relevant app/plugin versions.
+- Confirm that the environment satisfies Python >=3.12, `aiida-core` >=2.9.2 and AiiDAlab >=26.9.0, or identify the exact maintainer-approved compatibility exception, then record ipywidgets and the relevant app/plugin versions. These are the modern-line support targets chosen on 2026-09-26, not a claim that every existing instance or package declaration already meets them.
 
-Treat an environment below Python 3.12 or `aiida-core` 2.8 as unsupported unless a maintainer has explicitly approved a temporary compatibility window for the named branch or PR. Keep such an exception local to that work, test both the legacy and current interpreters, record its retirement condition, and do not generalize it to other repositories. Stop before installing if dependency conflicts are already serious or directly relevant.
+Treat an environment below those floors as outside the modern support target unless a maintainer has explicitly approved a compatibility window for the named branch or PR. Keep such an exception local to that work, test the required legacy/current boundary, record its retirement condition, and do not generalize it to other repositories. The preserved openBIS `v0.1.0` production snapshot targets Python 3.9/AiiDA 2.6 separately; it does not lower modern-line floors. Stop before installing if dependency conflicts are already serious or directly relevant.
 
 ## Broker and Process Control
 
@@ -93,7 +93,41 @@ python -m pip install -e .
 
 Use extras only when required by the tested feature. Prefer minimal dependency changes, and avoid loosening unrelated pins.
 
-Do not add test environments or constraints for Python <3.12 or `aiida-core` <2.8 unless the named branch or PR has an explicit temporary compatibility requirement. In that case, test only the required legacy/current boundary and record when the exception can be removed. Discuss other requirement changes before implementing them when they raise AiiDAlab, ipywidgets, or plugin/app minimums, and identify the connected repositories that must be checked.
+Do not add test environments or constraints below the modern support floors unless the named branch or PR has an explicit compatibility requirement. In that case, test only the required legacy/current boundary and record when the exception can be removed. Discuss other requirement changes before implementing them when they raise AiiDAlab, ipywidgets, or plugin/app minimums, and identify the connected repositories that must be checked.
+
+An app reinstall repairs an app; it is not implicit authorization to upgrade or
+downgrade the shared platform. Review direct and transitive dependencies and
+post-install hooks. Probe installers with intercepted calls before risking the
+live environment, and check cache/state refresh after partial failure.
+Installer constraint enforcement discussed in
+[aiidalab/aiidalab#537](https://github.com/aiidalab/aiidalab/pull/537)
+is a design proposal, not an already implemented platform guarantee.
+
+## Widget and background-task lifetime
+
+Separate three questions: can the kernel exit, can discarded widgets be
+collected, and does repeated use keep resident memory bounded? Daemon threads
+address the first, not automatically the other two. Removing a widget from
+`children` does not dispose its observers, links, timers, or owned children.
+Make cleanup idempotent, cancel replaceable callbacks on close, unlink owned
+links, and preserve shared layouts/models owned elsewhere. Prefer an owned
+event-loop callback for transient UI messages; do not start headless timer
+threads when no UI loop exists. Validate repeated create/replace/close cycles
+and distinguish reference-release tests from browser/RSS soak tests.
+
+Durable upload/write workers are different: do not make them disposable on
+viewer close. Use explicit supervision, bounded logs and lifecycle ownership.
+`redirect_stdout` is process-global even when its destination discards output;
+it is not a thread-local logging solution.
+
+Measure notebook-server and kernel RSS separately. A disconnected kernel's
+widget traffic can accumulate in an unbounded server-side offline buffer while
+also refreshing the idle timer. Check connection counts, IOPub rates, buffer
+policy and culling semantics; an idle timeout is not a maximum lifetime.
+For a buffering change, test reconnect/output-loss behavior explicitly. Do not
+shut down disconnected kernels without authorization: their in-memory state
+may still matter. See the dated measurements and current Docker-stack issue in
+`../memory/topics/aiida-aiidalab-platform.md`.
 
 ## AiiDA ORM object lifetime and threaded access
 

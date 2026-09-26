@@ -1,8 +1,8 @@
 # CP2K Unfolding and Sparse Overlap
 
-- **Status:** Sparse overlap CLI merged; unfolding migration and workflow stack remain under review
-- **Last updated:** 2026-08-17
-- **Last verified:** 2026-08-17
+- **Status:** Sparse overlap API merged; four-PR unfolding tools stack and AiiDA #199 updated for general 2D/1D paths and remain under review. No alpha pin or deployment refresh is implied.
+- **Last updated:** 2026-09-26
+- **Last verified:** 2026-09-26 for the “Review aiidalab PR 537” chat, published tools/AiiDA heads, #199 CI snapshot and the historical #30 merge; older real CP2K/Daint tests below retain their original dates.
 - **Related topics:** [platform](aiida-aiidalab-platform.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md)
 
 ## Repository Ownership
@@ -254,9 +254,13 @@ Sparse overlap, Bader, PPAFM, and cubehandler remain serial.
 
 ## Open Follow-Ups
 
-- Merge PR #30, then rebase/adapt PR #24 to the consolidated API and rerun serial
-  and MPI tests.
-- Publish the PR #24 adaptation rather than relying on local commit `c5d3bcf`.
+- **Completed/superseded:** #30 merged on 2026-07-30 as
+  `af421672ee0992f9bcd45590ab2e1bef364d7bbf`; the September tools stack below
+  supersedes the old local-only #24 adaptation blocker.
+- Complete #199 examples/coverage review and review all four maintained tools
+  PRs. Refresh dependent #205 while preserving optional-path handling; update
+  derived alpha assemblies and exact downstream pins only after reviewed
+  component heads are selected and integrated tests pass.
 - Finish the `aiida-nanotech-empa` and surfaces stacked PR review in dependency
   order.
 - Fix the standalone viewer regression in surfaces PR #284.
@@ -267,7 +271,85 @@ Sparse overlap, Bader, PPAFM, and cubehandler remain serial.
 - Update `aiidalab-empa-setup` and `aiidalab-alps-files` when production codes
   are finalized.
 
+## September 26 general-path fixes from “Review aiidalab PR 537”
+
+The user authorized the scientific geometry correction after the default-path
+problem was identified. The folded k-grid and sparse unfolding-weight engine
+were **already general**, not hexagonal-only. The defects were hardcoded
+G-K-M-G defaults in the AiiDA/CLI paths and incomplete/incorrect special-point
+tables: a 60/120-degree hexagonal K mismatch, oblique cells treated as
+rectangular, and missing centered-rectangular handling.
+
+The maintained split stack, verified open/non-draft on September 26:
+
+| PR / owner | Head branch -> base | Published head |
+| --- | --- | --- |
+| [nanotech-empa/cp2k-spm-tools#24](https://github.com/nanotech-empa/cp2k-spm-tools/pull/24), geometry | `feature/cp2k-sparse-unfolding-cli` -> `main` | `4a505e477bb132344ca1338be7033c087e0fc0e9` |
+| [nanotech-empa/cp2k-spm-tools#32](https://github.com/nanotech-empa/cp2k-spm-tools/pull/32), core | `feature/cp2k-unfolding-core` -> `feature/cp2k-sparse-unfolding-cli` | `c29c27b7e79f4662e3ed565e4a07a311206f1913` |
+| [nanotech-empa/cp2k-spm-tools#33](https://github.com/nanotech-empa/cp2k-spm-tools/pull/33), CLI | `feature/cp2k-unfolding-cli` -> `feature/cp2k-unfolding-core` | `4adb5bead0d030f4ed440bd3e6e9df683d25bb22` |
+| [nanotech-empa/cp2k-spm-tools#34](https://github.com/nanotech-empa/cp2k-spm-tools/pull/34), frontends | `feature/cp2k-unfolding-frontends` -> `feature/cp2k-unfolding-cli` | `cd97fc02f49c172b21811e5da5389368d6ce5415` |
+| [nanotech-empa/aiida-nanotech-empa#199](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/199), SCF/unfolding contract | `split/pr-a4-scf-unfolding` -> `master` | `1277fc03c32ec56c5992c779c639d4cecac053b9` |
+
+Implementation now covers all five 2D Bravais families and 1D, including swapped,
+skewed and non-reduced bases. Reciprocal Bragg-plane construction after basis
+reduction retains the integer transformation back to the supplied primitive
+basis. Explicit user paths remain authoritative; omitted/empty paths select
+automatic defaults. Multi-character labels such as A1/H1 are supported and a
+closed path retains its final Gamma point. One-sided or invalid energy windows
+are rejected because the underlying reader silently ignored one-sided bounds;
+unused `--tol` was removed rather than given arbitrary physical semantics.
+
+Path selection still uses only points folding to the supercell Gamma point. A
+different path does not manufacture unsampled k-points or guarantee sampling of
+every special point. With fixed WFN/overlap/mapping, it selects from the same
+full-grid weights rather than changing them.
+
+### Independent scientific validation and ASE counterexample
+
+The other chat reported **59 geometry tests**, **90 CLI tests**, **92 complete
+tools-stack tests**, and **50 focused AiiDA tests with core 2.9.2**. Analytic
+Bloch states passed serial and real two-rank MPI checks for 1D/all five 2D
+families, maximum weight error below `1.2e-15`. Independent Bragg-plane tests
+check special points. These counts overlap and must not be added. **No new
+CP2K SCF or Daint run was performed for this change.**
+
+ASE was already available, but its 3.29.0 oblique mapping failed an independent
+geometry check; the fix uses direct construction without dependency changes.
+The [public minimal reproduction](https://github.com/nanotech-empa/cp2k-spm-tools/pull/24#issuecomment-5848473078)
+used Python 3.12.11, NumPy 2.5.2 and:
+
+```python
+Cell([[1, 0, 0], [-0.4, 1.3, 0], [0, 0, 0]]).bandpath(npoints=0)
+```
+
+The supplied 2D metric was `[[1, -0.4], [-0.4, 1.85]]`, but the returned path
+cell metric was `[[1.85, -0.4], [-0.4, 1]]`. Returned H was approximately
+`[0.67159763, -0.42899408, 0]`; in the supplied reciprocal basis,
+`k·G - |G|²/2 = 4.817138242750104` for reciprocal index `[1, -1]`, outside the
+first Brillouin zone. Its nearest reciprocal image was strictly inside the zone,
+not a vertex: this was not cured by choosing an equivalent representative.
+No upstream ASE issue was filed; that remains a user/maintainer decision.
+
+### Publication and remaining gates
+
+Sasha was notified after the push in
+[nanotech-empa/aiida-nanotech-empa#199](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/199#issuecomment-5848605261).
+At the documentation-import check, unit jobs for Python 3.11/3.12/3.13,
+pre-commit and patch coverage passed; examples were still running and
+`codecov/project` failed in
+[run 36260826097](https://github.com/nanotech-empa/aiida-nanotech-empa/actions/runs/36260826097).
+Do not call this all-green or mistake publication for merge/deployment. The
+Python 3.11 entry is existing CI evidence, not an exception newly authorized by
+the modern support policy. No alpha release tag, source pin, local code wrapper
+or Daint deployment was changed by these pushes. Preserve the earlier real-run
+evidence below as historical validation of its exact revisions.
+
 ## Update History
+
+- **2026-09-26:** Imported the other review chat's completed general-path
+  correction, maintained four-PR tools stack plus #199, independent reciprocal
+  geometry/Bloch-state validation, ASE counterexample and outstanding
+  CI/review/deployment gates. Corrected the long-stale #30 merge blocker.
 
 - **2026-08-17:** Recorded the merged ALPS recovery configuration and removed the obsolete local-only warning.
 

@@ -23,6 +23,24 @@
   branch in all of these repositories. Link the PR stack and verify that the
   executable arguments and output filenames agree end to end.
 
+## Unfolding paths and reciprocal-basis validation
+
+Automatic paths must distinguish all five 2D Bravais families and the supported
+1D case. Test swapped, non-reduced and skewed input bases, 60/120-degree
+hexagonal conventions, multi-character labels and the final repeated endpoint.
+If a reduced basis is used, retain its integer transformation and map reciprocal
+coordinates back to the supplied primitive basis. Independently verify special
+points against Bragg-plane inequalities and analytic Bloch-state weights;
+library-generated labels alone are not scientific validation. See the dated
+ASE 3.29.0 counterexample in
+`../memory/topics/cp2k-unfolding-sparse-overlap.md`.
+
+For Gamma-supercell unfolding, a path selects from the existing folded grid;
+it does not create missing k-points or new full-grid weights. Preserve explicit
+user paths when introducing automatic defaults. Validate paired energy bounds
+at the CLI/AiiDA boundary if the reader silently ignores one-sided windows;
+remove an unused tolerance option rather than assigning arbitrary physics to it.
+
 ## STM/STS Geometry Assumptions
 
 - The STM workflow treats x/y as periodic and z as non-periodic in the evaluated grid.

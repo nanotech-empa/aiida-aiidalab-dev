@@ -1,7 +1,8 @@
 # ELN and openBIS Integration
 
-- **Status:** Draft nanotech-empa/aiidalab-openbis#133 integrates molecular SMILES/CDXML search, reviewed geometry-to-CDXML generation, missing-`MOLECULE` creation and the unified target schema on top of startup PR #132; the exact draft head is installed on dev for testing, while independent ChemDraw/ChemAxon periodic round trips, the first product-collection creation and production schema rollout remain open; integrated Python-3.12 PR #128 includes AQE 4/AQE 5 result exchange and startup PR #132 still needs refresh onto that head; Fabio's broader browser test, archive reimport and repeated large-upload comparison remain open
-- **Last updated:** 2026-09-25
+- **Status:** Legacy production source preserved as `v0.1.0`; draft modern stack nanotech-empa/aiidalab-openbis#128 -> #132 -> #133 refreshed and pushed, with conflicts resolved. New heads are not claimed installed or production-deployed. Chatbot dependencies/full-suite completion, combined browser tests, production pin confirmation and schema rollout remain open.
+- **Last updated:** 2026-09-26
+- **Latest verification scope:** 2026-09-26 for the stable legacy release, exact refreshed PR heads/bases/draft state, merge regressions and dependency-test limitations. September 25 dev205/browser evidence below applies to its dated head, not automatically to the refreshed stack.
 - **Last verified:** 2026-09-25 for draft nanotech-empa/aiidalab-openbis#133 and the installed app at `ded3d24`, its focused/full tests, dev205 end-to-end molecular creation test, preview scaling and live-manifest cache synchronization; 2026-09-23 for nanotech-empa/aiidalab-openbis#128 AQE 4/AQE 5 compatibility at `a923dd46`, nanotech-empa/aiidalab-openbis#132 divergence, export-UI order and startup profiling/validation, and the original CDXML reconstruction/search inventory; 2026-09-16/17 for live multi-root/large-upload evidence and dev cleanup receipts; earlier dated records below retain their original validation scope
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md)
 
@@ -41,6 +42,12 @@
   `GEOMETRY_OPTIMIZATION`, or `SPM` objects. `DOS` carries the PDOS distinction,
   UK-spelled `GEOMETRY_OPTIMISATION` is canonical, and `SPM_SIMULATION` covers
   simulated-probe-microscopy results without conflating them with experiments.
+- **September 26 support-policy update:** modern work targets Python >=3.12,
+  AiiDA >=2.9.2 and AiiDAlab >=26.9.0. The previous >=2.8 package declaration
+  remains a dated implementation fact, not the new policy. Source release
+  `v0.1.0` separately preserves the Python 3.9/AiiDA 2.6 production line.
+  AQE 4/AQE 5 archive/result exchange remains required even though new QE
+  calculations target AQE 5.
 - Importing an AiiDA-backed simulation restores the archive and its connected
   provenance graph. It does not install missing AiiDA plugins, apps, viewers,
   executables, or authentication; those remain the AiiDAlab user's
@@ -1138,6 +1145,99 @@ Validation of the shared structure-import stack on 2026-09-12 included:
   `aiidalab-widgets-base` 3.0.0a3. The supported configuration UI comes from the
   `aiidalab-eln` app; do not restore the removed widgets-base import.
 
+## September 26 legacy release and maintained stack refresh
+
+### Legacy production safeguard
+
+Published stable [aiidalab-openbis v0.1.0](https://github.com/nanotech-empa/aiidalab-openbis/releases/tag/v0.1.0)
+on 2026-09-26 at 10:48 UTC from unchanged `master`
+**`e7ad48caf75fbc4831a5e603a844cd3780c68f00`**. The existing package version
+was already 0.1.0; no earlier official openBIS release/tag was found. This
+release explicitly preserves **Python 3.9 / AiiDA 2.6**, not 2.8.
+
+Fabio Lopes (`@fabioacl`) was notified in the
+[release/modern-master note](https://github.com/nanotech-empa/aiidalab-openbis/pull/128#issuecomment-5845603149).
+The user will ask him to pin production to `v0.1.0`, not follow `master`.
+**Production pin confirmation is still outstanding.** The tag preserves source,
+not dependency resolution, image contents or database schema; keep the tested
+legacy runtime as well. No production deployment, schema migration or modern
+master merge was performed. Create a maintenance branch from this immutable
+tag only if a legacy fix is actually needed.
+
+Release checks: declared requirements permit Python 3.9/AiiDA 2.6, 47 tracked
+Python files parsed with Python-3.9 syntax rules, and pinned dependency metadata
+and an RDKit cp39 wheel were inspected. **No fresh Python-3.9 runtime, browser
+or production test was performed** in the Python-3.12 instance. The related
+`aiidalab-eln` release remains 0.1.4; no ELN release was created here.
+
+### Canonical PRs, not an alpha assembly
+
+`integration/openbis-py312` is the explicitly maintained consolidated
+implementation branch for #128. This named exception must not be confused with
+derived alpha assemblies such as `integration/surfaces-v2.0.0a0`, which must
+never receive implementation PRs. Preserve the current stack:
+
+| Canonical PR | Head branch -> base | Verified head |
+| --- | --- | --- |
+| [nanotech-empa/aiidalab-openbis#128](https://github.com/nanotech-empa/aiidalab-openbis/pull/128) | `integration/openbis-py312` -> `master` | `baa05fef604b8862c75f839a24415f94f9fcc044` |
+| [nanotech-empa/aiidalab-openbis#132](https://github.com/nanotech-empa/aiidalab-openbis/pull/132) | `performance/lazy-openbis-simulation-startup` -> `integration/openbis-py312` | `46ed357c8c48d101318096bba16a890695f41eaf` |
+| [nanotech-empa/aiidalab-openbis#133](https://github.com/nanotech-empa/aiidalab-openbis/pull/133) | `feature/product-cxsmiles` -> `performance/lazy-openbis-simulation-startup` | `78765ca6050d6c0fd19a38730c2621915439cd8d` |
+
+All three remain **open drafts**. The refresh preserved merge parents and
+review history; #132/#133 were pushed atomically, not rebased or force-pushed.
+Authoritative GitHub file lists and all added/removed patch lines matched the
+tested local branches (44, 5 and 24 changed files respectively). No installed
+app switch, notebook-kernel restart, schema mutation or alpha-pin change followed.
+
+- **#128:** preserved master's uploader restart while anchoring script/PID paths
+  and subprocess `cwd` to the app root. Added mocked startup/PID-state and
+  component-type regressions; fixture omissions were fixed. **266 tests passed**.
+- **#132:** resolved `src/utils.py` while retaining bulk DataFrame/records
+  retrieval and both component/instrument collection metadata. Regression
+  asserts that the bulk path does not iterate lazy objects; fallback remains.
+  **270 tests passed**.
+- **#133:** resolved schema documentation while preserving Fabio's
+  MechanicalTransferPress/PlasmaCleaner equipment/settings and the approved
+  molecule/simulation target. Did not resurrect retired
+  MinimumEnergyPotential/PotentialEnergyCalculation definitions. Scientific
+  search/schema/runtime behavior was not rewritten for the merge. **308 tests
+  passed, two setup errors** from missing chatbot dependencies; **33 focused
+  merge/schema/search tests passed**. This is not a fully green suite.
+
+The broad command excluded the external watchdog demo:
+`python -m pytest -q --disable-warnings --ignore=tests/test_watchdog.py`.
+Installing the declared `langchain-core==0.3.76` and missing transitives
+resolved the first missing import without changing pre-existing package
+versions; `pip check` stayed clean. The two chatbot tests then exposed missing
+`langchain`, with Google/OpenAI/Chroma integrations also requiring assessment.
+The full chatbot dependency chain and tests remain unfinished; no requirement
+file was loosened to conceal this.
+
+The first lifecycle batch is incorporated here: close owned preview/form/image
+widgets and observers, retain shared manual-molecule cards/accordion state,
+discard pyBIS stdout without an accumulating `StringIO`, and remove the
+unbounded one-use chemical-query cache. This is not a complete viewer/ORM audit
+or proof of bounded production RSS. `redirect_stdout` is still process-global.
+
+Practical recovery notes: a single-branch clone's default fetch did not update
+the PR tracking refs; explicit branch refspecs were required. GitHub briefly
+returned cached old heads/unknown mergeability after pushes; verify the exact
+pushed SHA before reacting. Local lifecycle worktrees share their Git directory
+under `/tmp/empa-lifecycle-audit-PHrKnj/aiidalab-openbis/.git`; do not remove that
+temporary-looking directory while those active worktrees depend on it.
+
+### Next gates
+
+Confirm Fabio's production tag/runtime pin before moving modern `master`.
+Complete or explicitly isolate chatbot dependency tests, then browser-test the
+combined export/import/startup/search flow. Merge reviewed feature PRs in the
+declared stack order, preserving #133's dependency on #132 and #132's on #128;
+do not reinterpret a successful conflict resolution as approval or deployment.
+The other chat has now pushed the CP2K unfolding #199 work and notified Sasha;
+its remaining CI/review/deployment gates are tracked in
+[CP2K unfolding](cp2k-unfolding-sparse-overlap.md), not an indefinite “other chat
+still working” blocker.
+
 ## Open Follow-Ups
 
 - Review and land draft aiidalab-openbis#133 after refreshing its stacked base
@@ -1162,9 +1262,8 @@ Validation of the shared structure-import stack on 2026-09-12 included:
   users from creating the same structure simultaneously. Add a server-side
   unique structural key, lock, or idempotent creation mechanism if strict
   concurrent uniqueness is required.
-- First refresh stacked draft nanotech-empa/aiidalab-openbis#132 onto current
-  nanotech-empa/aiidalab-openbis#128 so it contains both the
-  startup optimization and AQE 4/AQE 5 exchange compatibility. Then have Fabio
+- The #128/#132/#133 conflict resolution and stacked refresh completed on
+  September 26 at the exact heads above. Next have Fabio
   browser-test nanotech-empa/aiidalab-openbis#132; if accepted, merge it into
   nanotech-empa/aiidalab-openbis#128 and then merge that integration PR into
   `master`. Do not close nanotech-empa/aiidalab-openbis#128 as superseded
@@ -1202,6 +1301,12 @@ Validation of the shared structure-import stack on 2026-09-12 included:
   comments, logs, or living memory.
 
 ## Update History
+
+- **2026-09-26:** Recorded stable legacy `v0.1.0`, its exact source and limited
+  validation, Fabio's still-pending production pin, refreshed canonical
+  #128/#132/#133 heads and merge regressions, first lifecycle fixes, incomplete
+  chatbot dependencies and the new modern support policy. Superseded the
+  pending #132 refresh and avoided implying that pushed heads were deployed.
 
 - **2026-09-25:** Superseded the prototype-only and missing-creation state of
   #133. Recorded the integrated reviewed CDXML generator, in-memory search,
