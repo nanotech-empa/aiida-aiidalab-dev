@@ -1,8 +1,8 @@
 # Spin-Polarized Systems
 
 - **Status:** Collinear spin validated in QE and CP2K unfolding paths; broader spin modes remain open
-- **Last updated:** 2026-09-02
-- **Last verified:** 2026-07-30
+- **Last updated:** 2026-09-29
+- **Last verified:** 2026-09-29 for the XPS builder regression; 2026-07-30 for the other electronic-structure paths
 - **Related topics:** [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [ITensor spin chains](itensor-spin-chains.md)
 
 This is a cross-cutting index. Detailed implementation belongs in the relevant
@@ -28,6 +28,16 @@ are recorded in [ITensor spin chains](itensor-spin-chains.md).
 
 Noncollinear magnetism and spin-orbit coupling have not been validated and must
 not be claimed as supported.
+
+## QE XPS builder
+
+Ready-for-review
+[aiidaplugins/aiida-qe-xspec#55](https://github.com/aiidaplugins/aiida-qe-xspec/pull/55)
+retains the spin-system correction that allows `tot_magnetization` without
+injecting `starting_magnetization`. Its isolated builder regression passes on
+Core 2.8/AQE 5.0 and Core 2.9.2/AQE 5.1. The completed full QE-app XPS smoke
+test on 2026-09-29 was nonmagnetic; it validates host/app plumbing and must not
+be cited as a spin-polarized XPS calculation.
 
 ## CP2K Sparse Unfolding
 
@@ -106,6 +116,10 @@ applying any plotting-time band collapse.
   serialization.
 
 ## Update History
+
+- **2026-09-29:** Recorded the AQE 5 XPS builder regression for
+  `tot_magnetization` without `starting_magnetization`, while keeping the
+  nonmagnetic end-to-end QE-app run distinct from spin validation.
 
 - **2026-09-02:** Added the cross-link to the distinct Julia/ITensor quantum
   spin-chain workflow topic; do not conflate it with collinear

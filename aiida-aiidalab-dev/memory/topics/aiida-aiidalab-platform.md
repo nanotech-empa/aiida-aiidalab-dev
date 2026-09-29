@@ -1,9 +1,9 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-09-26
-- **Latest verification scope:** 2026-09-26 for the current chat and “Review aiidalab PR 537”, remote PR states, the modern support-policy decision, published lifecycle fixes and CI split. Older environment/test observations below retain their dates; no new production rollout or memory soak was performed for this import.
-- **Last verified:** 2026-09-25 for the short-lived/thread-confined AiiDA ORM rule, merged aiida-aiidalab-dev#43/#44 and synchronized validated installed skill; 2026-09-23 for the AQE 5 QE-app/EMPA migration, localhost support codes, integrated openBIS Python-3.12 branch, PRs nanotech-empa/aiidalab-openbis#128 and nanotech-empa/aiidalab-openbis#132, export-UI order and startup-performance validation; 2026-09-17 for Ritom configuration/isolated AiiDA registrations; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
+- **Last updated:** 2026-09-29
+- **Latest verification scope:** 2026-09-29 for the AiiDA-QE-Xspec QE 5 migration, full AiiDAlab-QE XPS submission/result path, PR and release-line state, reviewer permissions, and September 27-28 review outcomes. Older environment/test observations below retain their dates; no production deployment or memory soak was performed for this update.
+- **Last verified:** 2026-09-29 for XPS/AQE 5 runtime and GitHub state and full QeApp/result-model validation; 2026-09-28 for merged Home threading and QE progress-bar changes; 2026-09-25 for the short-lived/thread-confined AiiDA ORM rule, merged aiida-aiidalab-dev#43/#44 and synchronized validated installed skill; 2026-09-23 for the AQE 5 QE-app/EMPA migration, localhost support codes, integrated openBIS Python-3.12 branch, PRs nanotech-empa/aiidalab-openbis#128 and nanotech-empa/aiidalab-openbis#132, export-UI order and startup-performance validation; 2026-09-17 for Ritom configuration/isolated AiiDA registrations; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 
 ## Verified Runtime Baseline
@@ -296,6 +296,62 @@ Pint 0.23 imports `numpy.cumproduct`, which NumPy 2 removed. Released
 `cp2k-input-tools` 0.9.1 permits `Pint>=0.15,<0.25`, so Pint 0.24.4 is the
 tested compatible resolution and `pip check` is clean. No NumPy downgrade or
 unreleased `cp2k-input-tools` fork is needed for this environment.
+
+### XPS plugin AQE 5 migration and full QE-app validation (2026-09-29)
+
+Installing released `aiida-qe-xspec` 0.3.1 pulled its exact
+`aiida-quantumespresso==4.12.1` dependency into the current instance. The
+container-wide `/opt/requirements.txt` additionally pinned `aiida-core==2.9.0`,
+so the reinstall resolved the shared stack downward. The repaired live instance
+was verified with Python 3.12, AiiDA Core 2.9.2, AiiDA Quantum ESPRESSO 5.1.0,
+AiiDAlab-QE 26.9.0rc1, editable Xspec 0.4.0, a running daemon/broker/storage and
+a clean `pip check`. The persistent `/opt/requirements.txt` pin remains an open
+deployment fix; another constrained install can otherwise restore Core 2.9.0.
+
+Ready-for-review
+[aiidaplugins/aiida-qe-xspec#55](https://github.com/aiidaplugins/aiida-qe-xspec/pull/55)
+uses head `8c871b044c09c0dcec2982189fbcbe6449e98bdc` against upstream `main`
+`e81639e4d2af69af9b17d9a461586b0374a0dd42`. It is open, non-draft and clean,
+with green Core 2.8/QE 5.0 and Core 2.9.2/QE 5.1 jobs. The 0.4 line requires
+Python >=3.12, Core >=2.8,<3 and AQE >=5,<6. Its implementation uses AQE 5
+`base_init_relax` and `base_relax` directly and removes `base_final_scf`; it
+contains no AQE 4 namespace fallback. Isolated tests no longer import the
+optional AiiDAlab-QE package merely to collect workflow tests.
+
+Legacy support is kept on the separate fork branch
+[`cpignedoli:support/0.3.x`](https://github.com/cpignedoli/aiida-qe-xspec/tree/support/0.3.x),
+commit `c3ec3990d3585a58862292520df816b78434a9d0`, prepared as 0.3.2 with Core
+>=2.6,<2.8 and AQE 4.12.1. That dependency set resolved to Core 2.7.5/AQE
+4.12.1 with `pip check` clean. Its unchanged legacy tests still import
+`aiidalab_qe` during collection although the package does not declare it. No
+upstream `support/0.3.x` branch or 0.3.2 release exists; v0.3.1 remains the
+latest release. Peter Gillespie and Giovanni Pizzi were pinged on #55 to review
+the split and establish the upstream maintenance branch. The user's current
+public-read access cannot formally assign reviewers; GitHub `Triage` is the
+least repository role that adds that ability, while only a repository admin or
+organization owner can grant it.
+
+The XPS entry points `xps` and `xas` loaded through
+`aiidalab_qe.properties`. The live profile contained `pw-7.4@localhost`,
+SSSP/1.3/PBE/efficiency and the `xps_pbe`/`xps_pbesol` groups. A full
+fast-protocol submission through `QeAppWorkChain`, not only the standalone
+XPS builder, completed successfully:
+
+- parent UUID `3e07fea0-3281-42a5-93af-255d6a0e31b8`, exit 0;
+- XPS child UUID `c074ddf9-3bfa-462e-b99f-0bb4efa253e1`, exit 0;
+- ground/core-hole `PwBaseWorkChain` UUIDs
+  `d72b6b36-4c29-440a-892a-51f39c1ef9a0` and
+  `48ca52f9-ea7b-45f0-a623-f819cfb171d7`, both exit 0.
+
+The calculation used formic acid as a molecule, UI atom index 2 (mapped to
+workflow index 1), O 1s, the fast protocol, QE 7.4, SSSP PBE efficiency and the
+`xps_pbe` core-hole group. The adapter set gamma-only sampling and
+`assume_isolated='mt'`. The parent retained the app's serialized
+`ui_parameters`, `workchain` and structure extras, so the calculation is
+selectable in app history. The XPS result model resolved `O_1s`, generated 500
+point site and total curves, and read a smoke-test binding energy of
+537.8310176854 eV. This number validates plumbing for these inputs; it is not a
+scientific reference value.
 
 ### AQE 5 localhost support-code reconstruction (2026-09-23)
 
@@ -1211,6 +1267,39 @@ missing-method objection was withdrawn after the user's baseline decision;
 backend/Home release coordination and real button-click coverage still matter.
 See the [review](https://github.com/aiidalab/aiidalab-home/pull/250#issuecomment-5844152829).
 
+### September 27-28 review completion
+
+[aiidalab/aiidalab-home#249](https://github.com/aiidalab/aiidalab-home/pull/249)
+merged September 28 as `c3b2004a214c57d4c0c74f2c963710a66eba97e8` after approval. Its vendored
+AWB polling workers wait on a stop event and are daemon threads, so stop wakes a
+waiting worker promptly and workers no longer hold Python/kernel shutdown open.
+Independent probes covered actual polling, prompt stop, restart and interpreter
+exit. The added polling test has a nonblocking weakness: construction already
+sets its refresh event, so clearing the event before `start_autoupdate()` would
+prove the background refresh rather than the constructor refresh.
+
+[aiidalab/aiidalab-qe#1591](https://github.com/aiidalab/aiidalab-qe/pull/1591)
+merged September 28 as `97acd395e8dce72c9b3af52b617e0dd62a5119a1`.
+It moves progress animation to browser CSS/AnyWidget, removes the Python
+animation worker and uses an explicit `animating` state so numeric equality
+between `AnimationRate(1.0)` and completion `1.0` cannot suppress stop logic.
+Targeted tests, wait/error/completion probes and a V8 model/DOM harness passed;
+all five frontend listeners were removed on cleanup. One bounded-per-instance
+follow-up remains: the default/dict constructor paths create a temporary
+`ipw.Layout` only to serialize it, leaving that object in the widget registry.
+Avoid creating it or close only internally owned temporary layouts; never close
+a caller-owned shared layout.
+
+As reverified September 29, backend reinstall
+[aiidalab/aiidalab#537](https://github.com/aiidalab/aiidalab/pull/537) remains
+open at `748bdcc9aea8d104eb814534851c99de7c21c4ed`, green but blocked by an
+outstanding requested change despite Carlo's approval. Its companion
+[aiidalab/aiidalab-home#250](https://github.com/aiidalab/aiidalab-home/pull/250)
+remains open, clean and green at `9db9fe679935e67fc90e0b17b71385f9e427e463`
+with Carlo's approval. Ship the backend and button together. The suggested
+callback test covering success, pip failure and post-install failure passed
+locally but remains a nonblocking review suggestion.
+
 ### Confirmed server-memory accumulation and current report location
 
 The September 24 A/B investigation separated Jupyter **server** memory from
@@ -1295,6 +1384,17 @@ CI split did not claim to complete it.
 
 ## Open Follow-Ups
 
+- Merge and release aiidaplugins/aiida-qe-xspec#55 as the 0.4 AQE 5 line. Have
+  an upstream maintainer create `support/0.3.x` from fork commit `c3ec399` and
+  decide whether to publish 0.3.2 for Core <2.8/AQE 4.12.1.
+- After the Xspec release is available, update the deployment constraint that
+  still pins `aiida-core==2.9.0`; retest an ordinary app/plugin install so it
+  cannot silently revert the repaired current environment.
+- Resolve the outstanding requested change on aiidalab/aiidalab#537 and ship it
+  together with aiidalab/aiidalab-home#250. Consider the suggested callback
+  coverage in #250 and the polling-event test correction from merged Home #249.
+- Remove or explicitly close only the internally created temporary
+  `ipw.Layout` in the merged QE progress bar; preserve caller-owned layouts.
 - aiidalab/aiidalab-qe#1581 is merged; verify whether its overlapping
   aiidalab/aiidalab-qe#1471 and aiidalab/aiidalab-qe#1484 discussions need
   closure rather than treating #1581 as pending approval.
@@ -1353,6 +1453,13 @@ CI split did not claim to complete it.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-09-29:** Recorded the Xspec AQE 5/legacy release split, PR #55 and its
+  compatibility evidence, the repaired live environment, and a successful full
+  fast-protocol QeApp XPS submission with UUID-based provenance and result-model
+  validation. Updated merged Home #249/QE #1591 review outcomes and current
+  backend #537/Home #250 state; promoted host-parent/result validation and
+  reviewer-permission lessons into the skill references.
 
 - **2026-09-26:** Consolidated this chat and “Review aiidalab PR 537”: explicit
   modern support policy, merged QE/core/widgets/SCF work, scoped installer

@@ -201,3 +201,33 @@ application caches for retained, captured, returned, or shared ORM objects.
 - When one widget code path must support ipywidgets 7 and 8, normalize version-dependent values at the boundary. In particular, `FileUpload.value` can be a mapping in ipywidgets 7 and a tuple/list of file records in ipywidgets 8. Keep the core logic version-neutral and comment the reason for the compatibility branch.
 - Give placeholder dropdown entries an explicit sentinel value and explicitly initialize the dropdown to it. Before any external write, reject `None`, the empty string, and the sentinel so a missing experiment or collection cannot create a partial graph.
 - If large notebook output makes the AiiDAlab page jump into a scroll box, use the same front-end output-area no-scroll hook already used by the installed AiiDAlab home app and verify it in the browser; do not rely only on cell metadata.
+
+### End-to-end property-plugin submission validation
+
+A standalone property WorkChain finishing successfully proves the backend path,
+not the complete AiiDAlab app path. For a real app-submission check:
+
+1. Verify that the installed distribution exposes the expected host extension
+   entry point and that loading it returns the configuration, resource,
+   workchain and result components expected by the host app.
+2. Check the live profile, daemon, broker, selected codes and required data
+   groups. Run `pip check` after any dependency repair.
+3. Exercise the property adapter through the host parent builder, for example
+   `QeAppWorkChain.get_builder_from_protocol()`, and validate the resulting
+   parent inputs. Do not stop at the property's own `get_builder_from_protocol()`.
+4. Submit the host parent and record durable UUIDs for the parent and property
+   child. The real AiiDAlab submission model stores serialized `ui_parameters`,
+   the selected `workchain` data and the structure formula as extras. A manual
+   integration probe must mirror those extras on its newly submitted parent if
+   the result must appear in app history; never retrofit unrelated existing
+   provenance.
+5. Confirm the parent, property child and relevant calculation children finish
+   successfully, then instantiate the property's result model with the parent
+   UUID and verify it resolves the child outputs and produces its plot/table
+   data.
+
+For molecular QE properties, also inspect UI one-based versus workflow
+zero-based atom indices, `gamma_only`, the 1x1x1 k-point choice,
+`assume_isolated`, code resources and the pseudopotential family. Report
+scientific output as a smoke-test result with its exact inputs, not as a
+reference value.
