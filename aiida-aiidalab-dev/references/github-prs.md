@@ -157,6 +157,17 @@ changes. Do not infer that creating the release changed production.
 - Push follow-up commits rather than force-pushing unless the user asks for history cleanup.
 - After every push or automated bot change, inspect the authoritative GitHub PR file list and full diff against the current base. Local status and the latest commit alone cannot reveal unrelated files already present in the PR or changes added by automation.
 
+### Review-request permissions
+
+GitHub's organization-repository `Triage` role is sufficient to request pull
+request reviews without granting push access. Only a repository administrator
+(or an organization owner, who has repository admin access) can grant or change
+that role. A fork-based PR author with only public read access can mention a
+reviewer in the PR body or an authorized comment, but cannot assign the reviewer
+formally. When this blocks review assignment, ask a repository admin for the
+least required role, normally `Triage`; do not request `Write` merely to use the
+reviewer control. Verify the effective permission after it changes.
+
 ### Public-write safety
 
 Before creating or editing a PR, issue, review reply, or public comment:
