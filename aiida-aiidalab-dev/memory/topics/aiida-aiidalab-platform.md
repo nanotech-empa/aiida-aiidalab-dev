@@ -2,8 +2,8 @@
 
 - **Status:** Active development ecosystem
 - **Last updated:** 2026-09-30
-- **Latest verification scope:** 2026-09-30 for Vibroscopy #187/#188 and released v1.2.9, the imported-archive Raman/result-summary validation, QE app #1596/#1454, Hubbard plugin #16, and reinstall #537/#542/Home #250 discussion state. Installed package revisions were checked separately from releases. Older environment/test observations below retain their dates; this memory update did not upgrade the runtime or perform a production deployment or memory soak.
-- **Last verified:** 2026-09-30 for Raman/plugin releases, imported-result fixes, local runtime revisions and related GitHub discussions; 2026-09-29 for XPS/AQE 5 runtime and GitHub state and full QeApp/result-model validation; 2026-09-28 for merged Home threading and QE progress-bar changes; 2026-09-25 for the short-lived/thread-confined AiiDA ORM rule, merged aiida-aiidalab-dev#43/#44 and synchronized validated installed skill; 2026-09-23 for the AQE 5 QE-app/EMPA migration, localhost support codes, integrated openBIS Python-3.12 branch, PRs nanotech-empa/aiidalab-openbis#128 and nanotech-empa/aiidalab-openbis#132, export-UI order and startup-performance validation; 2026-09-17 for Ritom configuration/isolated AiiDA registrations; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
+- **Latest verification scope:** 2026-09-30 additionally for the private PythTB app branch heads, MFH/Wannier UI and storage-design discussion; 2026-09-30 for Vibroscopy #187/#188 and released v1.2.9, the imported-archive Raman/result-summary validation, QE app #1596/#1454, Hubbard plugin #16, and reinstall #537/#542/Home #250 discussion state. Installed package revisions were checked separately from releases. Older environment/test observations below retain their dates; this memory update did not upgrade the runtime or perform a production deployment or memory soak.
+- **Last verified:** 2026-09-30 for PythTB app GitHub heads/runtime and snapshot-reload feasibility; 2026-09-30 for Raman/plugin releases, imported-result fixes, local runtime revisions and related GitHub discussions; 2026-09-29 for XPS/AQE 5 runtime and GitHub state and full QeApp/result-model validation; 2026-09-28 for merged Home threading and QE progress-bar changes; 2026-09-25 for the short-lived/thread-confined AiiDA ORM rule, merged aiida-aiidalab-dev#43/#44 and synchronized validated installed skill; 2026-09-23 for the AQE 5 QE-app/EMPA migration, localhost support codes, integrated openBIS Python-3.12 branch, PRs nanotech-empa/aiidalab-openbis#128 and nanotech-empa/aiidalab-openbis#132, export-UI order and startup-performance validation; 2026-09-17 for Ritom configuration/isolated AiiDA registrations; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 
 ## Verified Runtime Baseline
@@ -727,34 +727,197 @@ retains the QE app `main` reference in CI because its Wannier90 dependency
 prevents a normal PyPI app release. That CI reference is a separate follow-up;
 Carlo did not submit a formal approval after the final dependency change.
 
-### PythTB tight-binding AiiDAlab prototype
+### PythTB tight-binding AiiDAlab app
 
-A new local prototype app was built under `/home/jovyan/apps/aiidalab-tb` from
-the earlier `PythTB_widgets_corrected.ipynb` notebook. It is not yet recorded as
-a GitHub PR. The app now has package-style files (`setup.cfg`, `setup.py`,
-`start.py`, `tb.ipynb`, and the `aiidalab_tb` package) and targets Python >=3.12,
-ipywidgets 8, and `pythtb>=2.0`. The direct NumPy dependency is intentionally
-unpinned in the app; PythTB declares its own NumPy requirement.
+**Verified 2026-09-30; supersedes the July 30 local-only prototype status.**
+The app now has its own private repository,
+[nanotech-empa/aiidalab-tb](https://github.com/nanotech-empa/aiidalab-tb).
+The distinct public
+[nanotech-empa/aiidalab-empa-tb-mfh](https://github.com/nanotech-empa/aiidalab-empa-tb-mfh)
+last received a push on January 29, 2021 and was left untouched. Do not use
+that older implementation as the source of this PythTB app.
 
-The structure input design intentionally stays independent of
-`surfaces_tools.InputDetails`: it uses `aiidalab-widgets-base`
-`StructureManagerWidget` with computer upload, AiiDA database browser, basic
-structure/cell editors, and the EMPA CDXML uploader. The app derives finite/1D/2D
-state directly from the selected ASE `Atoms.pbc`, disables k-path controls for
-finite molecules, enables the current `G-X-G` path only for 1D periodic systems,
-and marks 2D paths unavailable until a 2D high-symmetry path implementation
-exists. Structure changes clear previous plots and cached model/k-path state,
-reset band and k indices, and re-apply dimensionality-dependent controls. The
-notebook includes the standard Jupyter output-area scroll override to avoid
-nested output scroll boxes.
+The user requested a GitHub backup before continuing manual testing and later
+explicitly authorized merging all session work. On September 30,
+[nanotech-empa/aiidalab-tb#1](https://github.com/nanotech-empa/aiidalab-tb/pull/1)
+merged the complete feature stack into `main` at
+[`9cf3e4c106885e07e7f63277643017736edd215b`](https://github.com/nanotech-empa/aiidalab-tb/commit/9cf3e4c106885e07e7f63277643017736edd215b).
+The active checkout was fast-forwarded to `main`; its tree exactly matches the
+validated feature head. The earlier pushed-but-unmerged status is superseded.
+The merged local/remote feature branches were removed. This merge did not cut
+a release.
 
-PythTB 2 requires finite systems to omit the hopping lattice vector (`ind_R`);
-the app therefore passes `None` for finite hoppings and translation vectors only
-for periodic hoppings. Regression tests cover finite hopping, finite Hubbard
-mean-field, k-path shape handling, and spin-balanced occupation. On 2026-07-30,
-`pytest -q /home/jovyan/apps/aiidalab-tb/tests` passed with 11 tests under
-NumPy 2.5.1/PythTB 2.x, with only ASE/NumPy 2.5 deprecation warnings about
-setting ndarray shape.
+Retained source history:
+
+- Initial snapshot
+  [`8b5db9fbfbd449a69f690675e6bc428b6ba06e11`](https://github.com/nanotech-empa/aiidalab-tb/commit/8b5db9fbfbd449a69f690675e6bc428b6ba06e11),
+  including the original notebook and numerical validation artifacts.
+- Peak-relative isovalues and circle controls, formerly
+  `feature/circle-size-controls`:
+  [`26280e208e7c59ce29ec5dfdeecec655b95415db`](https://github.com/nanotech-empa/aiidalab-tb/commit/26280e208e7c59ce29ec5dfdeecec655b95415db).
+- Tab layout: `f6fcc5486e831f8746017e8584076204a6557de2`.
+- Final feature head, formerly `feature/mfh-layout`:
+  [`d2b44ebf4ef620107b266f958586c2e3c8cce554`](https://github.com/nanotech-empa/aiidalab-tb/commit/d2b44ebf4ef620107b266f958586c2e3c8cce554),
+  adding compact plot-size controls, live SCF progress and 25% isovalue defaults.
+
+The app lives in `aiidalab_tb`, with `setup.cfg`, `setup.py`, `start.py` and
+`tb.ipynb`. It originated from `PythTB_widgets_corrected.ipynb`. Numbered
+notebooks/checkpoints, caches and generated egg-info are ignored. Restart the
+notebook kernel and run all cells to load module changes; existing widget
+instances retain their earlier code.
+
+**Actual tested runtime, not a new support-policy decision:** Python 3.12.11,
+AiiDA 2.8.0, AiiDAlab 26.5.2, ipywidgets 8.1.8, PythTB 2.0.2, NumPy 2.5.1
+and Matplotlib 3.10.9. Package metadata requires Python >=3.12, ipywidgets
+>=8,<9 and PythTB >=2.0; its direct NumPy dependency is unpinned. The September
+26 modern-policy floor (AiiDA >=2.9.2 and AiiDAlab >=26.9.0) is newer than this
+runtime. Alignment and validation against that policy remain open; neither
+this memory update nor the UI work upgraded the environment.
+
+#### Implemented controls and behavior
+
+- The standard `StructureManagerWidget` handles upload, AiiDA browsing, EMPA
+  CDXML import and structure/cell editing, independently of
+  `surfaces_tools.InputDetails`. Model-periodicity checkboxes for a/b/c default
+  to each imported geometry and override a copy, preserving the original.
+  Finite levels and 1D bands are supported; 2D/3D paths remain unavailable.
+  Finite PythTB 2 hoppings must omit the lattice translation argument; the
+  app passes `None` for finite systems and a vector for periodic systems.
+  The notebook retains the output-area scroll override to avoid nested boxes.
+- Four MFH tabs organize the controls: **Model & SCF**, **Bands/Levels**,
+  **Orbitals & spin**, **Neighbors**. Hamiltonian, PBC, convergence and sampling
+  settings are in the first tab; neighbor tolerances and solver conventions
+  are expandable details. Width/height are compact inputs beside Plot bands.
+  Bands and real-space outputs persist separately. Tab changes do not solve;
+  changing model/SCF settings clears stale results, including immediately on U
+  edits. Wannier post-processing is a separate accordion below these tabs.
+- Band limits default to -4/+4 eV, with width 2 and height 6 inches. The k
+  control is mean reciprocal spacing, **0.01 inverse angstrom**, not a
+  real-space point density. For periodic-vector length L and reduced path
+  length s, path length is `(2*pi/L)*s`; the endpoint-inclusive count is
+  `round(path_length/delta_k)+1`, clamped to include all path nodes and at most
+  5000 points. Count and spacing update each other; four-decimal display keeps
+  the underlying full precision. The same count sets the endpoint-excluded
+  full-BZ Hubbard mesh. A 17-angstrom cell with 41 points corresponds to about
+  0.00924 inverse angstrom; the actual 17.312057771247-angstrom example gives
+  about 0.00907. The eventual chosen default is 0.0100, not the earlier proposed
+  0.4 points per real-space angstrom.
+- Neighbor diagnostics show schematic carbon circles and the actual model's
+  shell bonds: first red, second blue, third green. Shell checkboxes live in
+  **Neighbors**, not below Wannier results. Any combination can be shown;
+  zero-hopping shells remain inspectable and are labeled off. Visibility
+  changes only the plot and do not invoke SCF.
+- All orbital/spin isovalues now default to **25% of the peak atomic weight**:
+  orbital/Wannier `|c|^2`, spin density `|n_up-n_down|` with signed colors.
+  Earlier cumulative-weight semantics and 75% defaults are superseded.
+  Zero shows all nonzero weights; 100% retains peak ties. Titles report actual
+  visible weight. The Wannier peak is taken over the full orbital before
+  clipping displayed cells. These are atomic coefficients, not reconstructed
+  spatial pz isosurfaces.
+- Maximum circle size is independent of isovalue: default diameter is twice
+  the grey carbon marker (four times its area), with area proportional to
+  weight. This control is linked across main and Wannier views. Isovalue and
+  circle edits redraw cached data without SCF/localization. The simplified
+  Wannier model's overlay checkbox and orbital selector affect its network;
+  the Wannier-orbitals tab has a separate all/single selector. Hopping colors
+  optionally use signed symmetric-log scaling for real terms or log magnitude
+  for complex terms; this does not change the hopping cutoff.
+- Hubbard convergence defaults to maximum occupation change after mixing
+  `1e-5`, maximum 200 steps; both are editable (step limit up to 100000).
+  Reporting callbacks in both finite/periodic solvers update the progress bar
+  after the first iteration, at 10% milestones and on completion. It shows
+  iterations/limit and current maximum delta-n versus target. Early convergence
+  turns green at the actual fraction used; exhausting the limit is yellow,
+  errors/interruption red. Cached solutions do not restart progress. These
+  callbacks do not change the numerical iterations.
+
+#### Wannier post-processing
+
+`wannier.py` uses PythTB 2.0.2's native projection and maximal-localization
+methods, with SciPy pivoted QR selecting atomic trial orbitals. Defaults are
+four orbitals **per spin**, window -0.5/+0.5 eV in the displayed band reference,
+an odd 61-point full-BZ mesh without repeated endpoints, 20000 iterations,
+spread tolerance 1e-8, gradient threshold 0.01 and step size 1. Both native
+convergence criteria must pass; accurate band interpolation alone is not a
+localization-convergence test. See the
+[spin-system record](spin-polarized-systems.md#pythtb-nanographene-hubbard-and-wannier-models)
+for energy/spin conventions, benchmark accuracy and disentanglement limits.
+
+The app projects the fixed Hamiltonian into the localized gauge, Fourier
+transforms it to H_R and builds a reduced PythTB Hamiltonian. It does not
+rerun SCF or assign the atomic pz U to Wannier centers. Native orbital phases
+remain consistent with H_R and exports. Views show centers and colored hopping
+lines, original/full/simplified band overlays, orbitals and hopping tables.
+The user cutoff removes weak terms in Hermitian pairs and preserves onsite
+energies. Show +/- cells restricts only the drawing, not retained translations.
+ZIP export already contains full/simplified matrices, coefficients, centers,
+geometry, validation and logs. AiiDA case save/search/load and per-plot SVG
+buttons are **not implemented**.
+
+#### Validation and retained limitations
+
+The committed
+[validation snapshot](https://github.com/nanotech-empa/aiidalab-tb/tree/8b5db9fbfbd449a69f690675e6bc428b6ba06e11/validation/2026-09-30)
+contains the geometry fixture `inputs/carbon-ribbon-C104H32.xyz`, diagnostic
+scripts/results, images and SHA256 checks. The fixture's SHA256 is
+`d6ad3dd5181fe696c42df6dc6175a5bf956bc1625b8722ff92c088fff261a9d6`;
+use this durable reference instead of the original local-PK-based filename.
+
+The July 30 prototype passed 11 tests in its then-current runtime. Initial
+September publication passed 90 tests; circle controls later passed 67 targeted
+tests, layout 50 widget tests. The latest head passed
+`pytest -q -x tests/test_widgets.py tests/test_model.py tests/test_visualization.py`
+with **90 targeted tests**. Before merging app PR #1, the complete `pytest -q`
+suite passed **103 tests** on the recorded actual runtime. These are distinct
+validation scopes. Callback tests compare results exactly with/without
+reporting; a real notebook kernel emitted all ten SCF
+percentage milestones while busy. The real structure importer was exercised;
+app-discovery audits passed before/after tests. ASE/NumPy shape-deprecation
+warnings remain. Historical images/JSON mentioning 75% preserve their original
+conditions and do not describe the latest default.
+
+Scientific follow-ups remain: eight long third-shell bonds are omitted by the
+current minimum-distance anchoring; X-G-X currently retraces the positive
+half-zone; the colleague's digital reference and magnetic-state prescription
+were never supplied. None was silently changed during cosmetic work. Details
+and the independent nearest-neighbor validation belong in the linked spin
+record.
+
+#### Saved cases and SVG exports: discussion only
+
+The user explicitly deferred implementation until the final app design. The
+following is a proposed design, not an implemented storage feature or a final
+commitment to an AiiDA execution architecture:
+
+- Prefer a compact accepted-result snapshot: original geometry/source UUID
+  and effective PBC; all scientific/solver parameters and conventions, code
+  versions and convergence status; explicit bonds/onsites and spin occupations;
+  optional Wannier H_R/centers/coefficients; plotting data, selected plotted
+  orbital coefficients, display settings and SVG snapshots. Numerical arrays
+  and structured metadata would allow reconstruction without pickling a live
+  Python model. Full eigenvectors at every k point need not be stored.
+- A Saved cases browser could search label/date/structure/hoppings/U/status,
+  restore controls and stored figures immediately, and permit replot/export.
+  Recompute would be explicit. Different converged magnetic states must remain
+  storable even with identical inputs; identical inputs **and** results can be
+  deduplicated. Model/solver changes create a new linked result; path/Wannier/
+  cutoff changes can create derived results when the parent SCF is unchanged.
+  Cosmetic changes belong to saved plot views, not duplicate calculations.
+  Existing scientific nodes remain immutable.
+- Saving an on-the-fly result afterwards records an **imported snapshot**;
+  recording SCF execution itself requires running through an AiiDA process.
+  This distinction and the eventual process/data schema remain to be decided.
+  Future widget state must retain UUIDs/plain arrays, never live ORM nodes.
+- Measurements on the saved nearest-neighbor reference: spin occupations
+  occupy 1664 raw bytes; explicit numerical Hamiltonian plus densities
+  compressed to 7004 bytes; the existing two-spin Wannier ZIP is 1335473 bytes;
+  an example one-spin 104-band SVG was 59583 bytes. At 37 k points, both-spin
+  band energies require 61568 raw bytes, versus 25612288 for all dense complex
+  208-state eigenvectors. These are payload sizes, excluding AiiDA overhead,
+  not a guaranteed case-size budget.
+- A read-only reconstruction from the saved bonds, lattice and occupations
+  reproduced stored up/down bands to 3.64e-14/3.91e-14 eV without any SCF.
+  This establishes feasibility of compact reload, not a completed app loader.
 
 ### EMPA app and workflow compatibility ports
 
@@ -1553,6 +1716,11 @@ CI split did not claim to complete it.
 
 ## Open Follow-Ups
 
+- PythTB app: the UI branches are merged via app PR #1. Remaining work is to
+  validate against the modern runtime policy; resolve higher-shell geometry
+  and path conventions only with scientific review; defer AiiDA saved cases
+  and SVG UI implementation until the final-design decision above.
+
 - Merge approved/green QE app #1596 to resolve #1454, then verify a release
   containing it. Keep its clean upstream branch separate from the local
   runtime cherry-pick; browser confirmation on the user's archive is still
@@ -1633,6 +1801,16 @@ CI split did not claim to complete it.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-09-30:** Replaced the PythTB local-only prototype status with verified
+  private-repository heads, implemented MFH/Wannier controls, 25% peak-relative
+  isovalues, shared circle size and live SCF progress. Preserved test scope and
+  open scientific/runtime limits. Recorded compact-result save/search/reload
+  and SVG proposals explicitly as discussion only, with measured payload sizes
+  and a successful no-SCF reconstruction. App PR #1 subsequently merged all
+  published feature commits; 103 full-suite tests passed and merged branches
+  were cleaned up. No new scientific behavior or storage feature was added by
+  this memory publication.
 
 - **2026-09-30:** Imported the Vibroscopy/Hubbard reviews, mode-dependent Raman
   prefactor and broadening fixes, merged #188 and published v1.2.9, actual old

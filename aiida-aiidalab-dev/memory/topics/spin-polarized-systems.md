@@ -1,8 +1,8 @@
 # Spin-Polarized Systems
 
-- **Status:** Collinear spin validated in QE and CP2K unfolding paths; broader spin modes remain open
-- **Last updated:** 2026-09-29
-- **Last verified:** 2026-09-29 for the XPS builder regression; 2026-07-30 for the other electronic-structure paths
+- **Status:** Collinear spin validated in QE/CP2K unfolding and the audited PythTB MFH case; broader spin modes remain open
+- **Last updated:** 2026-09-30
+- **Last verified:** 2026-09-30 for the PythTB app conventions and committed validation evidence; 2026-09-29 for the XPS builder regression; 2026-07-30 for the other electronic-structure paths
 - **Related topics:** [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [ITensor spin chains](itensor-spin-chains.md)
 
 This is a cross-cutting index. Detailed implementation belongs in the relevant
@@ -76,24 +76,96 @@ spin channels, not evidence that spin channels were equivalent. See
 - Keep CP2K's printed gap separate from the electron-count frontier gap,
   especially under smearing.
 
-## PythTB Nanographene Hubbard Prototype
+## PythTB Nanographene Hubbard and Wannier Models
 
-The local `/home/jovyan/apps/aiidalab-tb` prototype includes a collinear Hubbard
-mean-field option for finite and 1D periodic carbon-only PythTB models. For 1D
-periodic ribbons, the SCF occupation step must preserve equal up/down filling in
-the absence of SOC or an external magnetic field. A global fill of the lowest
-spinful eigenvalues allowed tiny numerical spin-block asymmetries to be
-amplified, producing visibly split near-degenerate bands. A temporary plotting
-collapse was rejected because it hid the physics issue. The implemented fix is
-`spin_balanced_occupations()`, which fills spin-up and spin-down channels
-separately with equal occupation before updating the periodic mean-field
-densities. A representative 1D nanoribbon with `U=3` then showed the expected
-spin-degenerate band plot with a Hubbard gap opening.
+**Verified 2026-09-30.** The private
+[nanotech-empa/aiidalab-tb](https://github.com/nanotech-empa/aiidalab-tb)
+app implements finite and 1D collinear carbon-pz models. Repository heads,
+UI/serialization design and runtime constraints are recorded in the
+[platform topic](aiida-aiidalab-platform.md#pythtb-tight-binding-aiidalab-app).
+This is separate from the old `aiidalab-empa-tb-mfh` app.
 
-Open physics follow-up: equal spin filling may not be sufficient for every
-magnetic ribbon. If small splitting reappears, the next safe step is to enforce
-or explicitly choose the spatial AFM symmetry of the ribbon density rather than
-applying any plotting-time band collapse.
+**Correction to the July 30 note:** equal total up/down populations are the
+current periodic solver's occupation constraint, not a general consequence of
+having no SOC or external field. Equal populations do not guarantee equal
+spin-resolved bands for every magnetic structure. The former suggestion that
+all such bands should be degenerate is superseded. Never collapse, average or
+relabel bands to enforce apparent agreement. Choosing a staggered seed or
+spatial magnetic symmetry would be a scientific-model decision requiring review.
+
+Current conventions:
+
+- The input hoppings are signed Hamiltonian elements: enter **-2.7 eV** for
+  nearest-neighbor t1; there is no additional leading minus sign in the app.
+  One orbital is retained per carbon; hydrogen is omitted from the pi model.
+  Bare onsite energies are zero and no distance-dependent rescaling is applied.
+- Hubbard onsite terms are `U*n_opposite`. The default display subtracts **U/2**
+  (1.62 eV at U=3.24), with a raw-energy option. This is a common neutral-Hubbard
+  reference, not a computed Fermi level for arbitrary hopping models. It changes
+  plotted energies, not occupations, the Hamiltonian or eigenvectors; both spin
+  channels and Wannier windows use the same reference.
+- Half filling means one electron per carbon. Periodic SCF uses
+  `spin_balanced_occupations()` with equal total spin populations; the finite
+  solver fills the lowest levels across spins. Mixing is 0.3 and initial local
+  moments are random with seed 123. The internal `afm_random` name does **not**
+  implement a staggered bipartite seed. Convergence is maximum per-site,
+  per-spin occupation change **after mixing**, default 1e-5, up to 200 steps.
+- Up/down/Both bands are obtained from the separate collinear spin blocks.
+  Alternating indices of spinful degenerate eigenvectors are not a valid spin
+  assignment. Unconverged plots are explicitly provisional and cannot feed
+  Wannierization. Convergence alone does not establish the magnetic ground state.
+
+The committed
+[nearest-neighbor audit](https://github.com/nanotech-empa/aiidalab-tb/tree/8b5db9fbfbd449a69f690675e6bc428b6ba06e11/validation/2026-09-30/nearest-neighbor)
+uses C104H32 (104 carbon orbitals), effective PBC T/F/F, cell length
+17.312057771247 angstrom, t1=-2.7 eV, U=3.24 eV, bond tolerance 0.1 angstrom,
+shell tolerance 0.12 angstrom and 37 full-BZ SCF points without repeated endpoints.
+It confirms 140 first-shell bonds spanning 1.387255–1.474643 angstrom, with
+32 degree-two and 72 degree-three carbon sites. Independent ASE neighbor
+construction and NumPy spin-block SCF, using the same seed/mixing, match the
+app eigenvalues to 4.44e-14 eV and densities to 1.11e-15. This is implementation
+agreement, **not** a quantitative reproduction of the colleague's screenshot.
+
+The default 1e-5 threshold converges in 42 steps, residual 9.1117718e-6. A
+1e-8 random-seed reference takes 263 steps; a 200-step stop is not converged at
+that threshold. The centered combined spectrum has electron-hole symmetry to
+about 6.84e-14 eV in this audited case. A staggered initialization reaches a
+different state with about 0.00715 eV/cell lower mean-field energy and maximum
+band change 0.03999 eV. That alternative was audited but not made the default.
+No global ground-state search or exact comparison to a digital colleague
+reference was completed.
+
+The third-hopping example t=(-2.7,0,-0.27), U=3.24, 37 k points and 1e-6
+threshold converges in 411 of 1000 allowed steps, residual 9.9207429e-7;
+four bands per spin remain in -0.5/+0.5 eV. **Open:** its current shell selector
+omits eight candidates at 2.933–2.939 angstrom, retaining 108 third-shell bonds
+rather than the separate geometric cluster's 116. This construction was not
+changed after the user narrowed the primary comparison to nearest neighbors.
+Also, X-G-X currently means +0.5 -> 0 -> +0.5; audited real collinear energies
+obey E(k)=E(-k), but that equivalence must not be assumed for future complex
+hopping or symmetry-breaking models.
+
+Wannierization treats each spin block independently and retains the converged
+Hubbard field as a **fixed one-body Hamiltonian**. The original atomic U is not
+an interaction parameter for the new Wannier centers; a projected interaction
+would need a separate physical derivation. PythTB supplies projection,
+disentanglement and maximal localization; the app forms projected H_R and
+reconstructs its reduced Hamiltonian, rather than fitting bands or substituting
+eigenvalue interpolation for Hamiltonian interpolation. Native orbital phases
+are kept consistent with H_R, so overlays and exports share a gauge.
+
+The nearest-neighbor four-orbital-per-spin, 61-point validation reconstructs
+independent-k bands to at most 1.71e-13 eV; a 0.03 eV hopping cutoff gives maximum
+error 0.0125006 eV. Onsites are preserved and Hermitian partners truncated
+together. Localization requires both spread and gradient convergence (defaults
+1e-8 and 0.01, step size 1, up to 20000 iterations); the tested reference needed
+thousands of iterations. Band agreement alone is insufficient.
+
+**PythTB 2.0.2 limitation:** its energy-window disentanglement implementation
+assumes two k axes. The app uses the native band-index route when candidate
+membership is fixed; a fully frozen N-band subspace is projected directly.
+Varying 1D outer/frozen-window membership raises an explicit error. Do not
+claim general variable-membership disentanglement or silently alter the library.
 
 ## Viewer Requirements
 
@@ -108,6 +180,10 @@ applying any plotting-time band collapse.
 
 ## Open Follow-Ups
 
+- PythTB: resolve third-shell membership and explicit X-G-X path semantics;
+  investigate magnetic-state selection only with user-approved physics, and
+  obtain digital reference data before claiming reproduction of the colleague.
+
 - Validate QE noncollinear and SOC workflows before adding UI claims.
 - Define pristine-reference charge and magnetic-state controls for defect
   unfolding.
@@ -116,6 +192,12 @@ applying any plotting-time band collapse.
   serialization.
 
 ## Update History
+
+- **2026-09-30:** Corrected the overbroad July degeneracy claim; recorded signed
+  hoppings, common U/2 display reference, exact spin-block handling, MFH audit,
+  alternate magnetic state and unresolved third-shell/path issues. Added native
+  PythTB Wannier validation, fixed-field interaction semantics and explicit
+  1D disentanglement limits; cross-linked current app delivery/storage design.
 
 - **2026-09-29:** Recorded the AQE 5 XPS builder regression for
   `tot_magnetization` without `starting_magnetization`, while keeping the
@@ -127,9 +209,9 @@ applying any plotting-time band collapse.
 
 - **2026-07-30:** Initial cross-topic import from QE, CP2K unfolding, and SPM
   development work.
-- **2026-07-30:** Added PythTB nanographene Hubbard prototype spin-balance
-  notes: spinful bands should remain degenerate without SOC/external field, and
-  the solver now enforces equal up/down filling rather than hiding splitting in
-  the plot.
+- **2026-07-30:** Added PythTB prototype spin-balance notes and separate
+  up/down occupation filling instead of plotting-time collapse. **Superseded
+  generalization:** the original assertion of guaranteed degeneracy without
+  SOC/external field was corrected in the September 30 section above.
 - **2026-07-30:** Added the shared CP2K spin-channel PDOS/orbital energy-reference
   rule and its legacy fallback.
