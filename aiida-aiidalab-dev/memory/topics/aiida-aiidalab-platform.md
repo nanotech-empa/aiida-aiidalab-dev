@@ -1,9 +1,9 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-09-29
-- **Latest verification scope:** 2026-09-29 for the AiiDA-QE-Xspec QE 5 migration, full AiiDAlab-QE XPS submission/result path, PR and release-line state, reviewer permissions, and September 27-28 review outcomes. Older environment/test observations below retain their dates; no production deployment or memory soak was performed for this update.
-- **Last verified:** 2026-09-29 for XPS/AQE 5 runtime and GitHub state and full QeApp/result-model validation; 2026-09-28 for merged Home threading and QE progress-bar changes; 2026-09-25 for the short-lived/thread-confined AiiDA ORM rule, merged aiida-aiidalab-dev#43/#44 and synchronized validated installed skill; 2026-09-23 for the AQE 5 QE-app/EMPA migration, localhost support codes, integrated openBIS Python-3.12 branch, PRs nanotech-empa/aiidalab-openbis#128 and nanotech-empa/aiidalab-openbis#132, export-UI order and startup-performance validation; 2026-09-17 for Ritom configuration/isolated AiiDA registrations; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
+- **Last updated:** 2026-09-30
+- **Latest verification scope:** 2026-09-30 for Vibroscopy #187/#188 and released v1.2.9, the imported-archive Raman/result-summary validation, QE app #1596/#1454, Hubbard plugin #16, and reinstall #537/#542/Home #250 discussion state. Installed package revisions were checked separately from releases. Older environment/test observations below retain their dates; this memory update did not upgrade the runtime or perform a production deployment or memory soak.
+- **Last verified:** 2026-09-30 for Raman/plugin releases, imported-result fixes, local runtime revisions and related GitHub discussions; 2026-09-29 for XPS/AQE 5 runtime and GitHub state and full QeApp/result-model validation; 2026-09-28 for merged Home threading and QE progress-bar changes; 2026-09-25 for the short-lived/thread-confined AiiDA ORM rule, merged aiida-aiidalab-dev#43/#44 and synchronized validated installed skill; 2026-09-23 for the AQE 5 QE-app/EMPA migration, localhost support codes, integrated openBIS Python-3.12 branch, PRs nanotech-empa/aiidalab-openbis#128 and nanotech-empa/aiidalab-openbis#132, export-UI order and startup-performance validation; 2026-09-17 for Ritom configuration/isolated AiiDA registrations; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 
 ## Verified Runtime Baseline
@@ -64,6 +64,10 @@ This is a dated observation, not a permanent environment guarantee. Run
 - Keep dependency-only, workflow/API, visualization, and environment-setup
   changes in separate PRs. In particular, do not solve NumPy 2 compatibility by
   downgrading to NumPy 1.
+- When addressing someone on GitHub, use the actual handle so they are notified:
+  e.g. @edan-bainglass and @AndresOrtegaGuerrero, not only their first names.
+  The user wants proposed public comments shown before posting; subsequent
+  explicit authorization permits posting that discussed text.
 
 ### Short-lived and thread-confined AiiDA ORM nodes (2026-09-25)
 
@@ -497,7 +501,11 @@ workflow code cannot force a safe core `node_type` while an installed plugin
 masks the same class. There is no supported repair for already stamped
 databases or archives yet; do not rewrite immutable nodes or apply ad-hoc SQL.
 Track the upstream discussion for core-entry-point precedence and an explicit
-archive migration/remapping path.
+archive migration/remapping path. The September 30 Vibroscopy archive test
+confirmed this distinction directly: all 42 legacy scalar node types and their
+attributes matched the imported nodes; see
+[the imported-result validation](#imported-result-summaries-and-old-archive-validation-2026-09-30).
+Issue #7191 remained open when rechecked that day.
 
 The companion Daint Bader deployment was kept separate in merged
 [`aiidalab-alps-files#8`](https://github.com/nanotech-empa/aiidalab-alps-files/pull/8),
@@ -560,15 +568,164 @@ removes the unused direct PythonJob dependency. A complete local silicon
 workflow reached dielectric critical-field estimation, finite-field SCFs,
 numerical derivatives, phonons, and final Phonopy calculations.
 
-That successful run used the small backend correction in open
+That successful run used the small backend correction in
 [`bastonero/aiida-vibroscopy#115`](https://github.com/bastonero/aiida-vibroscopy/pull/115).
 The metallic-ground-state check introduced in backend PR #104 stored
 `self.ctx.nscf.outputs` and then erroneously dereferenced `.outputs` again,
 raising `NotExistentAttributeError` after a successful NSCF calculation. PR
 #115 reads the NSCF outputs directly and adds an insulating-path regression
-test. As of 2026-07-30 it is approved but still open/unstable, so verify a
-release containing the fix before treating the merged app compatibility PR as
-self-contained.
+test. **Superseded pending status, verified September 30:** #115 merged on
+August 14 as `82dc38f9008eae2e24040eab4b0e8d1e006bb02f` and shipped in
+[backend v1.6.1](https://github.com/bastonero/aiida-vibroscopy/releases/tag/v1.6.1).
+During the September 29 review of
+[app #187](https://github.com/aiidalab/aiidalab-qe-vibroscopy/pull/187), the
+affected method failed with real AiiDA output nodes on backend 1.6.0 and
+passed on 1.6.1 and 1.7.0. Edan accepted `aiida-vibroscopy>=1.6.1,<2`,
+excluding the known-broken release while allowing later 1.x releases.
+Carlo approved; #187 merged September 29 as
+`bed6bec390388c529209e5e7e2ca907be5fd4eeb` and is included in app v1.2.9.
+
+### Raman viewer correction and v1.2.9 (2026-09-30)
+
+[aiidalab/aiidalab-qe-vibroscopy#188](https://github.com/aiidalab/aiidalab-qe-vibroscopy/pull/188)
+started as a draft after the user and Andres suspected a YZ/XY mix-up.
+Inspection of both the app and `aiida-vibroscopy` confirmed the same Cartesian
+convention: XY uses axes (0, 1), YZ (1, 2), XZ (0, 2). The existing average
+integrates independently over incoming and outgoing in-plane polarizations;
+it is not a fixed parallel/crossed experiment. The angular expression,
+`pi**2 * sum(abs(R_plane)**2)`, was preserved.
+
+The actual error was the call
+`raman_prefactor(self.frequency_laser, self.temperature, True)`: it passed
+the laser wavelength as the mode frequency and shifted the other arguments.
+The fix passes the active mode frequencies and explicit laser-wavelength,
+temperature and absolute-intensity keywords. The correction is mode dependent,
+so relative peak heights and normalized plots can change substantially.
+For equal angular tensor weights at 532 nm and 300 K, the corrected prefactor
+ratio for 100 versus 400 cm^-1 is about 9.5566, instead of a common scalar.
+The [clarification to Andres](https://github.com/aiidalab/aiidalab-qe-vibroscopy/pull/188#issuecomment-5908782219)
+distinguishes the unchanged angular average from the changed spectral weights.
+
+The same focused PR corrected the powder/single-crystal Raman backend keyword
+from `frequencies=` to `frequency_laser=` and forwarded the selected broadening
+to single-crystal Raman and IR spectra. Seventeen regression cases compare the
+viewer with the real backend mixin/intensity routines: all passed after the
+fix, while 13 failed and four passed before it. Changed-file pre-commit passed.
+Andres approved and merged #188 on September 30 as
+`08952417836ec43bd1ccc286f2f0ae48700c4ed7`. This is a viewer/post-processing
+change: existing scientific outputs can be replotted without rerunning QE.
+
+**Release status verified September 30:** Edan published
+[v1.2.9](https://github.com/aiidalab/aiidalab-qe-vibroscopy/releases/tag/v1.2.9)
+at 12:38 UTC; PyPI also reports 1.2.9. Its tag commit
+`60144a258f89c387a48ec6d2ff5de0f78b55c7c1` adds only the version bump on top
+of the #188 merge. This supersedes the earlier claim that the correction was
+merged but unreleased. The
+[authorized release request](https://github.com/aiidalab/aiidalab-qe-vibroscopy/pull/188#issuecomment-5910513141)
+tags @edan-bainglass and @AndresOrtegaGuerrero, asks for a minimum fixed plugin
+version in the QE app and update notifications, and recommends release notes
+telling users to regenerate affected plots. The current QE-app
+`plugins.yaml` still has an unversioned `pip: aiidalab-qe-vibroscopy`; no
+minimum requirement was added in this session. In his
+[reply](https://github.com/aiidalab/aiidalab-qe-vibroscopy/pull/188#issuecomment-5912074301),
+Edan confirmed the release, said he was investigating notifications, and asked
+what UI behavior was intended. That question remains unanswered by this chat;
+there is no agreed UI implementation. The published notes currently list the
+two PRs without a detailed explanation of the mode-dependent intensity impact.
+
+### Imported result summaries and old archive validation (2026-09-30)
+
+The user supplied an old AiiDA archive, exported with AiiDA 2.6.3, containing
+1,646 nodes and a completed C58H16 stringent-protocol Vibroscopy QeAppWorkChain,
+UUID `3982d3ab-2506-4a67-a7ac-544c82d9e825`. Import succeeded into the test
+group `raman-viewer-test-2026-09-30`. Its 42 legacy PythonJob scalar aliases
+(32 Bool, six Float, four Int) resolve as generic `Data`; archive-versus-import
+comparison found zero node-type or attribute mismatches. All 566 Dict nodes
+and the vibrational result classes resolve correctly. No immutable node types,
+attributes, repository contents or provenance were rewritten.
+
+The Raman model produced 219 active modes and 3,332 plot points per XY/YZ/XZ
+spectrum; powder and single-crystal settings also worked. However, that
+model-only success initially missed a separate host-app crash:
+`WorkflowSummaryModel._generate_report_parameters()` called
+`orm.load_node(pp_uuid).filename` for unavailable pseudopotential UUIDs
+saved in `ui_parameters` extras. Three carbon kinds share one missing UUID;
+hydrogen references another. Actual linked pseudopotential nodes exist with
+different UUIDs. Extras references need not be included in an exported
+provenance graph. This is distinct from PythonJob entry-point masking, and
+neither the Raman fix nor newer PythonJob repairs these historical references.
+
+The exact summary traceback was already reported in open
+[aiidalab/aiidalab-qe#1454](https://github.com/aiidalab/aiidalab-qe/issues/1454).
+Edan had linked merged
+[#1341](https://github.com/aiidalab/aiidalab-qe/pull/1341), which prevents
+deepcopy from generating new AiiDA UUIDs for new submissions; it does not
+make old saved UUID references resolvable. Before opening #1596, no duplicate
+open fix PR was found.
+
+[aiidalab/aiidalab-qe#1596](https://github.com/aiidalab/aiidalab-qe/pull/1596)
+targets `main`, with head `0aa991678f1eeb4d0b1180da7c0a56d933c447d2`
+on `fix/imported-summary-pseudos`, based on `97acd395e8dce72c9b3af52b617e0dd62a5119a1`.
+It catches missing-node lookups, shows
+"Unavailable in this profile (UUID: …)", and handles custom-pseudopotential
+functional/relativistic metadata without blocking the viewer. The helper
+returns plain metadata, not retained ORM nodes, and does not infer a
+replacement pseudopotential from filenames. Only the summary model and
+`tests/test_summary_missing_pseudos.py` are changed.
+
+Six new regression cases cover SSSP, PseudoDojo and custom pseudopotentials,
+each with present/missing references: three failed and three passed on the
+unfixed base. After the fix, all 13 focused summary tests passed, including
+seven existing tests; pre-commit passed. The actual app controller/wizard,
+settings summary, Vibroscopy tabs and Raman/IR YZ update then loaded the
+user's archive successfully, generating a 3,332-point trace and preserving
+the calculation's original extras. This was a programmatic widget-path test,
+not browser visual validation. The user was instructed to restart the app
+kernel before retrying. This chat contains no subsequent browser confirmation.
+
+**GitHub status at September 30 import:** #1596 is open, non-draft, and approved
+by @edan-bainglass at 13:34 UTC. Package CI, Docker build/test, documentation,
+pre-commit and Codecov passed; all modified coverable lines are tested.
+Release-image upload jobs were skipped. The PR contains
+`Fixes #1454`, tags Edan and requested his review; #1454 remains open until
+the fix is merged. Publication was explicitly approved after reviewing the text.
+
+**Installed state is separate from the PR/release:** Python 3.12.11,
+AiiDA 2.9.2, AiiDAlab 26.6.0, widgets-base 3.0.0, ipywidgets 8.1.8,
+editable QE app 26.9.0rc1, aiida-quantumespresso 5.1.0 and backend
+aiida-vibroscopy 1.7.0. The Raman package is installed from exact merge
+`08952417836ec43bd1ccc286f2f0ae48700c4ed7`, whose distribution label remains
+1.2.8; it contains the fix but has not been replaced by the PyPI 1.2.9 artifact.
+The live QE checkout uses `fix/imported-summary-pseudos-runtime` at
+`040bb7deba3f1785531a9de17b1f2e778207492e`, a cherry-pick onto its existing
+runtime base. The canonical PR uses the clean upstream-based branch above;
+do not push the runtime branch as the PR. The earlier plugin installation
+passed `pip check`. AiiDAlab 26.6.0 remains below the chosen modern platform
+floor; this focused work did not perform a platform upgrade.
+
+### Hubbard plugin AQE 5 review (2026-09-29–30)
+
+[aiidalab/aiidalab-qe-hp#16](https://github.com/aiidalab/aiidalab-qe-hp/pull/16)
+was reviewed at `0ffed2e` against its temporary backend revision.
+"Temporary bits" meant development dependency references pending the
+aiida-hubbard release, not temporary scientific behavior. The
+`base_init_relax` / `base_relax` migration preserved resource and advanced
+overrides; one-shot mode still removes relaxation and disables the
+self-consistency loop. Two repository tests and 14 extra builder checks
+passed with Python 3.12, AiiDA 2.9.2 and aiida-quantumespresso 5.1.0,
+including construction through the host QeAppWorkChain; no scientific
+calculations were submitted.
+
+The [authorized review comment](https://github.com/aiidalab/aiidalab-qe-hp/pull/16#issuecomment-5892106016)
+reported no blockers and suggested testing both modes with distinct resources.
+Edan added that coverage, switched to released aiida-hubbard 0.7.0, and
+merged #16 September 30 as
+`4ea29ef7439c1a0cd7bb151c01aa5dd11972ab7c` (final PR head
+`c02fdf998f13b9ed1d5347d4f61ddbce2852ec67`).
+His [follow-up](https://github.com/aiidalab/aiidalab-qe-hp/pull/16#issuecomment-5904790313)
+retains the QE app `main` reference in CI because its Wannier90 dependency
+prevents a normal PyPI app release. That CI reference is a separate follow-up;
+Carlo did not submit a formal approval after the final dependency change.
 
 ### PythTB tight-binding AiiDAlab prototype
 
@@ -1290,15 +1447,27 @@ follow-up remains: the default/dict constructor paths create a temporary
 Avoid creating it or close only internally owned temporary layouts; never close
 a caller-owned shared layout.
 
-As reverified September 29, backend reinstall
+**September 30 GitHub refresh:** backend reinstall
 [aiidalab/aiidalab#537](https://github.com/aiidalab/aiidalab/pull/537) remains
-open at `748bdcc9aea8d104eb814534851c99de7c21c4ed`, green but blocked by an
-outstanding requested change despite Carlo's approval. Its companion
-[aiidalab/aiidalab-home#250](https://github.com/aiidalab/aiidalab-home/pull/250)
-remains open, clean and green at `9db9fe679935e67fc90e0b17b71385f9e427e463`
-with Carlo's approval. Ship the backend and button together. The suggested
-callback test covering success, pip failure and post-install failure passed
-locally but remains a nonblocking review suggestion.
+open, now at `d3b9f71a03b41d25afae55f3ea950d5be7bdf955`. Carlo approved
+the earlier `748bdcc` revision, but Daniel's September 29
+[review](https://github.com/aiidalab/aiidalab/pull/537#pullrequestreview-5353076395)
+requests clarification of refresh/error handling, stronger tests using real
+post-install scripts with lower-level pip interception, and manual UI tests
+of failure conditions. Edan is addressing the discussion; the user chose to
+wait for the maintainers to converge rather than post another intervention.
+
+The companion [Home #250](https://github.com/aiidalab/aiidalab-home/pull/250)
+is also open, now at `d91a363ae52477c69f9457f039384a5275b40443`.
+Earlier green-check/approval claims belong to their tested older revisions,
+not a fresh review of these new heads. Ship the backend and button together.
+The suggested callback test covering success, pip failure and post-install
+failure passed locally in the earlier review but remains a review suggestion.
+[Backend #542](https://github.com/aiidalab/aiidalab/pull/542) is the open
+stacked install-path core-dependency guard, head
+`b57df050526856c5c22a34ac5d30c0045c845fb9`, targeting `app-reinstall`.
+The legacy use of `.aiidalab` to discover dependency specifications is still
+being discussed separately from its valid use for configuration and assets.
 
 ### Confirmed server-memory accumulation and current report location
 
@@ -1384,6 +1553,18 @@ CI split did not claim to complete it.
 
 ## Open Follow-Ups
 
+- Merge approved/green QE app #1596 to resolve #1454, then verify a release
+  containing it. Keep its clean upstream branch separate from the local
+  runtime cherry-pick; browser confirmation on the user's archive is still
+  outstanding.
+- Vibroscopy v1.2.9 is published and contains #187/#188. Coordinate the QE-app
+  minimum plugin version and upgrade notification with Edan; answer his UI
+  clarification on #188 only after discussing the intended text with the user.
+  Explain that old spectra need replotting, not new QE calculations. Recheck
+  and, when requested, replace the local exact-commit install with released
+  1.2.9 and validate that artifact; no lower bound was changed here.
+- Hubbard plugin #16 is merged with aiida-hubbard 0.7.0. Revisit its temporary
+  QE-app CI Git reference once the intended app release/install route is ready.
 - Merge and release aiidaplugins/aiida-qe-xspec#55 as the 0.4 AQE 5 line. Have
   an upstream maintainer create `support/0.3.x` from fork commit `c3ec399` and
   decide whether to publish 0.3.2 for Core <2.8/AQE 4.12.1.
@@ -1391,8 +1572,9 @@ CI split did not claim to complete it.
   still pins `aiida-core==2.9.0`; retest an ordinary app/plugin install so it
   cannot silently revert the repaired current environment.
 - Resolve the outstanding requested change on aiidalab/aiidalab#537 and ship it
-  together with aiidalab/aiidalab-home#250. Consider the suggested callback
-  coverage in #250 and the polling-event test correction from merged Home #249.
+  together with aiidalab/aiidalab-home#250; track the stacked install-path guard
+  in #542. Consider the suggested callback coverage in #250 and the
+  polling-event test correction from merged Home #249.
 - Remove or explicitly close only the internally created temporary
   `ipw.Layout` in the merged QE progress bar; preserve caller-owned layouts.
 - aiidalab/aiidalab-qe#1581 is merged; verify whether its overlapping
@@ -1441,8 +1623,6 @@ CI split did not claim to complete it.
 - Add the local muon parent-submission regression test to PR #85, align the Git
   dependency rationale with the actual requirement, and test the combined
   LiF path or obtain reviewer confirmation before merge.
-- Merge/release the focused `aiida-vibroscopy#115` backend fix, then verify that
-  the released backend used by the vibroscopy app contains it.
 - Finish the focused surfaces LowDimFinder correction in PR #309.
 - Revisit `aiidalab-home#156` only if personal Docker-image testing is still
   needed.
@@ -1454,6 +1634,13 @@ CI split did not claim to complete it.
 
 ## Update History
 
+- **2026-09-30:** Imported the Vibroscopy/Hubbard reviews, mode-dependent Raman
+  prefactor and broadening fixes, merged #188 and published v1.2.9, actual old
+  archive validation and unchanged legacy scalar attributes, and approved,
+  green QE-app #1596 for missing pseudopotential references (#1454). Corrected
+  the obsolete pending backend #115 note and refreshed #537/#542/Home #250.
+  Recorded the distinct installed revisions and Edan's unanswered UI question;
+  no runtime upgrade or public reply was made by the memory update.
 - **2026-09-29:** Recorded the Xspec AQE 5/legacy release split, PR #55 and its
   compatibility evidence, the repaired live environment, and a successful full
   fast-protocol QeApp XPS submission with UUID-based provenance and result-model
