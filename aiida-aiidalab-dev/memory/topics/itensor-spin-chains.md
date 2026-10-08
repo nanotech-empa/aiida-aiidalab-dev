@@ -1,8 +1,8 @@
 # ITensor Spin Chains and Adaptive Spectra
 
-- **Status:** L11 automatic recovery validated; L23 completed with close reference agreement and a published review example; L101 Ritom continuation unfinished; controlled Mac comparison planned
-- **Last updated:** 2026-09-17
-- **Last verified:** 2026-09-17 for L23 results/publication, local AiiDA L101 state, Ritom Computer and recovery source; older evidence retains its dated scope
+- **Status:** Current L101 production explicitly terminated with preserved checkpoints and provisional broader spectra pending Gonçalo review; L50 strict-cutoff/bond-cap run active; latest workflow/app and diagnostic snapshots published on feature branches
+- **Last updated:** 2026-10-08
+- **Last verified:** 2026-10-08 for current L101/L50 AiiDA and scheduler state, checkpoint inventory, diagnostic reconstructions and Git/deployment audit; L23 and older evidence retain their dated scope
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md), [spin-polarized systems](spin-polarized-systems.md)
 
 This topic covers Julia/ITensor quantum spin-chain simulations, their Daint CPU
@@ -12,6 +12,10 @@ electronic-structure spin-channel behavior indexed in
 
 ## Verified Current State
 
+- The October 8 deployment and publication audit is recorded below. The
+  September 17 L101 checkpoint inventory refers to a different ground state
+  from the current production run; its 1094-vector target must not be mixed
+  with the current 1474-vector target.
 - The private repository is
   [nanotech-empa/aiida-itensor-spin](https://github.com/nanotech-empa/aiida-itensor-spin),
   explicitly credited as an adaptation of Gonçalo Catarina's code
@@ -229,6 +233,206 @@ still says paused and is historical text, not current process state. Existing
 provenance was not rewritten. Ritom Computer/workdir and CP2K registration
 details are in the [platform topic](aiida-aiidalab-platform.md#ritom-scratch-migration-and-isolated-codes-september-17).
 
+### L101 pause, broader reconstruction and publication audit (October 8)
+
+**Verified production identity:** restart WorkChain
+`442684f2-65b4-486b-8fbd-f9fdd31669a0`, adaptive child
+`bfa71143-b8c7-4638-8d50-35dded5d24de`, ground state
+`9d941100-9de6-4492-8da5-5d6cd168359c` (SHA-256
+`af0ca9dd645a1884c3eee6351f2f92c83f25aed098bf62b19fdd3f28cddbb16b`).
+The ground state was created on September 20, so this is not simply the
+September 15 backup inventory above. The case has a spin-half impurity at
+site 51 in a 101-site spin-one chain, J=18.4, JL=16.7 and JR=51.1 meV,
+seed 20260724 and three symmetrized initial states. All 909 saved recurrence
+checkpoints were independently checked against this ground-state hash and
+had spectral cutoff 1e-8. The saved temperature is 4 K; exported spectra
+remain separate by initial state and are not a thermal average.
+
+Last successful segment `4b4117de-7c29-4a5b-a1fe-78f438c854eb` and RemoteData
+`9058e3b7-9381-4cb4-979d-1b9f6aefc819` preserve 891/909 completed tasks and
+1322972/1339866 recurrence units. The 18 unfinished tasks are exactly the
+three channels at sites 51 and 52 for all three initial states. Their saved
+vector counts range from 459 to 639, each targeting 1474. Read-only remote
+inspection verified 891 final task files and 909 recurrence checkpoint files;
+the latter include checkpoints for completed tasks.
+
+**Performance diagnosis:** the last segment added 84 iterations **in total
+across those 18 tasks**, not 84 per task, in 35906 s of engine time. For task
+454, the preceding segment ended at vector 456 with maximum bond dimension
+9989 and an 8039.7-s iteration; the last segment ended at 459, dimension
+10221 and an 8834.2-s iteration. The deployed engine has no explicit L101 bond
+cap. The deadline forecast reserves at least 600 s or twice the preceding
+iteration time before starting another iteration, which increasingly reduces
+useful work per segment. Startup and final checkpoint handling in the sampled
+worker logs were much smaller than the recurrence cost.
+
+The remaining 16894 aggregate iterations divided by this measured throughput
+gave roughly 80 additional days of segment execution. This is a conditional
+rate extrapolation, not a scheduler request or reliable finish date: queue
+gaps, further growth and budget limits are excluded. Existing controls were
+24 segments per approval window and 10000 node-hours. The user approved
+pausing this impractical run and preserving its state.
+
+All three active L101 processes were paused through the supported AiiDA CLI.
+The new segment `a3a4ab9e-2668-4349-bde9-ed2fef0a3916` was cancelled in Slurm
+after about 20 minutes; all 18 logs still ended at their checkpoint-resume
+message, with no newly completed iteration logged. Its allocation was verified
+absent from the queue. Prior scientific files and AiiDA provenance were not
+rewritten or deleted. **Do not blindly play the paused parent:** its current
+CalcJob pointed to a cancelled allocation. The subsequent explicit user
+decision superseded this temporary pause: both WorkChains and the CalcJob
+were terminated through `verdi process kill` and verified **Killed** on
+October 8. No current L101 process can continue. Any future continuation
+requires a new explicit request and a new supported WorkChain from the
+preserved immutable RemoteData. L50's parent and current CalcJob were
+independently verified unpaused; Slurm still reported its job running.
+
+**Why 1474 vectors:** saved GS energies are -2585.4354579379 and
+1837.0980588818 meV, giving full bandwidth 4422.5335168197 meV. The original
+smearing parameter is 1.5 meV. The deployed rule is
+`round(ceil(bandwidth / smearing) / 2)` with Julia's ties-to-even rounding,
+giving 1474 vectors and 2947 moments under the doubled-moment convention.
+The requested 0–100 meV output grid does not restrict the Hamiltonian's
+expansion bandwidth. Full-bandwidth mode avoids explicit energy filtering;
+simply substituting 100 meV would let high-energy components fall outside the
+stable rescaled Chebyshev interval.
+
+**Reduced-bandwidth check:** the existing production library's energy-filter
+mode was exercised on an isolated six-site spin-half Heisenberg chain,
+J=100 meV, central zz task, identical exact GS in both modes, cutoff 1e-10,
+output 0–100 meV and smearing parameter 5 meV. Full bandwidth 374.3577 meV
+used 38 vectors; filtering at effective bandwidth 160 meV used 16 vectors,
+Krylov dimension 12 and one sweep. Each reconstruction was compared with its
+matching exact-diagonalization reference. Relative spectral L2 errors were
+2.38e-14 for full bandwidth and 4.94e-9 for filtered bandwidth; the filtered
+maximum absolute moment difference was 9.41e-9. Their broadened spectra
+differed by 28.81% relative L2. Identical smearing parameters do not enforce
+identical kernel widths across bandwidths, and filtering adds many Hamiltonian
+applications. First-call timings include compilation and establish no
+production speedup. This is not an L101 scientific acceptance test, and no
+filtered production replacement was submitted.
+
+**User-approved 3 meV provisional reconstruction:** scalar metadata and tiny
+moment datasets were read with `jldopen` without deserializing the large MPS
+vectors. Only the valid `2*completed_n-1` prefix was used for each task; the
+uncomputed allocated tail was excluded. All 909 tasks were reconstructed with
+the same fixed Gaussian damping in Chebyshev angle,
+`exp(-0.5*(sigma_angle*n)^2)`. The approximate Gaussian **standard deviation**
+is 3 meV at 100 meV and 1.419 meV at zero; this is neither uniform energy
+broadening nor a new original-Jackson run with smearing parameter 3 meV.
+
+The channel sum preserves `zz + 0.5*pm + 0.5*mp`, producing 101 site spectra
+for each of the three separate initial states. All combined samples were
+finite. Using 80% rather than all saved orders changed individual task spectra
+by at most 0.1606% relative L2 and combined site spectra by at most 0.0984%.
+This is an expansion-order sensitivity check, **not a final accuracy bound or
+proof that the original calculation finished**. Independently reconstructing
+six completed-task spectra with the original deployed Jackson indexing matched
+their stored outputs to maximum absolute difference 5.13e-14.
+
+The broader reconstruction has 2146 negative combined samples, all away from
+the unfinished central sites, with minimum -4.04924e-4. Negative values remain
+in the exported data; non-positive values are masked white only in the
+logarithmic heatmap. These white patches are not missing tasks. The origin of
+the negative intensities remains unresolved: do not attribute it solely to
+truncation or reconstruction, claim physical convergence, clip it silently, or
+mark the production WorkChain successful. Gonçalo discussion is the next
+scientific step. Scripts, moment exports, TSV/NPZ data, plots and JSON audit
+records exist locally, but have not yet been published in the scientific repo.
+
+**L50:** standard WorkChain `5137eda4-09ef-4c0c-a1e6-b3a92f01f4a3` is a fresh
+two-impurity run with cutoff 1e-8 and spectral bond cap 8000, using two initial
+states and 300 tasks. Its last parsed segment completed 280/300 tasks and
+210042/216000 units; segment 2 `276c68d7-197b-47ba-89c5-562e66e76c9d` continued
+the remaining 20 tasks on two nodes, ten workers/node, two threads/worker.
+It remained running during the October 8 audit and was not paused with L101.
+One impurity-site task grew from around 1 s/iteration at dimension 130 to
+14–15 min/iteration near dimension 5500. These are task-specific observations,
+not a completion-time prediction.
+
+**Initial Git and deployment audit, freshly fetched October 8; unpublished
+findings below were subsequently resolved by the preservation publication:**
+
+- The installed workflow is editable from branch `feature/spectral-bond-cap`,
+  based on published commit `747afc90237986ed7dcec7098c4d1a4c3f4ca8ae` on
+  `feature/spin-sector-ensemble`; installed version is 0.4.3.dev0. Every one
+  of the 20 L101 deployed manifest files matches that committed base. L101
+  Code is `itensor-spin-segment-0.4.3` on `daint.alps_lp83_ritom`.
+- L50 uses the isolated `itensor-spin-segment-0.4.3-bondcap` deployment. All
+  22 manifest files match the local working files, but seven differ from or
+  are absent at the published HEAD. Bond-cap implementation, diagnostics,
+  license, documentation and validation files are uncommitted and unpushed.
+  Publishing must preserve the exact tested runtime rather than silently
+  changing either active engine.
+- The installed app is `nanotech-empa/aiidalab-itensor-spectra` 0.3.1, branch
+  `feature/spectral-bond-cap-ui`, based on published
+  `b7aec7b571a535e564beca0e0a97dd146c52d8d6` on
+  `feature/spin-sector-ensemble-ui`. Uncommitted work includes bond-cap
+  controls, per-state measured bond/timing details, input summaries and
+  replacing retained ORM instances with UUIDs. Eleven numbered notebook
+  copies have identical cell types/source to canonical notebooks and are
+  generated artifacts; exclude them and notebook checkpoints from commits.
+- Workflow
+  [PR #2](https://github.com/nanotech-empa/aiida-itensor-spin/pull/2) and
+  [stacked PR #3](https://github.com/nanotech-empa/aiida-itensor-spin/pull/3)
+  remain open for localhost and mixed-spin support. The later published
+  sector/restart branch has no PR; the app has no PR. Published branch heads
+  are synchronized with the local base commits, but these features are not
+  all on `main`. No GitHub Releases were listed for either repository.
+- A separate workflow branch `fix/monotonic-spectral-segment-index` has
+  uncommitted cumulative numbering changes and its regression test. AiiDA
+  core branch `fix/restart-child-after-limit-reset` has an uncommitted restart
+  fix and tests and is 281 commits behind freshly fetched upstream `main`.
+  This core checkout is **not installed**: production imports AiiDA 2.8.0
+  from site-packages. Existing September/October test records are historical
+  evidence, not fresh validation on current upstream. Do not publish that
+  stale core branch without rebasing/reproducing against current upstream.
+- Recovery checkout has two untracked historical v5 continuation launchers.
+  Review/archive these separately; do not treat them as current production
+  launch commands. The initial Git inspection ran no repository-wide tests,
+  package upgrades, deployment changes, commits or pushes.
+
+**Publication authorized to protect against container loss:**
+
+- The workflow/engine branch
+  [`feature/spectral-bond-cap`](https://github.com/nanotech-empa/aiida-itensor-spin/tree/feature/spectral-bond-cap)
+  was pushed through `6ba7099bc828e92a1baaa4f80c1a6ebc5f434caf`.
+  Implementation commit `e42a421e2dd6669c8b5d8faec9a21ea5d8ba2397` preserves
+  the exact bond-cap code used by L50. Subsequent commits preserve restart
+  snapshots, historical L50/deployment launchers, reflection diagnostics and
+  the October 8 L101 scientific diagnostics. No active executable, package
+  installation or daemon was changed by this publication.
+- The app branch
+  [`feature/spectral-bond-cap-ui`](https://github.com/nanotech-empa/aiidalab-itensor-spectra/tree/feature/spectral-bond-cap-ui)
+  was pushed at `a281a63a804ad17fe571a7fdf0e9cabe1dc53625`, including cap
+  controls, measured per-state task diagnostics, input summaries and UUID
+  lifetime fixes. Generated notebook copies/checkpoints were excluded.
+- The isolated workflow numbering fix was committed and pushed at
+  `2a9aa239bafd614e0b5b86fe813859f4a15032c8` on
+  [`fix/monotonic-spectral-segment-index`](https://github.com/nanotech-empa/aiida-itensor-spin/tree/fix/monotonic-spectral-segment-index).
+  It was not installed into the running production environment.
+- Core fix commit `096f1012234b9e90b4a85167e5833d6d34b7c54d` was preserved
+  privately as a patch and a verified Git bundle in
+  [`maintenance/restart-fix-snapshots`](https://github.com/nanotech-empa/aiida-itensor-spin/tree/6ba7099bc828e92a1baaa4f80c1a6ebc5f434caf/maintenance/restart-fix-snapshots).
+  The bundle requires public upstream base
+  `27d71c131c59943afa4e1ff58cdbf20d55442384`. This is a recovery archive,
+  not publication of a stale PR into `aiidateam/aiida-core`, and the fix remains
+  uninstalled. Historical v5 launchers were archived alongside it.
+- The self-contained
+  [L101 diagnostic snapshot](https://github.com/nanotech-empa/aiida-itensor-spin/tree/6ba7099bc828e92a1baaa4f80c1a6ebc5f434caf/results/L101/2026-10-08-paused-diagnostics)
+  includes all 909 compact moment datasets, scalar metadata, six stored
+  reference spectra, reconstruction/export scripts, the exact small-chain
+  filter test source/logs, TSV/NPZ outputs, plots, checksums and the final
+  `stop_record.json`. Large production GS/MPS checkpoints remain on Ritom;
+  this is not an AiiDA database/profile backup.
+- Focused pre-publication checks passed: 11 workflow contract tests, 50 Julia
+  dense/QN bond-cap and continuation checks, and 19 app model/process/result/
+  viewer tests. AiiDAlab discovery-root audits passed before and after app
+  tests. Archive checksums passed. Whitespace in the checksum-pinned historical
+  library/log copies was preserved intentionally rather than reformatted.
+  These checks validate the changed software and preserved artifacts, not
+  L101 physical accuracy, current-upstream core readiness or PR merge readiness.
+
 ## Failures and Superseded Approaches
 
 - **Superseded:** Earlier manually orchestrated L=101 runs and their scientific
@@ -267,11 +471,15 @@ details are in the [platform topic](aiida-aiidalab-platform.md#ritom-scratch-mig
 
 ## Physics Inputs and Scope
 
-The WorkChain currently exposes chain length, impurity_site, and random seed;
-threading and resource values are numerical controls. The working-case
-couplings, temperature, frequency range, smearing, and DMRG/Chebyshev controls
-remain fixed until Gonçalo reviews which are physically sound user inputs and
-which should remain expert numerical settings.
+**Historical September 17 contract, superseded for the installed October 8
+stack:** the WorkChain exposed chain length, impurity_site, and random seed;
+working-case couplings, temperature, frequency range, smearing and DMRG/
+Chebyshev controls were fixed while awaiting review of their public contract.
+The installed October 8 model adapters and app now expose those controls,
+including general site spins/bond couplings and mixed-spin sector selection.
+That implementation status does not imply Gonçalo has accepted the physical
+and expert-numerical input contract. Threading and resources are numerical
+controls, and their present choices still need case-specific benchmarks.
 
 CPU execution is the validated baseline for this publication; GPU acceleration
 remains experimental, without a validated performance claim in the present
@@ -287,10 +495,18 @@ special-casing one benchmark.
   same-GS corrected-moment reference.
 - Carry out the planned controlled same-Mac/shared-GS comparison. Do not claim
   matching seeds alone will guarantee identical spectra.
-- Resume monitoring the existing L101 Ritom continuation after maintenance;
-  verify per-task recurrence advancement and final retrieval, preserving all
-  existing results. The old plan to wait for L51 before any L101 submission has
-  been superseded by the already existing L101 continuation.
+- Keep current L101 terminated pending Gonçalo review of the full-bandwidth cost,
+  provisional 3 meV reconstruction, position-dependent kernel width and
+  negative intensities. Preserve its distinct current GS and immutable
+  checkpoint state; do not resume merely because the saved progress fraction
+  is high. The September maintenance-monitoring plan and temporary October 8
+  pause are superseded by the explicit final termination decision.
+- Review the now-published bond-cap implementation and companion app/viewer
+  changes through focused PRs when requested. The diagnostic/core archives
+  preserve work but are not merged into default branches. Refresh the core
+  fix against upstream before proposing its PR.
+- Continue monitoring the independent L50 strict-cutoff/cap-8000 run; a cap
+  hit or a small discarded weight is not a guarantee of final spectral accuracy.
 - For large cases, choose user ceilings and let the CalcFunction derive actual
   workers and subsequent reduced allocations; select generous internal segment
   lengths so startup and checkpoint overhead are negligible.
@@ -299,8 +515,9 @@ special-casing one benchmark.
 - Resume GPU work only with an ITensor/CUDA design that demonstrably moves the
   dominant tensor contractions to GPU and validates Float64 correctness against
   the CPU reference.
-- Build the AiiDAlab submission and result viewer only after the AiiDA workflow
-  and physical input contract are accepted.
+- The submission/result app is now installed, superseding the earlier plan
+  to build it later. Review the exposed physical/numerical contract with
+  Gonçalo and review its now-published cap and viewer changes.
 
 ## Durable References
 
@@ -319,6 +536,13 @@ special-casing one benchmark.
 
 ## Update History
 
+- **2026-10-08:** Recorded the distinct current L101 identity, expensive
+  central-task tail, initial pause and explicit final termination; verified preserved checkpoints,
+  small-chain filtering check and provisional 3 meV whole-chain reconstruction;
+  documented unresolved negative intensities and Gaussian-width semantics;
+  audited and then published deployed bond-cap/app changes, scientific
+  diagnostic snapshots and isolated restart-fix backups under user authority
+  to protect against container loss; retained older L101 inventories as historical.
 - **2026-09-17:** Added v5/v6 recovery and latest L11 acceptance; recorded the
   completed L23 comparison, seed/GS caveats, verified private publication and
   planned Mac test; corrected overoptimistic concurrency/timing assumptions;
