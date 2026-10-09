@@ -1,8 +1,8 @@
 # ITensor Spin Chains and Adaptive Spectra
 
 - **Status:** Current L101 production explicitly terminated with preserved checkpoints and provisional broader spectra pending Gonçalo review; L50 strict-cutoff/bond-cap run active; latest workflow/app and diagnostic snapshots published on feature branches
-- **Last updated:** 2026-10-08
-- **Last verified:** 2026-10-08 for current L101/L50 AiiDA and scheduler state, checkpoint inventory, diagnostic reconstructions and Git/deployment audit; L23 and older evidence retain their dated scope
+- **Last updated:** 2026-10-09
+- **Last verified:** 2026-10-09 for local threading benchmarks, isolated Daint benchmark launch and L50 continuation; October 8 diagnostic reconstructions and Git/deployment audit retain their dated scope
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md), [spin-polarized systems](spin-polarized-systems.md)
 
 This topic covers Julia/ITensor quantum spin-chain simulations, their Daint CPU
@@ -433,6 +433,76 @@ findings below were subsequently resolved by the preservation publication:**
   These checks validate the changed software and preserved artifacts, not
   L101 physical accuracy, current-upstream core readiness or PR merge readiness.
 
+### Checkpoint kernel benchmarks and L50 continuation (October 9)
+
+The test environment is Docker Linux aarch64 on the user's Apple M2 Mac,
+with eight visible CPU cores and 32 GB Docker RAM; the host has 64 GB.
+It is not native macOS Julia. The user offered twelve cores, but the initial
+comparison kept eight. Julia 1.12.6, ITensors 0.9.30 and ITensorMPS 0.4.1
+were used without installing/upgrading packages. A battery interruption
+stopped only the experimental controller; it resumed after the user found
+the charger.
+
+An isolated workflow worktree/branch `perf/single-task-kernels` contains the
+single-step benchmark and Python/Julia drivers. Scripts and compact measured
+results were committed and pushed through `42ab9b4`; deployment code is pinned
+to `1ad9c3a6e2f06d8a897ec989ef8a78a6e04d46ee`. No production engine or
+numerical inputs were changed. Evidence is under
+`results/kernel-benchmarks/2026-10-09-local-l23/` in the workflow repository.
+
+The shared physical fixture is the L23 central zz task 34 from source segment
+UUID `7b8e354b-f9b6-4ea7-b0bb-8d512a5ebb01`, at vector 306/326, maximum
+current bond 915, cutoff 1e-6 and no bond cap. Each configuration uses the
+same saved GS and recurrence vectors, one full warmup, and three repetitions
+of the identical existing apply/add/moment step. Fresh processes run
+sequentially. Strided threading is held at one; block-thread tests hold BLAS
+at one; BLAS tests disable block threading and use one Julia thread.
+
+Median kernel seconds: serial 6.476; block threads 2/4/8 = 4.694/4.009/3.429;
+BLAS threads 2/4/8 = 5.053/4.555/4.492. Eight block threads improve this
+sample by 1.888x versus serial and 1.369x versus the existing two-thread mode.
+Apply benefits more than addition. Candidate relative vector norm differences
+are at most 3.83e-15, using explicit MPS subtraction at cutoff 1e-14; maximum
+absolute moment difference is 1.67e-15. These are implementation-equivalence
+diagnostics, not final-spectrum error bounds or an independent physics
+reproduction. Load/compilation/writes are excluded from kernel medians.
+Archived results explicitly record the early missing script-hash metadata and
+the later metadata/warmup-option addition, with the measured kernel unchanged.
+
+**Hypothesis, not a measured result:** larger production bonds may benefit
+more from threading, depending on symmetry-block sizes and decomposition cost.
+L23 does not establish L50/L101 scaling or best whole-node task throughput.
+The user recognized the small-case thread comparison as previously explored;
+the new decisive experiment therefore uses a real large-bond checkpoint.
+
+The user authorized multiple tests on one Daint node. Isolated deployment
+`/ritom/scratch/cscs/cpi/goncalo/kernel_benchmark_20261009_1ad9c3a` was verified
+against its input checksum manifest. The benchmark reads the completed L50
+segment UUID `44ed04b9-1589-4781-ad8b-c81f83baef5c`, central task 226
+(state 2, site 26, zz), with its roughly 4.7 GB progress file. Fixture
+preparation on the compute node succeeded and reported actual maximum bond
+7737. One normal node is exclusively allocated;
+the test binds one process to eight cores and requests 128 GB memory and a
+12-hour maximum. Scheduler job 5015465 was verified RUNNING on October 9.
+Configurations run sequentially: existing block mode with two threads,
+eight block threads, eight BLAS threads, four block threads, then serial.
+Speedups use the two-thread reference. One real measured step per mode follows
+a small QN warmup of the same capped implementation. This initial diagnostic
+lacks repeat variability and may retain size-dependent first-use effects.
+Numerical comparisons are separate and can also be costly. Large-bond results
+were not yet available at this update; retrieve them before drawing conclusions.
+
+L101 parent UUID `442684f2-65b4-486b-8fbd-f9fdd31669a0` remains Killed.
+L50 segment UUID `44ed04b9-1589-4781-ad8b-c81f83baef5c` completed on Slurm
+and was successfully retrieved/parsed by AiiDA (exit 0). Its saved status was
+288/300 tasks and 211406/216000 aggregate recurrence units. AiiDA initially
+showed a stale scheduler check; its daemon/broker were healthy and a narrowly
+targeted supported play request was processed, after which retrieval and
+automatic continuation advanced. No global repair, state rewriting or daemon
+restart was performed. The new L50 segment UUID is
+`765c5da8-a151-42f6-8f12-ea01251b8a03`, scheduler job 5015469 verified RUNNING
+on two nodes; the parent/adaptive workchains remain active and unpaused.
+
 ## Failures and Superseded Approaches
 
 - **Superseded:** Earlier manually orchestrated L=101 runs and their scientific
@@ -495,6 +565,10 @@ special-casing one benchmark.
   same-GS corrected-moment reference.
 - Carry out the planned controlled same-Mac/shared-GS comparison. Do not claim
   matching seeds alone will guarantee identical spectra.
+- Retrieve the October 9 real large-bond Daint benchmark and compare apply,
+  addition and moment costs for two/eight block threads and BLAS threading.
+  Repeat promising configurations before changing production thread policy;
+  assess concurrent-worker memory and whole-node throughput separately.
 - Keep current L101 terminated pending Gonçalo review of the full-bandwidth cost,
   provisional 3 meV reconstruction, position-dependent kernel width and
   negative intensities. Preserve its distinct current GS and immutable
@@ -536,6 +610,11 @@ special-casing one benchmark.
 
 ## Update History
 
+- **2026-10-09:** Published isolated kernel benchmarks and local L23 timing/
+  equivalence evidence, recorded Docker Mac resources and battery-safe resume,
+  launched the real high-bond L50 test on Daint, and verified L50 retrieval and
+  automatic continuation while keeping L101 terminated. Large-bond performance
+  remains an open measurement.
 - **2026-10-08:** Recorded the distinct current L101 identity, expensive
   central-task tail, initial pause and explicit final termination; verified preserved checkpoints,
   small-chain filtering check and provisional 3 meV whole-chain reconstruction;
