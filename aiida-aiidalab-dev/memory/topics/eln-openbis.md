@@ -1,7 +1,8 @@
 # ELN and openBIS Integration
 
 - **Status:** Legacy production source remains preserved as v0.1.0; the maintained modern #128 -> #132 -> #133 series remains open draft. The shared CDXML renderer and creation/search code are installed for testing at the October 9 source below. Production pin/schema/round-trip and browser-rollout gates remain separate.
-- **Last updated:** 2026-10-09
+- **Last updated:** 2026-10-10
+- **CDXML verification:** 2026-10-10 for finite H retention, optional steric torsions, the canonical widget/component pins and installed test sources; earlier broad validation retains its dated scope.
 - **Latest verification scope:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-26 for the stable legacy release, exact refreshed PR heads/bases/draft state, merge regressions and dependency-test limitations. September 25 dev205/browser evidence below applies to its dated head, not automatically to the refreshed stack.
 - **Last verified:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-25 for draft nanotech-empa/aiidalab-openbis#133 and the installed app at `ded3d24`, its focused/full tests, dev205 end-to-end molecular creation test, preview scaling and live-manifest cache synchronization; 2026-09-23 for nanotech-empa/aiidalab-openbis#128 AQE 4/AQE 5 compatibility at `a923dd46`, nanotech-empa/aiidalab-openbis#132 divergence, export-UI order and startup profiling/validation, and the original CDXML reconstruction/search inventory; 2026-09-16/17 for live multi-root/large-upload evidence and dev cleanup receipts; earlier dated records below retain their original validation scope
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md)
@@ -1286,6 +1287,29 @@ The other chat has now pushed the CP2K unfolding #199 work and notified Sasha;
 its remaining CI/review/deployment gates are tracked in
 [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), not an indefinite “other chat
 still working” blocker.
+
+## Shared finite CDXML fix (2026-10-10)
+
+The shared widget pin in
+[nanotech-empa/aiidalab-openbis#133](https://github.com/nanotech-empa/aiidalab-openbis/pull/133)
+is now `8dcd4feb571eb42ba2277ae8e01ddfcb1ab3e4a0` from
+[nanotech-empa/aiidalab-widgets-empa#11](https://github.com/nanotech-empa/aiidalab-widgets-empa/pull/11),
+stacked on metadata-only nanotech-empa/aiidalab-widgets-empa#10. The openBIS head is
+`06ecbeea09acd0690b092c04b1e9aa0c7f08e0cd`, still open draft on the existing
+#132 base and installed for testing. The shared renderer API is unchanged.
+
+The new importer behavior preserves graph-required H in finite crowded
+drawings and offers optional rigid cyclic-block/methyl torsions. It does not
+extend the openBIS ASE-to-CDXML generator to nonplanar or periodic 3D graphs:
+that generator retains its separate planar C/H scope. Finite model preparation
+and molecular-concept structural identity remain separate operations.
+
+The two focused generated-sketch tests passed with the new widget. This
+session performed no live openBIS write or schema operation and did not rerun
+the previously recorded 313/98-test suites. Full numerical/chemical evidence,
+Surface integration heads and limitations are recorded in
+[the platform topic](aiida-aiidalab-platform.md#finite-cdxml-steric-relief-2026-10-10).
+No component/app PR was merged, and no release was published.
 
 ## Open Follow-Ups
 

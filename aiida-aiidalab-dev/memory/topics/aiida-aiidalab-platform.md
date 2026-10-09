@@ -1,7 +1,8 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-10-09
+- **Last updated:** 2026-10-10
+- **CDXML verification:** 2026-10-10 for finite H retention, optional steric torsions, the canonical widget/component pins and installed test sources; earlier broad validation retains its dated scope.
 - **Latest verification scope:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-30 additionally for the private PythTB app branch heads, MFH/Wannier UI and storage-design discussion; 2026-09-30 for Vibroscopy #187/#188 and released v1.2.9, the imported-archive Raman/result-summary validation, QE app #1596/#1454, Hubbard plugin #16, and reinstall #537/#542/Home #250 discussion state. Installed package revisions were checked separately from releases. Older environment/test observations below retain their dates; this memory update did not upgrade the runtime or perform a production deployment or memory soak.
 - **Last verified:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-30 for PythTB app GitHub heads/runtime and snapshot-reload feasibility; 2026-09-30 for Raman/plugin releases, imported-result fixes, local runtime revisions and related GitHub discussions; 2026-09-29 for XPS/AQE 5 runtime and GitHub state and full QeApp/result-model validation; 2026-09-28 for merged Home threading and QE progress-bar changes; 2026-09-25 for the short-lived/thread-confined AiiDA ORM rule, merged aiida-aiidalab-dev#43/#44 and synchronized validated installed skill; 2026-09-23 for the AQE 5 QE-app/EMPA migration, localhost support codes, integrated openBIS Python-3.12 branch, PRs nanotech-empa/aiidalab-openbis#128 and nanotech-empa/aiidalab-openbis#132, export-UI order and startup-performance validation; 2026-09-17 for Ritom configuration/isolated AiiDA registrations; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
@@ -1985,6 +1986,78 @@ was performed in this preview/recovery session.
 
 The shared renderer/search consumer state is documented in
 [ELN/openBIS](eln-openbis.md#shared-cdxml-renderer-and-recovered-component-stack-2026-10-09).
+
+## Finite CDXML steric relief (2026-10-10)
+
+A supplied finite `wenze.cdxml` exposed a distinct chemistry/geometry bug.
+The converter initially inferred the correct C50H32Br2 graph, including two
+CH3 groups, but Create model passed the finite molecule through the periodic
+trimming filter. That filter deleted eleven H with close unrelated-heavy-atom
+contacts, giving C50H21Br2 and changing one methyl to CH2. Cleanup enabled or
+disabled reproduced the same failure. The viewer separately inferred bonds
+from ASE natural cutoffs rather than the explicit CDXML graph.
+
+The user approved preserving every graph-required H and resolving finite
+crowding through rotations of rigid cyclic sp2 blocks about connecting single
+C-C bridges, with terminal methyl-H rotations preferred over block tilting.
+Finite models now bypass periodic trimming. The optional **Resolve steric
+contacts in 3D** control is off by default, requires bond-order hydrogenation,
+and is disabled for periodic input. The 2D sketch remains the preparation
+preview; Create model applies the optional 3D torsions. Turning it off restores
+the planar model. This is a starting conformer, not an energy minimum.
+
+The local deterministic search uses four starts and minimizes weighted squared
+rotations subject to a contact floor of 75% of summed ASE van der Waals radii,
+excluding bonded and 1-3 pairs. Methyl rotation penalty is 0.01 of block penalty.
+Ring coordinates, explicit bond lengths and local valence angles are retained;
+contacts never create bonds or remove atoms. Supported scope is finite
+C/H/halogen molecules, no encoded stereochemistry, and at most twelve supported
+rotations. Rigid-block clashes and unsupported cases are reported. This is a
+local overlap heuristic, not a guaranteed global minimum or a force field.
+Periodic topology/H ownership and fused-ring crowding without rotatable
+bridges remain separate follow-ups; the existing periodic trim is unchanged.
+
+The canonical implementation is
+[nanotech-empa/aiidalab-widgets-empa#11](https://github.com/nanotech-empa/aiidalab-widgets-empa/pull/11),
+open draft at `8dcd4feb571eb42ba2277ae8e01ddfcb1ab3e4a0`,
+`fix/cdxml-steric-hydrogens -> build/python312-aiida28-support`.
+nanotech-empa/aiidalab-widgets-empa#10 remains metadata-only. The current connected sources are:
+
+| Component | Verified head |
+| --- | --- |
+| Surface #327, canonical editor | `b81d1e799c2e97541afa58e894e8f92b4cbcab92` |
+| Surface #321, metadata only | `852ababcf5d060f6707f823ccb0ebda2c10791aa` |
+| Surface derived `integration/surfaces-v2.0.0a0` | `4fb4dfbb447ee885efddeb295e6c4183ceb0a1b4` |
+| openBIS #133 | `06ecbeea09acd0690b092c04b1e9aa0c7f08e0cd` |
+
+The downstream exact EMPA widget pins now consume #11. The Surface assembly
+was refreshed from the canonical editor and metadata commits; its existing
+backend/widgets-base pins, Python >=3.12/AiiDA >=2.8 target and alpha version
+were retained. The working instance installs the new widget, derived Surface
+assembly and openBIS head. No component/app PR was merged and no published
+alpha tag was moved. A notebook kernel already importing the older widget
+must be restarted to expose the new option.
+
+Verification: all 47 widget tests and changed-file pre-commit checks passed;
+GitHub CI passed Python 3.12 with exact AiiDA 2.8.0 and current AiiDA <3, and
+Python 3.13 with current AiiDA <3. Eight new cases cover H/methyl retention,
+rigid rings/angles, the viewer cutoff, scaling, toggles, periodic input and
+encoded stereochemistry. The supplied sketch with cleanup retains C50H32Br2,
+both CH3 groups and all H, reduces 81 heuristic contacts to zero, and gives
+zero extra geometric viewer bonds. Maximum bond-length/valence-angle changes
+are below 1e-10 angstrom / 1e-8 degree. Block rotations are about 51.4, 51.4
+and 56.5 degrees; one methyl rotates 60 degrees. Minimum unbonded C-C distance
+is about 2.477 angstrom. These numbers describe this starting conformer, not
+a relaxed reference.
+
+The actual Surface notebook passed with the new option and Store control
+enabled; that smoke test did not store a node. Extended XYZ round trip and
+the two focused openBIS generated-sketch tests passed. `pip check` and the
+pre/post app-discovery audits passed. No runtime upgrade, calculation or live
+openBIS write was performed. Local review artifacts are under
+`/home/jovyan/CDXML-tests/`, including `wenze-steric-3d.xyz`,
+`wenze-planar.xyz`, the cleaned sketch PNG and validation JSON. The research
+drawing is not committed as a public test fixture.
 
 ## Open Follow-Ups
 
