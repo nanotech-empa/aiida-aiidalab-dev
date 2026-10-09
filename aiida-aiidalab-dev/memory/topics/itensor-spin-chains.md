@@ -512,12 +512,36 @@ eight block threads, eight BLAS threads, four block threads, then serial.
 Speedups use the two-thread reference. One real measured step per mode follows
 a small QN warmup of the same capped implementation. This initial diagnostic
 lacks repeat variability and may retain size-dependent first-use effects.
-Numerical comparisons are separate and can also be costly. Large-bond results
-were not yet available at this update; retrieve them before drawing conclusions.
+Numerical comparisons are separate and can also be costly. At the initial
+launch update, no large-bond result was available; the partial results below
+supersede that pending state.
 The Julia-only driver completed its serial/two-block-thread/two-BLAS-thread
 synthetic smoke grid successfully (candidate vector differences at most
 1.22e-15) and started the real two-thread L50 step. The synthetic smoke timing
 is not production-performance evidence.
+
+**Partial results verified October 9, approximately 23:40 Europe/Rome:** two
+block threads completed the real step in 2165.198 seconds (36.09 minutes);
+eight completed in 1752.880 seconds (29.21 minutes), a 1.235x speedup or
+19.04% time reduction with four times the threads. Apply took
+1390.784/1059.631 seconds, addition 724.886/662.658 seconds, moments
+49.529/30.591 seconds (two/eight threads). Representative writes took about
+2.5 seconds. Addition benefits much less than apply and remains costly.
+The input is at vector 325/720; both outputs have max bond 7659 and maximum
+discarded weight 9.99896807434797e-9. Comparison reported zero relative vector
+norm residual and zero absolute moment residual; the vector comparison uses
+MPS subtraction with cutoff 1e-14, so this means no detected difference by
+that metric, not a bitwise-identity proof. The one-sample/small-warmup caveats
+remain. Different hardware and inputs mean the Mac L23 versus Daint L50
+speedup difference cannot be attributed solely to bond size.
+
+BLAS eight-thread mode was then RUNNING; four-block-thread and serial modes
+remained scheduled. Benchmark 5015465 and production L50 5015469 both remained
+RUNNING, with no benchmark stderr output. Compact partial evidence was
+committed and pushed as workflow commit `342cf3b`, under
+`results/kernel-benchmarks/2026-10-09-daint-l50/`; the large vectors remain
+in the isolated Daint results directory. Wait for the remaining modes and
+repeat promising cases before changing production thread policy.
 
 L101 parent UUID `442684f2-65b4-486b-8fbd-f9fdd31669a0` remains Killed.
 L50 segment UUID `44ed04b9-1589-4781-ad8b-c81f83baef5c` completed on Slurm
