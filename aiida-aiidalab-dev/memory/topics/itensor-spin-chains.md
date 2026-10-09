@@ -530,6 +530,19 @@ restart was performed. The new L50 segment UUID is
 `765c5da8-a151-42f6-8f12-ea01251b8a03`, scheduler job 5015469 verified RUNNING
 on two nodes; the parent/adaptive workchains remain active and unpaused.
 
+**October 9 shutdown handoff:** the user plans to switch off the Mac after
+the train trip and inspect the Daint benchmark on October 10. A local process
+check found no Julia or benchmark controller still running. Benchmark job
+5015465 and current L50 job 5015469 were both RUNNING on Slurm; they continue
+without the Mac or an open SSH connection. The standalone benchmark handles
+its remaining configurations and writes results remotely. L50's current
+segment also continues, but retrieval and submission of a later segment
+depend on the local AiiDA daemon and will wait while Docker is off. On return,
+start Docker, verify the daemon and SSH access, inspect both scheduler jobs
+and AiiDA states, then retrieve the benchmark outputs before interpreting
+thread scaling. Do not restart the benchmark merely because the local
+container was stopped, and do not resume L101.
+
 ## Failures and Superseded Approaches
 
 - **Superseded:** Earlier manually orchestrated L=101 runs and their scientific
