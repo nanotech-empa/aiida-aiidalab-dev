@@ -5,6 +5,7 @@
 - **Latest verification scope:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-30 additionally for the private PythTB app branch heads, MFH/Wannier UI and storage-design discussion; 2026-09-30 for Vibroscopy #187/#188 and released v1.2.9, the imported-archive Raman/result-summary validation, QE app #1596/#1454, Hubbard plugin #16, and reinstall #537/#542/Home #250 discussion state. Installed package revisions were checked separately from releases. Older environment/test observations below retain their dates; this memory update did not upgrade the runtime or perform a production deployment or memory soak.
 - **Last verified:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-30 for PythTB app GitHub heads/runtime and snapshot-reload feasibility; 2026-09-30 for Raman/plugin releases, imported-result fixes, local runtime revisions and related GitHub discussions; 2026-09-29 for XPS/AQE 5 runtime and GitHub state and full QeApp/result-model validation; 2026-09-28 for merged Home threading and QE progress-bar changes; 2026-09-25 for the short-lived/thread-confined AiiDA ORM rule, merged aiida-aiidalab-dev#43/#44 and synchronized validated installed skill; 2026-09-23 for the AQE 5 QE-app/EMPA migration, localhost support codes, integrated openBIS Python-3.12 branch, PRs nanotech-empa/aiidalab-openbis#128 and nanotech-empa/aiidalab-openbis#132, export-UI order and startup-performance validation; 2026-09-17 for Ritom configuration/isolated AiiDA registrations; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
+- **Upload/retrieval verification:** 2026-10-09 for aiida-core #7726/#7730/#7731/#7732 heads, draft/review state, CI and Ali's review-request comment; implementation and local test evidence are recorded below with their limits.
 
 ## Verified Runtime Baseline
 
@@ -115,6 +116,146 @@ first tested working version, and a reason for every upper bound. A dependency
 that merely resolves or happens to be installed is not sufficient evidence.
 
 ## Repository and PR Context
+
+### CalcJob upload and retrieval recovery (2026-10-09)
+
+**Ownership and diagnosis:** all three focused fixes belong to `aiida-core`;
+no plugin, GUI, dependency or setup companion change was required. Upstream
+development base was `237c763c23de4d1acac1ce71bc6863a8cd164248`, distinct from
+the installed reproduction runtime; latest release inspected was v2.9.3.
+[Issue #7721](https://github.com/aiidateam/aiida-core/issues/7721) reproduces an
+upload failure with valid arithmetic inputs: repeated attempts reuse
+`lost+found/<calculation UUID>`, eventually raising `FileExistsError` during
+backup even when the initial transfer fault has disappeared. Caching and
+invalid user input are not required for this failure.
+
+**Immediate upload fix:**
+[PR #7730](https://github.com/aiidateam/aiida-core/pull/7730), branch
+`fix/7721/upload-backup-collision`, head
+`d263b86cb5c9c1633670a949af330d48accce39c`, is open and ready for review.
+Four added production lines rename an existing backup with a random UUID4
+suffix before executing the existing backup/remove/re-upload sequence.
+Previous backups, including legacy nested trees, are preserved. This keeps
+the existing retry policy and transport APIs; backup retention is unbounded
+and repeated failures can still accumulate full copies of partial inputs.
+The PR is linked to close #7721 when merged.
+
+Local validation: 15 new regression cases plus 117 existing upload and
+copy/rename cases passed. The new cases use real presubmit, valid inputs,
+0/1/3/20 failures and an existing nested backup across LocalTransport,
+AsyncSSH and OpenSSH. Direct retry calls avoid assuming a particular engine
+retry limit, and every retained backup is checked. The baseline fails with
+the reported `FileExistsError`. Existing directory-copy semantics can nest
+under an existing target; same-parent nonempty-directory rename semantics
+were checked through all three transports. Applicable checks passed; mypy
+skips the two changed files under upstream's existing exclusions. Upstream
+CI checks are green at this verification. This small patch has no separate
+HPC, scheduler-execution or daemon-restart validation.
+
+**Review decision:** Giovanni's
+[reply](https://github.com/aiidateam/aiida-core/pull/7730#issuecomment-6081610657)
+considers the scope small enough for a patch, explicitly without reviewing
+the details. The user marked #7730 ready and selected Ali Khosravi
+(`@khsrali`) for technical review; the authorized
+[request](https://github.com/aiidateam/aiida-core/pull/7730#issuecomment-6082298000)
+was posted and verified. No formal reviewer assignment was possible because
+the author's upstream access lacks Triage/Write. Do not record the scope
+comment as a technical approval or the mention as an assigned review.
+
+**Broader upload design retained for later:**
+[draft #7726](https://github.com/aiidateam/aiida-core/pull/7726), branch
+`fix/7721/resumable-uploads`, remains unchanged at
+`a97c073facede9b4a3aae1e9d30825945cc05316`. It adds a persistent upload
+manifest, checksum verification, literal transfer operations and reuse of
+correct inputs. Giovanni's
+[feedback](https://github.com/aiidateam/aiida-core/pull/7726#issuecomment-6078949373)
+and the author's
+[agreement](https://github.com/aiidateam/aiida-core/pull/7726#issuecomment-6079738918)
+supersede using that larger design for the immediate collision fix; retain
+it as future-work evidence and revisit separately after AiiDA 3.0.
+
+Background validation belongs to #7726: 288 focused cases passed after
+repairing discovered executable-permission and multiple-wildcard-source
+compatibility regressions. A real isolated Daint CP2K 2024.3 CH4 geometry
+optimization recovered after six injected upload failures and manual process
+play. The completed input retained checksum/inode/mtime/mode and was uploaded
+once; the partial POTENTIAL was repaired, all seven checksums matched, and
+the same CalcJob/workdir completed with both parents successful. CalcJob UUID:
+`55c14862-215e-429e-9cc1-63d7dd7dbeac`; GeoOpt WorkChain UUID:
+`e934a141-f33f-4c4e-ac21-55aa4d828930`. The test retained the user's wrapper
+and thread setup and used controlled failure of its own transport, without
+editing the shared SSH key. It predates the final wildcard correction and
+does not validate #7730 or either retrieval patch. Screenshot/context evidence
+is [commit-pinned in the fork](https://github.com/cpignedoli/aiida-core/tree/06d8f7ebe2f99756b39600666a5086ba65ab4737),
+outside the core PR diff. Third-party transports, separate SSH data hosts,
+regenerated inputs and large-file performance remain review topics.
+
+**Permanent retrieval checkpoint fix:**
+[draft #7731](https://github.com/aiidateam/aiida-core/pull/7731), branch
+`fix/7729/retrieve-checkpoint`, head
+`484c7ff8999153d83d93a0d7b252e2f4eb0f2f85`, closes
+[issue #7729](https://github.com/aiidateam/aiida-core/issues/7729) when merged.
+Retrieval can save `PARSING` before the permanent output link and next
+checkpoint; restoring the preceding checkpoint skips retrieval and exits 100.
+The fix skips only when the output link exists, re-emits that node into the
+process output mapping, and otherwise repeats normal retrieval. Production
+diff is +6/-2 lines in one file, with 77 lines of tests. Real checkpoint
+replay covers before retrieval, after retrieval, after output persistence and
+after transition: two regressions fail on main, all four pass with the fix.
+Twenty-nine focused tests and applicable Ruff/mypy checks passed. Upstream
+CI, including coverage, is now green; the initial incomplete-upload Codecov
+failure is superseded by the completed result.
+
+**Temporary retrieval fix:**
+[draft #7732](https://github.com/aiidateam/aiida-core/pull/7732), branch
+`fix/retrieve-temporary-recovery`, head
+`f3355871cc582f7872a3c41c52c29af874231912`, depends on #7731 and is linked to
+close [#4783](https://github.com/aiidateam/aiida-core/issues/4783). Both PRs
+target upstream `main` because a fork branch cannot be used as an upstream
+base without upstream branch access; #7732 therefore includes the prerequisite
+until #7731 is merged. Its body links the incremental commit for review.
+That incremental change is +46/-29 production lines across three files and
+286 added test lines.
+
+A failed temporary directory download can leave stale input at the expected
+path while the successful retry nests the complete download one level deeper.
+Tests demonstrate an invalid partial file causing failure and a valid numeric
+prefix silently giving 123 instead of 123456789 to a parent WorkChain. The
+fix creates a fresh staging directory per attempt, removes failed/interrupted
+staging, re-downloads temporary files while preserving linked permanent output,
+and returns a parsing checkpoint to retrieval if its directory is gone.
+Explicit exit-code overrides survive that return. This uses existing retries
+and transfers without manifests/checksums/schema changes; it costs another
+download and needs remote files to remain available. Hard worker loss can
+leave orphan staging. Already sealed failures/wrong results are not repaired,
+and arbitrary corruption within an existing directory is not detected.
+
+Local combined validation passed 89 cases (32 new across both retrieval
+fixes and 57 existing), including 0/1/3/20 temporary failures through all
+three transports, parent results, exhausted retries followed by resume,
+interruption cleanup and saved-checkpoint recovery around parsing. Nine
+selected temporary regressions fail without this follow-up; two controls
+pass. Ruff and mypy passed. Checkpoints are real saved checkpoints, but the
+chosen worker-loss boundaries are modeled by discarding in-memory processes;
+temporary-storage loss removes test-owned directories. These are not forced
+daemon/HPC crash tests. Existing daemon-reset coverage was also run.
+
+**Current CI gate:** #7732 is still draft and not ready for review. Five
+upstream test jobs and the coverage checks are red. In the inspected
+[Python 3.10/PostgreSQL/RabbitMQ job](https://github.com/aiidateam/aiida-core/actions/runs/37938998562/job/113848239030),
+4272 cases passed and the worker crashed while running
+`test_temporary_retrieval_retries[20-123-local]`. The worker-crash cause and
+other failed-job logs need diagnosis; do not describe the upstream suite as
+passing or attribute all failures to coverage aggregation. No code was changed
+while collecting this memory update.
+
+**Isolation:** development execution used `uv run --no-sync`, the existing
+Python 3.12.11 ARM64 test environment, a fresh command-scoped `AIIDA_PATH`,
+and independent SQLite storage/broker state. SSH tests used disposable
+loopback authentication and process-local client wrappers. User profiles,
+live daemon, SSH configuration and running calculations were untouched;
+the live configuration hash remained unchanged. Keep the broader-upload,
+small-upload and retrieval validation evidence separate.
 
 ### Widgets-base and Python 3.12
 
@@ -1847,6 +1988,13 @@ The shared renderer/search consumer state is documented in
 
 ## Open Follow-Ups
 
+- Resolve #7732's upstream CI worker crash and remaining failed jobs before
+  promoting the temporary retrieval draft. Review/merge #7731 first, then
+  verify #7732's diff against current main. Await Ali's technical review of
+  #7730. Preserve #7726 for post-AiiDA-3.0 design work; its HPC evidence is
+  not validation of the small patches. Recheck the dated PR/CI state above
+  before any action and clean up worktrees only after verified merge/closure.
+
 - Review the recovered CDXML components (EMPA widgets #10; Surface #326/#327)
   in their declared canonical order. Resolve the legacy pre-commit backlog
   before landing/releasing; retain the scoped Python >=3.12/AiiDA >=2.8 decision
@@ -1940,6 +2088,13 @@ The shared renderer/search consumer state is documented in
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-10-09:** Imported upload collision #7730, Giovanni's scope feedback
+  and Ali's review request; retained #7726 as deferred future work with its
+  distinct 288-case/Daint evidence. Recorded #7731/#7732 checkpoint and
+  temporary-retrieval fixes, local 29/89-case results, green #7731 CI and
+  #7732's newly observed upstream worker crash as an open gate. No live core
+  installation or scientific calculation was changed by the memory update.
 
 - **2026-10-09:** Recorded the ten-structure CDXML importer, shared/live previews,
   planar cleanup and independent graphical bracket controls. Documented the
