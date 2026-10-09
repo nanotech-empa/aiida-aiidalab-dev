@@ -1,9 +1,9 @@
 # ELN and openBIS Integration
 
-- **Status:** Legacy production source preserved as `v0.1.0`; draft modern stack nanotech-empa/aiidalab-openbis#128 -> #132 -> #133 refreshed and pushed, with conflicts resolved. New heads are not claimed installed or production-deployed. Chatbot dependencies/full-suite completion, combined browser tests, production pin confirmation and schema rollout remain open.
-- **Last updated:** 2026-09-26
-- **Latest verification scope:** 2026-09-26 for the stable legacy release, exact refreshed PR heads/bases/draft state, merge regressions and dependency-test limitations. September 25 dev205/browser evidence below applies to its dated head, not automatically to the refreshed stack.
-- **Last verified:** 2026-09-25 for draft nanotech-empa/aiidalab-openbis#133 and the installed app at `ded3d24`, its focused/full tests, dev205 end-to-end molecular creation test, preview scaling and live-manifest cache synchronization; 2026-09-23 for nanotech-empa/aiidalab-openbis#128 AQE 4/AQE 5 compatibility at `a923dd46`, nanotech-empa/aiidalab-openbis#132 divergence, export-UI order and startup profiling/validation, and the original CDXML reconstruction/search inventory; 2026-09-16/17 for live multi-root/large-upload evidence and dev cleanup receipts; earlier dated records below retain their original validation scope
+- **Status:** Legacy production source remains preserved as v0.1.0; the maintained modern #128 -> #132 -> #133 series remains open draft. The shared CDXML renderer and creation/search code are installed for testing at the October 9 source below. Production pin/schema/round-trip and browser-rollout gates remain separate.
+- **Last updated:** 2026-10-09
+- **Latest verification scope:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-26 for the stable legacy release, exact refreshed PR heads/bases/draft state, merge regressions and dependency-test limitations. September 25 dev205/browser evidence below applies to its dated head, not automatically to the refreshed stack.
+- **Last verified:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-25 for draft nanotech-empa/aiidalab-openbis#133 and the installed app at `ded3d24`, its focused/full tests, dev205 end-to-end molecular creation test, preview scaling and live-manifest cache synchronization; 2026-09-23 for nanotech-empa/aiidalab-openbis#128 AQE 4/AQE 5 compatibility at `a923dd46`, nanotech-empa/aiidalab-openbis#132 divergence, export-UI order and startup profiling/validation, and the original CDXML reconstruction/search inventory; 2026-09-16/17 for live multi-root/large-upload evidence and dev cleanup receipts; earlier dated records below retain their original validation scope
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md)
 
 ## Repository Map
@@ -358,8 +358,8 @@ actual CDXML coordinates, bonds, radicals, and inward-facing brackets.
 Draft
 [`aiidalab-openbis#133`](https://github.com/nanotech-empa/aiidalab-openbis/pull/133)
 versions the structural-search and reviewed creation workflow on branch
-`feature/product-cxsmiles`, stacked on startup PR #132. Its verified and
-installed head is
+`feature/product-cxsmiles`, stacked on startup PR #132. Its September 25 verified and
+installed head was
 [`ded3d24`](https://github.com/nanotech-empa/aiidalab-openbis/commit/ded3d242f8d07b6b7d2a12f07de0fc0e625b02f0).
 The search implementation began in
 [`3e94b07`](https://github.com/nanotech-empa/aiidalab-openbis/commit/3e94b07),
@@ -492,6 +492,55 @@ if it is not installed, submission notebooks still start and simply omit the
 From openBIS importer. Both applications target Python 3.12 and pin the
 provenance-preserving widgets-base commit. Canonical notebooks alone are
 versioned; repository ignore rules protect numbered Jupyter/Appmode copies.
+
+### Shared CDXML renderer and recovered component stack (2026-10-09)
+
+This dated update supersedes earlier installed-head statements for structural
+search, while retaining their dev205 inventory and creation evidence.
+[nanotech-empa/aiidalab-openbis#133](https://github.com/nanotech-empa/aiidalab-openbis/pull/133)
+remains open draft, stacked on #132, at installed/tested source
+8d9e542b418be3f240bea6eabe8429ae51cb4d07. It was briefly marked ready during
+the premature-merge episode, then restored to draft; no openBIS PR was merged.
+The #128 -> #132 -> #133 canonical series remains intact.
+
+Surface and openBIS share aiidalab_widgets_empa.cdxml_rendering:
+render_cdxml_png renders original CDXML coordinates/topology, labels, charges,
+radicals, ring double bonds and inward square brackets, while set_png_widget
+preserves aspect ratio with a 300-pixel longest-side cap. Manual double-bond
+position overrides are respected; unspecified ring doubles are drawn inward.
+The renderer uses a local Figure/Agg rather than process-global pyplot.
+
+The API first appeared in EMPA widget commit
+c5aae9a6b62e0eb9233af230d737184b2d628be9. The current exact dependency is
+fa1c9429f886d20bfe1a37d3ef75ba6d21042ee2 from
+[nanotech-empa/aiidalab-widgets-empa#10](https://github.com/nanotech-empa/aiidalab-widgets-empa/pull/10),
+which retains the importer/renderer merged in #9 and explicitly declares the
+user-approved Python >=3.12/AiiDA >=2.8 component target. Published widget
+0.2.2 lacks these features; simply requiring >=0.2.2 is insufficient.
+The Surface editor consumer is now
+[nanotech-empa/aiidalab-empa-surfaces#327](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/327);
+premature #324 was reverted by #325. See the
+[platform topic](aiida-aiidalab-platform.md#cdxml-importer-editor-and-pr-recovery-2026-10-09)
+for the recovered source/alpha topology and scientific importer constraints.
+
+openBIS generation, query previews, exports and molecule-image sizing use
+the shared implementation. Generated and uploaded CDXML queries preview before
+search. Review-only bond suggestions are orange/dashed and excluded from ring
+inference; the final PNG is rendered from the exact exported/attached CDXML
+bytes without pending overlays. Switching to SMILES or an invalid upload
+clears the CDXML preview. Existing stored PNG datasets are not rewritten.
+
+Validation of the shared-renderer implementation passed 313 tests excluding
+the pre-existing watchdog collection failure, and 98 focused generation/
+creation/search/simulation-widget tests in the installed app. Coverage includes
+exported-PNG/CDXML agreement, query switching/malformed uploads, review overlays
+and both aspect-ratio examples (600x400 -> 300x200; 300x900 -> 100x300).
+The later fa1c942 dependency refresh changed widget metadata/CI rather than
+the renderer API; imports, installed constraints and pip check were verified.
+This session made no live openBIS object/schema changes and does not supersede
+the outstanding production CXSMILES/ChemDraw round-trip and first product-
+collection GNR test. The future Git-distributed descriptor cache remains a
+proposal, with a live openBIS authority check required for correctness.
 
 ### Null-parent export regression and UI selection order
 
@@ -1240,6 +1289,11 @@ still working” blocker.
 
 ## Open Follow-Ups
 
+- Keep openBIS #133 draft in its #128/#132/#133 series while reviewing the
+  shared widget #10 and recovered Surface #327 consumers. Replace the temporary
+  exact widget commit with an appropriate released floor only after the
+  renderer/importer API is actually released and tested.
+
 - Review and land draft aiidalab-openbis#133 after refreshing its stacked base
   as needed. Before production use, independently round-trip representative
   finite and periodic examples through ChemAxon/ChemDraw and plan the
@@ -1301,6 +1355,11 @@ still working” blocker.
   comments, logs, or living memory.
 
 ## Update History
+
+- **2026-10-09:** Recorded shared CDXML rendering and PNG/export agreement,
+  the new exact widget dependency, installed draft #133 head, recovered
+  Surface consumer and validation scope. Retained dated dev205 evidence,
+  production round-trip gates and the Git-cache proposal.
 
 - **2026-09-26:** Recorded stable legacy `v0.1.0`, its exact source and limited
   validation, Fabio's still-pending production pin, refreshed canonical
