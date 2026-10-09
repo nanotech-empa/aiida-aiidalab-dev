@@ -445,7 +445,8 @@ the charger.
 
 An isolated workflow worktree/branch `perf/single-task-kernels` contains the
 single-step benchmark and Python/Julia drivers. Scripts and compact measured
-results were committed and pushed through `42ab9b4`; deployment code is pinned
+results were committed and pushed through `1e785ee` (including host-power
+qualification); deployment code is pinned
 to `1ad9c3a6e2f06d8a897ec989ef8a78a6e04d46ee`. No production engine or
 numerical inputs were changed. Evidence is under
 `results/kernel-benchmarks/2026-10-09-local-l23/` in the workflow repository.
@@ -468,12 +469,34 @@ diagnostics, not final-spectrum error bounds or an independent physics
 reproduction. Load/compilation/writes are excluded from kernel medians.
 Archived results explicitly record the early missing script-hash metadata and
 the later metadata/warmup-option addition, with the measured kernel unchanged.
+Host power mode/background load across the battery/charger transition were
+not independently recorded; keep the local timing comparison preliminary.
 
 **Hypothesis, not a measured result:** larger production bonds may benefit
 more from threading, depending on symmetry-block sizes and decomposition cost.
 L23 does not establish L50/L101 scaling or best whole-node task throughput.
 The user recognized the small-case thread comparison as previously explored;
 the new decisive experiment therefore uses a real large-bond checkpoint.
+
+Code inspection of installed NDTensors 0.4.28 found that block-sparse
+contractions select threaded algorithms, while block-sparse `eigen` and `svd`
+iterate over blocks sequentially in `src/blocksparse/linearalgebra.jl`.
+Therefore increasing Julia block threads does not itself parallelize the
+sequence of block decompositions. BLAS threading may benefit their dense
+kernels; this is why both modes are measured. Do not generalize this finding
+to uninspected future library versions or claim eigendecomposition is the
+measured dominant cost before profiling it separately.
+
+The versioned `remote/engine/ITensor_libs/SpectralFunction.jl` function
+`proj_highE` constructs a global MPS Krylov basis with repeated `apply(H, k)`
+inside every site of every sweep, then performs global MPS Gram-Schmidt and
+projection. This matches the inspected Gonçalo source snapshot. **Open
+scientific review:** compare that construction and its cost with the local
+effective-space energy truncation discussed in section III.B of
+[Holzner et al.](https://arxiv.org/html/1101.5895v1#S3.SS2). A narrower requested
+energy interval alone does not establish a cheaper valid recurrence; the
+current filtering implementation may erase the gain. No production filtering
+or energy-window change was made.
 
 The user authorized multiple tests on one Daint node. Isolated deployment
 `/ritom/scratch/cscs/cpi/goncalo/kernel_benchmark_20261009_1ad9c3a` was verified
@@ -491,6 +514,10 @@ a small QN warmup of the same capped implementation. This initial diagnostic
 lacks repeat variability and may retain size-dependent first-use effects.
 Numerical comparisons are separate and can also be costly. Large-bond results
 were not yet available at this update; retrieve them before drawing conclusions.
+The Julia-only driver completed its serial/two-block-thread/two-BLAS-thread
+synthetic smoke grid successfully (candidate vector differences at most
+1.22e-15) and started the real two-thread L50 step. The synthetic smoke timing
+is not production-performance evidence.
 
 L101 parent UUID `442684f2-65b4-486b-8fbd-f9fdd31669a0` remains Killed.
 L50 segment UUID `44ed04b9-1589-4781-ad8b-c81f83baef5c` completed on Slurm
