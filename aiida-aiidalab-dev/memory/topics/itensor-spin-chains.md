@@ -628,6 +628,15 @@ isolated/concurrent/repeated-baseline results and Slurm accounting, verify
 affinities and variability, then prepare any production policy change through
 supported continuation inputs rather than rewriting stored inputs.
 
+The concurrent smoke subsequently passed: six CPU-affinity sets were disjoint
+(`0-7`, `8-15`, `16-23`, `24-31`, `32-39`, `40-47`), all moment residuals
+against the isolated smoke were zero, and the sampled full-vector comparison
+reported zero residual. The first full physical BLAS-8 warmup then started.
+The smoke's subsecond throughput is not performance evidence. Production
+worker host headers independently confirmed six ranks on each of the two
+current L50 nodes; this was not inferred just from the ten-process-per-node
+allocation ceiling.
+
 ## Failures and Superseded Approaches
 
 - **Superseded:** Earlier manually orchestrated L=101 runs and their scientific
