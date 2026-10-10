@@ -1,8 +1,8 @@
 # ITensor Spin Chains and Adaptive Spectra
 
 - **Status:** Current L101 production explicitly terminated with preserved checkpoints and provisional broader spectra pending Gonçalo review; L50 strict-cutoff/bond-cap run active; latest workflow/app and diagnostic snapshots published on feature branches
-- **Last updated:** 2026-10-09
-- **Last verified:** 2026-10-09 for local threading benchmarks, isolated Daint benchmark launch and L50 continuation; October 8 diagnostic reconstructions and Git/deployment audit retain their dated scope
+- **Last updated:** 2026-10-10
+- **Last verified:** 2026-10-10 for L50 production progress, the completed Daint kernel grid and repeated/concurrent confirmation launch; earlier audits and reconstructions retain their dated scope
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md), [spin-polarized systems](spin-polarized-systems.md)
 
 This topic covers Julia/ITensor quantum spin-chain simulations, their Daint CPU
@@ -567,6 +567,67 @@ and AiiDA states, then retrieve the benchmark outputs before interpreting
 thread scaling. Do not restart the benchmark merely because the local
 container was stopped, and do not resume L101.
 
+### Completed BLAS result and repeated/concurrent confirmation (October 10)
+
+Initial benchmark job 5015465 completed with Slurm exit 0:0 at 02:08:33
+Europe/Rome, after 3:59:44 elapsed. This supersedes the October 9 pending
+BLAS/remaining-mode state. All five configurations and comparisons completed,
+with empty benchmark stderr. Kernel seconds on the same saved L50 step:
+block 2 = 2165.198; block 8 = 1752.880; **BLAS 8 = 611.495**; block 4 =
+2000.959; serial = 3231.187. BLAS 8 (one Julia thread, Strided one, threaded
+blocks disabled) is fastest among these tested modes: **3.541x** versus the
+existing block-2 mode, 71.76% less kernel time. Apply drops from
+1390.784 to 431.492 seconds and addition from 724.886 to 167.573 seconds.
+BLAS relative vector residual is 5.804e-15 and absolute moment residual
+1.998e-15; all outputs have max bond 7659. The one-real-step/small-warmup
+limitation remains: this is promising implementation evidence, not an
+established production speedup or final spectral error bound. Slurm reported
+MaxRSS 38957.50M for the benchmark driver step; do not multiply this into an
+accepted concurrent-memory budget without measuring. Complete compact evidence
+was pushed as workflow commit `4961287`, under
+`results/kernel-benchmarks/2026-10-10-daint-l50-complete/`.
+
+L50 parent/adaptive workchains remained active and unpaused at approximately
+08:09 Europe/Rome. Current segment UUID
+`765c5da8-a151-42f6-8f12-ea01251b8a03`, job 5015469, was RUNNING on two
+nodes after about ten hours. The live saved status was 288/300 completed
+tasks and 211480/216000 aggregate checkpoint units. Latest worker logs showed
+the twelve central tasks at 337–358/720, with last iterations taking 43–55
+minutes. Checkpoint aggregates can lag the log's completed iterations; do not
+equate a fixed completed-task count with no progress. Some tasks now reach
+cap 8000; an observed discarded weight 1.4856580910430146e-8 exceeds the
+requested 1e-8 cutoff, documenting that the cap can relax the truncation
+target. This is not an estimate of final spectral error. Worker stderr files
+were empty. Production still uses block-2 mode; no runtime/input changes
+were made in response to the benchmark.
+
+The user explicitly requested proceeding because these tests are important.
+Workflow commit `558e1df497605d1a8fe8d15695818ef18dfc5955` adds full physical
+warmup, three repetitions of the same saved step for isolated BLAS 8 and
+block 2, and six simultaneous BLAS 8 replicas with two repetitions each.
+This tests contention at the six-active-workers-per-node scale of the current
+L50 tail. Replicas share the same checkpoint; this is not the heterogeneous
+production channel/state mix and does not advance the recurrence. A readiness
+barrier releases measurement after all workers finish full warmup. Metadata
+records CPU affinity, per-process peak RSS before final result export,
+measurement wall windows and separate kernel timers. All workers' moments
+are compared; workers 1/6 receive full vector comparisons. Comparisons may
+use BLAS 8, recorded explicitly, with the same subtraction formula/cutoff.
+
+Isolated deployment
+`/ritom/scratch/cscs/cpi/goncalo/kernel_confirm_20261010_558e1df` was verified
+against code checksums and both original input fixture hashes. Confirmation
+job **5019606** was submitted and verified RUNNING. It requests one normal
+node, six tasks x eight CPU cores, 384 GB memory and an eight-hour maximum;
+each step requests 64 GB. This conservative measurement allocation is not a
+production memory recommendation. Small concurrent smoke checks precede
+physical timing; the initial six steps were observed running simultaneously
+with eight CPUs and 64 GB each, no GPU request. No packages were installed,
+no local Mac kernels launched and no production workchains modified. Retrieve
+isolated/concurrent/repeated-baseline results and Slurm accounting, verify
+affinities and variability, then prepare any production policy change through
+supported continuation inputs rather than rewriting stored inputs.
+
 ## Failures and Superseded Approaches
 
 - **Superseded:** Earlier manually orchestrated L=101 runs and their scientific
@@ -629,10 +690,10 @@ special-casing one benchmark.
   same-GS corrected-moment reference.
 - Carry out the planned controlled same-Mac/shared-GS comparison. Do not claim
   matching seeds alone will guarantee identical spectra.
-- Retrieve the October 9 real large-bond Daint benchmark and compare apply,
-  addition and moment costs for two/eight block threads and BLAS threading.
-  Repeat promising configurations before changing production thread policy;
-  assess concurrent-worker memory and whole-node throughput separately.
+- The initial large-bond grid is complete and BLAS 8 is the promising mode.
+  Retrieve the October 10 full-warmup repetition and six-worker confirmation,
+  inspect memory and throughput, then validate the production case mix before
+  changing thread policy through supported continuation inputs.
 - Keep current L101 terminated pending Gonçalo review of the full-bandwidth cost,
   provisional 3 meV reconstruction, position-dependent kernel width and
   negative intensities. Preserve its distinct current GS and immutable
@@ -674,6 +735,10 @@ special-casing one benchmark.
 
 ## Update History
 
+- **2026-10-10:** Retrieved and published the completed five-mode Daint
+  comparison (BLAS 8 about 3.54x faster on the saved L50 step), verified
+  continued slow L50 progress and binding-cap diagnostics, and launched
+  user-authorized repeated/full-warmup and six-worker contention confirmation.
 - **2026-10-09:** Published isolated kernel benchmarks and local L23 timing/
   equivalence evidence, recorded Docker Mac resources and battery-safe resume,
   launched the real high-bond L50 test on Daint, and verified L50 retrieval and
