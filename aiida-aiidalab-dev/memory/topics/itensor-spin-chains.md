@@ -2,7 +2,7 @@
 
 - **Status:** Current L101 production explicitly terminated with preserved checkpoints and provisional broader spectra pending Gonçalo review; L50 strict-cutoff/bond-cap run active; latest workflow/app and diagnostic snapshots published on feature branches
 - **Last updated:** 2026-10-10
-- **Last verified:** 2026-10-10 for L50 production progress, the completed Daint kernel grid and repeated/concurrent confirmation launch; earlier audits and reconstructions retain their dated scope
+- **Last verified:** 2026-10-10 for L50 production progress, the completed Daint kernel grid, repeated/concurrent confirmation launch and cumulative L101 site timers; earlier audits and reconstructions retain their dated scope
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md), [spin-polarized systems](spin-polarized-systems.md)
 
 This topic covers Julia/ITensor quantum spin-chain simulations, their Daint CPU
@@ -636,6 +636,47 @@ The smoke's subsecond throughput is not performance evidence. Production
 worker host headers independently confirmed six ranks on each of the two
 current L50 nodes; this was not inferred just from the ten-process-per-node
 allocation ceiling.
+
+### Cumulative L101 solved-task times at selected sites (October 10)
+
+At the user's request, examined sites 1/10/20/30 in the preserved current L101
+snapshot, not a different historical GS. All 36 task outputs (three states x
+three channels per site) are complete at 1474 vectors, block-sparse mode with
+two Julia threads, GS hash
+`af0ca9dd645a1884c3eee6351f2f92c83f25aed098bf62b19fdd3f28cddbb16b`.
+**Timing pitfall:** final `task_seconds` records only the last task invocation,
+not cumulative time through restarts; one site-10 task shows about 138 seconds
+in that field but about 14 hours of recorded cumulative work.
+
+Reconstruction followed immutable resume ancestry from latest complete segment
+UUID `4b4117de-7c29-4a5b-a1fe-78f438c854eb` to initial segment UUID
+`f33f136d-12b5-4e9c-9477-f0331be45c16`, selected the manifests for these
+task IDs, and parsed 114 invocations. Final logged timers match all 36 final
+JLD2 metadata records; identities, shared GS, target and resumed checkpoint
+bounds were verified. A single-task worker terminal elapsed timer is used
+when present; a completed task invocation otherwise uses its task timer.
+Interrupted invocations lacking a terminal timer use last logged recurrence
+elapsed, giving a lower bound. Queue/startup outside the worker timer are
+excluded and replayed work after interruption is included.
+
+Mean recorded active hours per task, min–max across nine tasks:
+site 1 **1.693 (1.418–2.132)**; site 10 **13.045 (7.794–17.822)**;
+site 20 **19.570 (11.785–27.477)**; site 30 **21.718 (13.050–31.012)**.
+All site-1/10 invocations have terminal timers. Four tasks each at sites
+20/30 have interrupted invocations with incomplete timing; consequently
+those means and ranges may understate true active runtime. These are worker
+wall times, not CPU-core-hour totals or end-to-end queued completion times.
+Changing worker counts and node loads across the history, retries and lower
+bounds prevent interpreting them as a pure site-position scaling law or
+predicting BLAS8 timings from them.
+
+Per-state/channel CSV, raw scalar metadata, ancestry, contributing invocation
+records and reproducible extraction scripts were pushed through workflow
+commit `ac83567`, in `results/L101/2026-10-10-site-timings/`. No MPS vectors
+were loaded or scientific nodes changed; L101 remains Killed. Historical
+interrupted attempts sometimes replayed unsaved iterations; that is counted as
+consumed work and is not evidence that the current intentional safe-stop path
+fails to save progress.
 
 ## Failures and Superseded Approaches
 
