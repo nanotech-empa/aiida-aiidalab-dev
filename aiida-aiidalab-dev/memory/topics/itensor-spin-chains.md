@@ -1,8 +1,8 @@
 # ITensor Spin Chains and Adaptive Spectra
 
 - **Status:** Current L101 production explicitly terminated with preserved checkpoints and provisional broader spectra pending Gonçalo review; L50 strict-cutoff/bond-cap run active; latest workflow/app and diagnostic snapshots published on feature branches
-- **Last updated:** 2026-10-10
-- **Last verified:** 2026-10-10 for L50 production progress, the completed Daint kernel grid, repeated/concurrent confirmation launch and cumulative L101 site timers; earlier audits and reconstructions retain their dated scope
+- **Last updated:** 2026-10-11
+- **Last verified:** 2026-10-11 for L50 OOM/retry and completed repeated/concurrent kernel confirmation; October 10 for cumulative L101 site timers; earlier audits and reconstructions retain their dated scope
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md), [spin-polarized systems](spin-polarized-systems.md)
 
 This topic covers Julia/ITensor quantum spin-chain simulations, their Daint CPU
@@ -637,6 +637,52 @@ worker host headers independently confirmed six ranks on each of the two
 current L50 nodes; this was not inferred just from the ten-process-per-node
 allocation ceiling.
 
+### Completed confirmation and ineffective first OOM backoff (October 11)
+
+Supersedes the pending confirmation state above: job 5019606 completed with
+Slurm exit 0:0, elapsed 4:08:32. Three full-warmup repetitions of the same
+saved L50 recurrence step gave block-2 median 2166.436 s and BLAS-8 median
+599.768 s: **3.612x**. Relative vector residual was 5.742e-15 and absolute
+moment residual 1.998e-15. Six simultaneous BLAS-8 replicas had disjoint
+CPU affinities and worker medians 774.295–802.467 s (1.291–1.338x slowdown
+versus isolated). Moments matched exactly for all six; sampled full-vector
+comparisons of workers 1 and 6 also matched exactly. Measurement-window
+throughput including GC and representative writes was 26.805 steps/hour,
+74.99% of ideal independent-worker throughput. Identical replicas and repeated
+saved steps do not validate the heterogeneous case mix, advancing recurrence,
+or final spectra. Per-worker pre-export VmHWM was about 41.8–42.1 GiB;
+summing individual peaks is not simultaneous node memory. The benchmark used
+384 GiB and does not validate six workers within production's 256 GiB.
+Compact evidence, logs, source/fixture manifests and Slurm accounting are in
+workflow branch `perf/single-task-kernels`,
+`results/kernel-benchmarks/2026-10-11-daint-l50-confirmation/`.
+Production remains block-2; no stored scientific inputs were modified.
+
+L50 adaptive UUID `db9ae06e-6246-4b65-a611-d58d7a42e264` retained 288/300
+completed tasks and 211707/216000 aggregate vectors after segment UUID
+`038f41d4-c064-429d-8901-bbb739769684`, job 5024541, failed with explicit
+Slurm step **OUT_OF_MEMORY**. Allocation elapsed 32:58; step elapsed 31:53.
+MaxRSS 47447808K describes the maximum task, not aggregate node usage.
+AiiDA CalcJob exit 0 reflects parsed checkpoint/diagnostics, not successful
+Slurm execution. The adaptive workchain paused for inspection, applied
+resource backoff 10 to 7 processes/node, then was externally resumed on
+October 11 at 10:20 UTC. We did not play or modify it in this diagnosis.
+New segment UUID `28e6e0e8-f0cc-4f51-ac4f-e7bead6f3e13`, job 5028063,
+was RUNNING when inspected at about 10:28 UTC; adaptive workchain unpaused.
+
+**Verified resource-policy defect:** the first backoff lowers the nominal
+processes-per-node capacity but leaves 12 workers on 2 nodes. Actual host
+headers show six workers per node in both attempts, with unchanged 262144 MiB
+(256 GiB) per-node RAM. Therefore that retry does not reduce actual memory
+pressure by spreading workers. A 4-process/node ceiling would yield 3 nodes,
+4 workers/node; this is a proposed mitigation, not an applied or validated
+change. The workflow currently derives backoff from nominal capacity rather
+than actual worker density. Fix the policy with a regression case for this
+12-worker/2-node layout, and use supported continuation inputs for any
+resource change; do not rewrite immutable nodes or silently alter physics.
+The compact OOM script, stderr and saved status are archived beside the
+confirmation results. L101 remains terminated.
+
 ### Cumulative L101 solved-task times at selected sites (October 10)
 
 At the user's request, examined sites 1/10/20/30 in the preserved current L101
@@ -740,10 +786,14 @@ special-casing one benchmark.
   same-GS corrected-moment reference.
 - Carry out the planned controlled same-Mac/shared-GS comparison. Do not claim
   matching seeds alone will guarantee identical spectra.
-- The initial large-bond grid is complete and BLAS 8 is the promising mode.
-  Retrieve the October 10 full-warmup repetition and six-worker confirmation,
-  inspect memory and throughput, then validate the production case mix before
-  changing thread policy through supported continuation inputs.
+- Both large-bond grid and full-warmup/six-worker confirmation are complete.
+  BLAS 8 is about 3.61x faster in the repeated saved-step test; validate the
+  production case mix and memory budget before changing thread policy through
+  supported continuation inputs.
+- Fix the ineffective first L50 OOM backoff: lowering nominal capacity from
+  10 to 7 left the same six active workers/node and 256 GiB RAM. Preserve the
+  288 completed tasks and checkpoints; reduce actual density in a supported
+  continuation rather than treating the current retry as memory-safe.
 - Keep current L101 terminated pending Gonçalo review of the full-bandwidth cost,
   provisional 3 meV reconstruction, position-dependent kernel width and
   negative intensities. Preserve its distinct current GS and immutable
@@ -785,6 +835,10 @@ special-casing one benchmark.
 
 ## Update History
 
+- **2026-10-11:** Retrieved complete full-warmup and six-worker confirmation
+  (BLAS 8 about 3.61x), archived compact evidence and accounting, confirmed
+  L50 Slurm OOM with retained checkpoints and an active retry, and diagnosed
+  nominal backoff that does not reduce actual worker density.
 - **2026-10-10:** Retrieved and published the completed five-mode Daint
   comparison (BLAS 8 about 3.54x faster on the saved L50 step), verified
   continued slow L50 progress and binding-cap diagnostics, and launched
