@@ -128,6 +128,26 @@ with no conflicts is not evidence that the intended implementation survived.
 Keep the original PRs available until the consolidated diff and live behavior
 are reviewed.
 
+### Parent updates and complete-stack evidence
+
+A stacked PR's base branch can advance after its child was prepared. Inspect
+the current parent-head ancestry and the actual test files at the child tip;
+propagate missing parent fixes/tests before treating tip CI as validation of
+the complete series. Do not sum overlapping test counts or assume that tests
+reported on an earlier slice still run at the final head.
+
+For release cleanup, carry current default-branch CI and formatting policy
+through the maintained components instead of restoring obsolete tooling from
+an old feature snapshot. Inspect failing-job timestamps and logs: a result
+from before a merged CI prerequisite is stale evidence, not proof that the
+feature's runtime tests fail. Rerun after the prerequisite is incorporated.
+
+Compare the derived preview with its canonical components. If a runtime fix
+or regression test exists only in the assembly, assign it to the component
+that owns the behavior before release. Close a superseded umbrella PR only
+after checking its residual unique changes; preserve active work from other
+sessions even when it currently has no PR.
+
 ## Commits
 
 When preserving legacy production before modernizing the default branch, tag

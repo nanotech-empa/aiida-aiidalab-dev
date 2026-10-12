@@ -1,8 +1,8 @@
 # CP2K SPM Tools and Skewed Cells
 
 - **Status:** NumPy 2 support merged; skewed-cell implementation and viewer remain open
-- **Last updated:** 2026-08-14
-- **Last verified:** 2026-08-14
+- **Last updated:** 2026-10-12
+- **Last verified:** 2026-10-11/12 for CP2K #230/#231/#232 and the skewed-tools/viewer PR state; mathematical and real-run evidence below retains its original dates.
 - **Related topics:** [platform](aiida-aiidalab-platform.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [spin systems](spin-polarized-systems.md)
 
 ## Repository and PR State
@@ -211,6 +211,30 @@ is temporary and commit-pinned while the constituent SPM, parser, workflow, and
 viewer PRs remain independently reviewable. The full release/install contract
 and remaining pinned repositories are recorded in the platform topic.
 
+## October 11/12 parser and release audit
+
+[aiida-cp2k#232](https://github.com/aiidateam/aiida-cp2k/pull/232) merged
+September 24 as `e5b0f509446fa93c2023bfeda78cf0a6ce1549d0`; CI restoration is
+no longer an unmerged prerequisite. Optional-output-tools
+[#231](https://github.com/aiidateam/aiida-cp2k/pull/231) remains open/mergeable
+at `02ab68f61aa64af55c00f4f105ef6d689e2bb487`, review-required. Its red result
+is the August run with deprecated cache actions and unresolved Sphinx links;
+refresh current main and rerun before evaluating parser health. Latest
+published CP2K plugin remains v2.1.1 at the October 11 release check.
+
+OT/unoccupied-gap [#230](https://github.com/aiidateam/aiida-cp2k/pull/230) is
+open at `d51a715ae6ee627e9864f124909015e4ee6987f1`, with green historical
+checks but conflicts against current main and review required. Preserve
+printed CP2K gaps versus separately named electron-count gaps and test
+RKS/UKS, OT unoccupied states, smearing and legacy outputs while refreshing it.
+Do not carry its older incidental CI fixes over the current main configuration.
+
+SPM #21 remains open against the merged NumPy-2 branch; Surface #300 remains
+the draft skewed-map consumer, and #322 adds lifecycle changes to the same
+plotter area. Coordinate their full diffs and regressions before release.
+The [platform audit](aiida-aiidalab-platform.md#surface-release-and-component-cleanup-audit-2026-10-1112)
+is a proposed action path, not new numerical validation or deployment.
+
 ## Open Follow-Ups
 
 - Rebase/retarget PR #21 onto current `main` and re-run its orthogonal and skewed
@@ -231,6 +255,10 @@ and remaining pinned repositories are recorded in the platform topic.
   repositories.
 
 ## Update History
+
+- **2026-10-12:** Recorded merged CP2K #232, stale #231 CI, #230 conflicts
+  despite historical green checks, and the coupled SPM/Surface review path.
+  Kept earlier scientific validation explicitly dated.
 
 - **2026-08-15:** Cross-linked the validated ARM64 localhost CP2K/SPM bootstrap and its MPI, data-directory, and relocated-PMIx findings.
 

@@ -52,15 +52,40 @@
 - A review UI should let the user add or remove a selected bond and set or
   clear radical electrons. Re-run the valence solver after every edit and
   disable export while the edited graph has no valid valence assignment.
+- When importing an existing CDXML, its typed chemical graph is authoritative:
+  preserve elements, labelled/explicit H, charge, isotope, radicals and directed
+  dative bonds. Validate chemistry before constructing coordinates; proximity
+  must not add an absent bond or delete a required H. The agreed EMPA importer
+  interprets single N/O-metal lines as coordination with a visible warning and
+  source record, and never infers metal hydrides. Unsupported chemistry needs
+  diagnostics rather than carbon substitution or a plausible partial model.
 - CDXML should omit explicit hydrogen nodes when the intended drawing uses
   implicit hydrogens, while preserving their counts in the atom attributes
   used for chemical interpretation. For a periodic drawing, encode the repeat
   unit and crossing bonds explicitly and make the two bracket lips face the
   enclosed repeat unit.
 - Regularize the two-dimensional drawing independently of the optimized ASE
-  coordinates: target a common bond length and regular-polygon ring angles,
-  keep the periodic quotient graph fixed, and retain a light anchor to the
-  projected geometry so the recognizable topology is not arbitrarily flipped.
+  coordinates. Normalize arbitrary drawing units before applying physical
+  bond-length limits; preserve the complete planar embedding, including fused
+  rings. A pentagon between hexagons need not have equal angles. Fit the graph
+  globally rather than independently forcing every ring into a regular polygon,
+  and retain a light positional anchor so the topology is not arbitrarily flipped.
+- Brackets are graphical guides, not a direct measure of the cell vector.
+  Determine repeat membership and equivalences from all crossing bonds and
+  annotated inner/repeat atoms. If the evidence is ambiguous, ask the user to
+  select two equivalent sites in adjacent cells and validate the other crossings.
+  Cleanup must preserve those equivalences and each H's parent ownership.
+  Boundary resonance alignment must preserve per-site valence/H constraints;
+  do not invent bonds or remove H to make an inconsistent repeat close.
+- Preserve graph-required H in finite crowding too. Optional steric torsions
+  construct a starting conformer within their documented scope; they are not
+  energy optimization or proof of a global minimum. Preserve encoded stereo
+  information and do not present an unconstrained model as its reconstructed
+  stereoisomer. Calculation charge and spin remain explicit user inputs.
+- Store reviewed imports with immutable original/reviewed CDXML documents and
+  source/generation settings linked to the new structure. Recording reviewed
+  coordinates is provenance, not an energy calculation; do not retrofit old
+  stored nodes. Source mappings/hashes should distinguish later manual edits.
 - Duplicate search must compare normalized chemical graphs rather than CDXML
   coordinates, atom IDs, bracket orientation, or the number of displayed
   cells. Keep periodic and finite representations in separate search classes
@@ -76,6 +101,8 @@
   indexing to the intended instance, retain per-record parse errors, suppress
   noisy third-party logs during bulk parsing, and render the submitted CDXML
   coordinates for the query preview rather than an internal periodic cover.
+  Reuse the shared typed graph/repeat reader in importer, PNG and search paths;
+  version and invalidate descriptor caches when chemical interpretation changes.
 - Treat openBIS as authoritative when a structural-search index is cached per
   AiiDAlab instance. Before each user-initiated search, compare a lightweight
   live manifest covering object identifiers, relevant structural properties,
