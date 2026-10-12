@@ -1,7 +1,8 @@
 # ELN and openBIS Integration
 
-- **Status:** Legacy production source remains preserved as v0.1.0; the maintained modern #128 -> #132 -> #133 series remains open draft. The shared CDXML renderer and creation/search code are installed for testing at the October 9 source below. Production pin/schema/round-trip and browser-rollout gates remain separate.
-- **Last updated:** 2026-10-09
+- **Status:** Legacy production source remains preserved as v0.1.0; the maintained modern #128 -> #132 -> #133 series remains open draft. The shared CDXML graph/renderer/search consumer is installed for testing at the October 11 source below. Production pin/schema/round-trip and browser-rollout gates remain separate.
+- **Last updated:** 2026-10-12
+- **CDXML verification:** 2026-10-12 for current PR/pin and installed-source state; the affected consumer and integrated notebook tests were performed October 11. Earlier live-openBIS/browser evidence retains its dated scope.
 - **Latest verification scope:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-26 for the stable legacy release, exact refreshed PR heads/bases/draft state, merge regressions and dependency-test limitations. September 25 dev205/browser evidence below applies to its dated head, not automatically to the refreshed stack.
 - **Last verified:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-25 for draft nanotech-empa/aiidalab-openbis#133 and the installed app at `ded3d24`, its focused/full tests, dev205 end-to-end molecular creation test, preview scaling and live-manifest cache synchronization; 2026-09-23 for nanotech-empa/aiidalab-openbis#128 AQE 4/AQE 5 compatibility at `a923dd46`, nanotech-empa/aiidalab-openbis#132 divergence, export-UI order and startup profiling/validation, and the original CDXML reconstruction/search inventory; 2026-09-16/17 for live multi-root/large-upload evidence and dev cleanup receipts; earlier dated records below retain their original validation scope
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md)
@@ -1287,10 +1288,72 @@ its remaining CI/review/deployment gates are tracked in
 [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), not an indefinite “other chat
 still working” blocker.
 
+## Shared finite CDXML fix (2026-10-10)
+
+The shared widget pin in
+[nanotech-empa/aiidalab-openbis#133](https://github.com/nanotech-empa/aiidalab-openbis/pull/133)
+is now `8dcd4feb571eb42ba2277ae8e01ddfcb1ab3e4a0` from
+[nanotech-empa/aiidalab-widgets-empa#11](https://github.com/nanotech-empa/aiidalab-widgets-empa/pull/11),
+stacked on metadata-only nanotech-empa/aiidalab-widgets-empa#10. The openBIS head is
+`06ecbeea09acd0690b092c04b1e9aa0c7f08e0cd`, still open draft on the existing
+#132 base and installed for testing. The shared renderer API is unchanged.
+
+The new importer behavior preserves graph-required H in finite crowded
+drawings and offers optional rigid cyclic-block/methyl torsions. It does not
+extend the openBIS ASE-to-CDXML generator to nonplanar or periodic 3D graphs:
+that generator retains its separate planar C/H scope. Finite model preparation
+and molecular-concept structural identity remain separate operations.
+
+The two focused generated-sketch tests passed with the new widget. This
+session performed no live openBIS write or schema operation and did not rerun
+the previously recorded 313/98-test suites. Full numerical/chemical evidence,
+Surface integration heads and limitations are recorded in
+[the platform topic](aiida-aiidalab-platform.md#finite-cdxml-steric-relief-2026-10-10).
+No component/app PR was merged, and no release was published.
+
+## Shared graph validation and periodic search (2026-10-11)
+
+This supersedes the October 10 widget/consumer heads, not its dated finite
+steric evidence. Canonical openBIS
+[#133](https://github.com/nanotech-empa/aiidalab-openbis/pull/133) and the
+installed app are `209a81615f002f72238bd7d2a5c8f7bc44fb5065`, pinning
+EMPA widgets [#12](https://github.com/nanotech-empa/aiidalab-widgets-empa/pull/12)
+at `8a85258bbb449ff99c1d0ee302fd4b6ae887c254`.
+Both remain open draft, and #133 retains its #132 base; state and installed
+heads were rechecked October 12. No live schema, concept/model relationship,
+creation/deletion or production rollout was performed in this update.
+
+Search and CXSMILES now consume the importer's shared typed chemistry/repeat
+reader and multi-drawing selection. Periodic keys use opaque canonical
+labelled three-/five-cell quotient covers rather than depending on RDKit
+re-kekulizing a finite drawing's context-dependent aromatic flags. Fingerprints
+use open capped fragments with diagnosed parent/one-repeat fallbacks.
+CXSMILES decoding restores finite Kekule orders before bulk perception.
+Index format v3 rebuilds older caches. Assigned/unsupported periodic stereo
+and unreadable finite input receive diagnostics. Query preview still uses the
+submitted drawing, not an internal cover.
+
+Nine supplied SGNR repeats now retain the same formula/interpretation through
+cleanup, model creation and CDXML/CXSMILES identity. One source contradicts
+per-site H/periodic valence and remains blocked; do not force a match by dropping
+H or inventing bonds. Labels, dative bonds and radicals are shared with PNG
+rendering. The ASE-to-CDXML generator retains its separate supported planar
+C/H scope; a broader importer does not broaden the generator automatically.
+
+October 11 checks passed 111 affected openBIS cases and 30 final parser/search
+cases (overlapping counts). The installed Surface notebook separately passed
+Store/reload, document/metadata links, PK feedback and shared identity for the
+nine consistent repeats in a temporary AiiDA profile. Complete chemical,
+stereo and provenance limits are in
+[the platform checkpoint](aiida-aiidalab-platform.md#cdxml-chemistry-periodicity-and-provenance-hardening-2026-10-11).
+No full live-dev inventory or production ChemDraw/ChemAxon round trip was
+rerun here. A Git-synchronized descriptor cache remains proposed future work;
+it must preserve the live authoritative-manifest check.
+
 ## Open Follow-Ups
 
 - Keep openBIS #133 draft in its #128/#132/#133 series while reviewing the
-  shared widget #10 and recovered Surface #327 consumers. Replace the temporary
+  shared widget #10 -> #11 -> #12 and recovered Surface #327 consumers. Replace the temporary
   exact widget commit with an appropriate released floor only after the
   renderer/importer API is actually released and tested.
 
@@ -1355,6 +1418,14 @@ still working” blocker.
   comments, logs, or living memory.
 
 ## Update History
+
+- **2026-10-12:** Recorded the shared typed graph/periodic reader, CDXML/CXSMILES
+  identity and v3 index invalidation, updated #12/#133 exact pins and installed
+  sources, October 11 affected tests and diagnosed contradictory repeat.
+  Preserved earlier live-schema/browser evidence and the pending Git-cache idea.
+
+- **2026-10-10:** Recorded finite H retention and optional torsion preparation
+  in the shared importer; the automatic generator's planar C/H scope remained separate.
 
 - **2026-10-09:** Recorded shared CDXML rendering and PNG/export agreement,
   the new exact widget dependency, installed draft #133 head, recovered

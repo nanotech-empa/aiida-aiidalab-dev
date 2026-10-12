@@ -1,7 +1,9 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-10-09
+- **Last updated:** 2026-10-12
+- **CDXML verification:** 2026-10-12 for the current PR heads/CI and installed source commits; chemistry, periodicity, provenance and integrated notebook tests were performed on 2026-10-11. Earlier validation below retains its dated scope.
+- **Release audit:** 2026-10-11/12 for the CP2K/backend/Surface/Nanoribbons component topology, stale CI, missing parent-test propagation and preview-only changes; the cleanup/release sequence is a proposal, not executed merges or a release.
 - **Latest verification scope:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-30 additionally for the private PythTB app branch heads, MFH/Wannier UI and storage-design discussion; 2026-09-30 for Vibroscopy #187/#188 and released v1.2.9, the imported-archive Raman/result-summary validation, QE app #1596/#1454, Hubbard plugin #16, and reinstall #537/#542/Home #250 discussion state. Installed package revisions were checked separately from releases. Older environment/test observations below retain their dates; this memory update did not upgrade the runtime or perform a production deployment or memory soak.
 - **Last verified:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-30 for PythTB app GitHub heads/runtime and snapshot-reload feasibility; 2026-09-30 for Raman/plugin releases, imported-result fixes, local runtime revisions and related GitHub discussions; 2026-09-29 for XPS/AQE 5 runtime and GitHub state and full QeApp/result-model validation; 2026-09-28 for merged Home threading and QE progress-bar changes; 2026-09-25 for the short-lived/thread-confined AiiDA ORM rule, merged aiida-aiidalab-dev#43/#44 and synchronized validated installed skill; 2026-09-23 for the AQE 5 QE-app/EMPA migration, localhost support codes, integrated openBIS Python-3.12 branch, PRs nanotech-empa/aiidalab-openbis#128 and nanotech-empa/aiidalab-openbis#132, export-UI order and startup-performance validation; 2026-09-17 for Ritom configuration/isolated AiiDA registrations; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
@@ -1986,6 +1988,243 @@ was performed in this preview/recovery session.
 The shared renderer/search consumer state is documented in
 [ELN/openBIS](eln-openbis.md#shared-cdxml-renderer-and-recovered-component-stack-2026-10-09).
 
+## Finite CDXML steric relief (2026-10-10)
+
+This is the first checkpoint. The Minimal 3D option, newer source heads and
+graph-based periodic H ownership below supersede its earlier limitations.
+
+A supplied finite `wenze.cdxml` exposed a distinct chemistry/geometry bug.
+The converter initially inferred the correct C50H32Br2 graph, including two
+CH3 groups, but Create model passed the finite molecule through the periodic
+trimming filter. That filter deleted eleven H with close unrelated-heavy-atom
+contacts, giving C50H21Br2 and changing one methyl to CH2. Cleanup enabled or
+disabled reproduced the same failure. The viewer separately inferred bonds
+from ASE natural cutoffs rather than the explicit CDXML graph.
+
+The user approved preserving every graph-required H and resolving finite
+crowding through rotations of rigid cyclic sp2 blocks about connecting single
+C-C bridges, with terminal methyl-H rotations preferred over block tilting.
+Finite models now bypass periodic trimming. The optional **Resolve steric
+contacts in 3D** control is off by default, requires bond-order hydrogenation,
+and is disabled for periodic input. The 2D sketch remains the preparation
+preview; Create model applies the optional 3D torsions. Turning it off restores
+the planar model. This is a starting conformer, not an energy minimum.
+
+The local deterministic search uses four starts and minimizes weighted squared
+rotations subject to a contact floor of 75% of summed ASE van der Waals radii,
+excluding bonded and 1-3 pairs. Methyl rotation penalty is 0.01 of block penalty.
+Ring coordinates, explicit bond lengths and local valence angles are retained;
+contacts never create bonds or remove atoms. Supported scope is finite
+C/H/halogen molecules, no encoded stereochemistry, and at most twelve supported
+rotations. Rigid-block clashes and unsupported cases are reported. This is a
+local overlap heuristic, not a guaranteed global minimum or a force field.
+Periodic topology/H ownership and fused-ring crowding without rotatable
+bridges remain separate follow-ups; the existing periodic trim is unchanged.
+
+The canonical implementation is
+[nanotech-empa/aiidalab-widgets-empa#11](https://github.com/nanotech-empa/aiidalab-widgets-empa/pull/11),
+open draft at `8dcd4feb571eb42ba2277ae8e01ddfcb1ab3e4a0`,
+`fix/cdxml-steric-hydrogens -> build/python312-aiida28-support`.
+nanotech-empa/aiidalab-widgets-empa#10 remains metadata-only. The current connected sources are:
+
+| Component | Verified head |
+| --- | --- |
+| Surface #327, canonical editor | `b81d1e799c2e97541afa58e894e8f92b4cbcab92` |
+| Surface #321, metadata only | `852ababcf5d060f6707f823ccb0ebda2c10791aa` |
+| Surface derived `integration/surfaces-v2.0.0a0` | `4fb4dfbb447ee885efddeb295e6c4183ceb0a1b4` |
+| openBIS #133 | `06ecbeea09acd0690b092c04b1e9aa0c7f08e0cd` |
+
+The downstream exact EMPA widget pins now consume #11. The Surface assembly
+was refreshed from the canonical editor and metadata commits; its existing
+backend/widgets-base pins, Python >=3.12/AiiDA >=2.8 target and alpha version
+were retained. The working instance installs the new widget, derived Surface
+assembly and openBIS head. No component/app PR was merged and no published
+alpha tag was moved. A notebook kernel already importing the older widget
+must be restarted to expose the new option.
+
+Verification: all 47 widget tests and changed-file pre-commit checks passed;
+GitHub CI passed Python 3.12 with exact AiiDA 2.8.0 and current AiiDA <3, and
+Python 3.13 with current AiiDA <3. Eight new cases cover H/methyl retention,
+rigid rings/angles, the viewer cutoff, scaling, toggles, periodic input and
+encoded stereochemistry. The supplied sketch with cleanup retains C50H32Br2,
+both CH3 groups and all H, reduces 81 heuristic contacts to zero, and gives
+zero extra geometric viewer bonds. Maximum bond-length/valence-angle changes
+are below 1e-10 angstrom / 1e-8 degree. Block rotations are about 51.4, 51.4
+and 56.5 degrees; one methyl rotates 60 degrees. Minimum unbonded C-C distance
+is about 2.477 angstrom. These numbers describe this starting conformer, not
+a relaxed reference.
+
+The actual Surface notebook passed with the new option and Store control
+enabled; that smoke test did not store a node. Extended XYZ round trip and
+the two focused openBIS generated-sketch tests passed. `pip check` and the
+pre/post app-discovery audits passed. No runtime upgrade, calculation or live
+openBIS write was performed. Local review artifacts are under
+`/home/jovyan/CDXML-tests/`, including `wenze-steric-3d.xyz`,
+`wenze-planar.xyz`, the cleaned sketch PNG and validation JSON. The research
+drawing is not committed as a public test fixture.
+
+## CDXML chemistry, periodicity and provenance hardening (2026-10-11)
+
+The user explicitly selected RDKit as a required importer dependency, and
+approved interpreting single N/O-metal lines as coordination with an explicit
+warning. Widgets-base supplies RDKit only through its `smiles` extra; the
+shared importer now declares it directly. No unrelated dependency bounds or
+runtime floors were changed.
+
+The earlier torsion component gained **Minimal 3D torsion**: editable nonbonded
+C-C/C-H/H-H floors of 1.70/1.30/0.80 angstrom, with zero extra margin by
+default. Other pairs use the viewer covalent cutoff plus 0.05 angstrom.
+Thresholds must stay beyond viewer bond cutoffs. Unlike the default 75%-VDW
+mode, minimal mode checks all nonbonded pairs, including 1-3 pairs. Both use
+the same local rigid-block/methyl search. On the supplied crowded drawing,
+zero-margin minimal rotations were about 29-30 degrees versus 51-57 degrees
+in default steric mode; 10% margin gave about 33 degrees. These are starting
+conformers, may retain VDW overlap, and are not energy minima. The expanded
+57-test checkpoint is included in, not additional to, the later 146-test suite.
+
+**Typed chemistry:** a shared CDXML graph reader preserves all ASE elements,
+charge, isotope, explicit/labelled H, radical electrons and directed dative
+bonds. The Zn-to-C substitution is fixed. An atom's radical reduces its
+available H count through graph valence; no missing bond is invented from
+distance, and metals receive no inferred hydrides. Unsupported abbreviations,
+query nodes/bonds and bracket usages are diagnosed. RDKit validates chemistry
+before coordinate construction; no calculation charge/spin settings are
+inferred. Free, Fe and Zn porphines retain their elements and formulas.
+
+**Periodic topology:** annotated repeat/inner atoms and all crossing bonds
+determine membership and equivalent sites independently of graphical bracket
+spacing. Ambiguous repeats expose numbered atoms and a clickable/two-index
+adjacent-cell equivalence selector. Equivalent-site constraints survive global
+cleanup while the physical cell may relax. Boundary Kekule phases can align
+only while preserving each site's source valence/H. Periodic H follow their
+parent; finite termination H are preserved. The earlier periodic distance
+filter is no longer permission to delete graph-required H.
+
+**Geometry and preview:** arbitrary CDXML units are normalized; the complete
+planar embedding and faces are guarded during carbon cleanup, including
+attached heteroatoms. Fused rings are fitted globally rather than forcing
+equal pentagon angles. Degenerate H placement and N/O rotation units are
+corrected. The shared PNG draws radicals/dative bonds faithfully. Structure
+selection uses page-aware nearby labels with unlabeled-number fallbacks.
+Changing inputs, equivalences or cleanup invalidates an already created model.
+
+**Source limitations:** preserve original stereochemical annotations, but do
+not claim stereospecific 3D reconstruction. CDXML `AS=u` is unspecified;
+`AS=U` is undetermined. Redundant cached absolute annotations on an aromatic
+carbon without a stereocentre are diagnosed without blocking ordinary input.
+Configured/drawn stereo retains explicit handling/limits.
+
+**Storage:** `record_cdxml_import` links the newly reviewed structure to
+immutable original/reviewed CDXML SinglefileData and source/generation settings.
+This calcfunction records reviewed coordinates; it is not an energy calculation.
+Source mappings/hashes identify later manual edits. Extended XYZ retains source
+metadata/masses. New caches keep UUIDs/plain data, never live ORM instances.
+The actual Store action still reports the stored structure's PK; no existing
+scientific node is retrofitted.
+
+Current source heads, rechecked on October 12:
+
+| Component | Head / role |
+| --- | --- |
+| [EMPA widgets #12](https://github.com/nanotech-empa/aiidalab-widgets-empa/pull/12) | `8a85258bbb449ff99c1d0ee302fd4b6ae887c254`; `fix/cdxml-graph-validation` -> #11 -> #10 -> `main` |
+| [Surface #327](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/327) | `0e7a420b89afb28cc6cc52fa0139a98899cde0fa`; canonical editor on #326 |
+| Surface assembly / installed app | `150e9c8743a52aeaba8681e0754b835a3016f27f`; existing `integration/surfaces-v2.0.0a0` |
+| [Surface #321](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/321) | `ccad92f7427df42c3c9bee2f8880c3af6d6f1ac1`; metadata only, two-file diff |
+| [openBIS #133](https://github.com/nanotech-empa/aiidalab-openbis/pull/133) | `209a81615f002f72238bd7d2a5c8f7bc44fb5065`; shared graph/search consumer |
+
+Canonical consumers pin the exact widget head. All four PRs remain open draft
+and mergeable. The installed widget, Surface assembly and openBIS source match
+the heads above. Installed Surface remains version 2.0.0a2 with its backend
+`45c4307` and widgets-base `f2773b8` pins; planned alpha3/backend `1a1ce00`
+metadata was not deployed. Python >=3.12/AiiDA >=2.8 remains this series' scoped
+window, separate from the general modern platform policy. Existing tags were
+not moved; no component PR was merged or new release published.
+
+**Validation on October 11:** 146 widget tests passed on Python 3.12.11,
+AiiDA 2.8.0 and RDKit 2025.09.1; final chemistry checks passed 61 cases.
+All three widget runtime CI jobs and coverage pass, rechecked October 12.
+Affected openBIS checks passed 111 cases, with 30 final parser/search cases;
+these overlap and must not be added. Changed editor/config checks pass.
+The actual installed Surface notebook ran cleanup, model creation, Store,
+PK feedback, reload, linked documents/settings and CDXML/CXSMILES identity
+in temporary SQLite profiles. No live AiiDA/openBIS scientific data or schema
+was written. Editable metadata refresh used no dependency upgrades;
+`pip check` and app-root audits passed. This memory update did not rerun tests.
+
+Nine of ten supplied SGNR drawings now build consistently with cleanup on/off.
+The eighth (`2A+2Z+2A`) has incompatible H/valence between source/image sites
+and is blocked instead of silently losing H. This supersedes the older
+all-ten-success statement, which preceded the stronger chemistry validation.
+`wenze` retains C50H32Br2 and both methyl groups; `test.cdxml` gives C16H4.
+The public 7AGNR fixture's omitted double bond was corrected: its deliberate
+missing-double case is C14H6; the corrected repeat agrees with an independent
+ASE C14H4 reference. Two finite cells preserve C56H24 including terminations.
+Private research drawings were not committed.
+
+## Surface release and component cleanup audit (2026-10-11/12)
+
+This was a read-only code/PR/CI audit followed by a proposed cleanup sequence.
+No application lint cleanup, restacking, merge, deployment or release was
+executed. The October 11 inventory had 8 open CP2K, 16 backend EMPA, 32 Surface
+and 5 Nanoribbons PRs; those counts are a dated inventory, not a merge manifest.
+
+Verified superseded blockers:
+
+- [aiida-cp2k#232](https://github.com/aiidateam/aiida-cp2k/pull/232) merged
+  September 24 as `e5b0f509446fa93c2023bfeda78cf0a6ce1549d0`. #231's visible
+  failures are August CI using deprecated `actions/cache@v2` and unresolved
+  Sphinx references. Incorporate current main and rerun; the old red result
+  does not establish an XYZ-parser failure.
+- [backend #216](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/216)
+  merged September 25 as `1387956e42c17457c719e83af019fca74d492fe9`.
+  [#199](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/199) merged
+  September 28 as `31838e8d773bcfbc661699be5985715119c3c5ab`.
+  Do not continue listing AQE5 or the base SCF/unfolding workflow as unmerged.
+
+Remaining topology and quality gaps:
+
+- Surface #327's two runtime jobs pass, but pre-commit fails in inherited
+  source/notebooks: formatting plus 25 flake8 findings (20 TRY003, two TRY004,
+  one TRY101, one unused import and one unused loop variable). Its old mypy
+  hook passes. Current master already uses Ruff and a notebook-source check;
+  refresh that policy through the components rather than restoring old tools.
+- SCF regression commit `677a9cb` in #283 is not an ancestor of #327, and
+  `tests/test_scf_submission.py` is absent at that tip. This is missing parent
+  propagation, not evidence that the tests are intentionally obsolete.
+- Surface #282/#309 and Nanoribbons #87 have conflicts. Surface #317/#318
+  still target the integration branch and need a canonical merge path.
+  The Nanoribbons assembly alone includes SVG export and image/notebook tests;
+  assign those to the owning component PRs before stable release.
+- Backend #195 is an older umbrella overlapping #200-207 and merged work.
+  Audit residual unique changes before closing it. Do not merge it as an
+  alternative to the maintained slices. Other old experimental PRs require
+  separate triage, not automatic inclusion in this release.
+- Backend #208 now targets master, conflicts and has coverage failures;
+  refresh it without overwriting newer split CI/AQE5 changes. #228 is
+  mergeable but its Python 3.12 job fails during dependency installation, before
+  tests (`No matching distribution found for aiida-core>=2.8,<3`). The audit
+  did not establish the package-resolution failure's cause or fix it.
+- The cp2k-spm-tools #24 -> #32 -> #33 -> #34 stack has green checks, but #24
+  still has CHANGES_REQUESTED. #21 still targets the merged NumPy-2 branch.
+  Widgets-base #820 and ELN #93 remain open/review-required. Setup/ALPS preview
+  fixes and wrappers also need reconciliation with stable configuration.
+
+**Proposed order, not an executed release decision:** refresh canonical
+parent heads/tests; complete CP2K #231/#230 and the SPM tools stack; resolve
+backend #228/#200-207/#208; review shared widgets #10-12 and provenance/importer
+dependencies; carry the Surface #281-296 -> #297 -> #298 -> #326 -> #327 series
+with LowDimFinder, lifecycle, skewed viewer and importer/export; then
+Nanoribbons #85/#86/#87. Update assembly pins only after their components move.
+
+Release checks must cover actual app builders/viewers, PBE/PBE0 and basis files,
+OT/spin/legacy energy references, WFN restart, NEB/MPI resource mapping,
+atom-index identity, H/periodicity and provenance, plus short-lived/thread-local
+ORM use and widget disposal. Old py_compile/JSON checks alone are insufficient.
+After published component releases, replace temporary Git pins with verified
+released floors. A Surfaces 2.0.0rc1 then 2.0.0 path was proposed; no tag was
+authorized or cut by this audit. Do not silently close the approved core-2.8
+window or alter runtime requirements while doing formatting cleanup.
+
 ## Open Follow-Ups
 
 - Resolve #7732's upstream CI worker crash and remaining failed jobs before
@@ -1995,11 +2234,13 @@ The shared renderer/search consumer state is documented in
   not validation of the small patches. Recheck the dated PR/CI state above
   before any action and clean up worktrees only after verified merge/closure.
 
-- Review the recovered CDXML components (EMPA widgets #10; Surface #326/#327)
+- Review the recovered CDXML components (EMPA widgets #10 -> #11 -> #12; Surface #326/#327)
   in their declared canonical order. Resolve the legacy pre-commit backlog
   before landing/releasing; retain the scoped Python >=3.12/AiiDA >=2.8 decision
-  and explicitly reconcile any future platform-floor change. Metal-organic
-  bonds and the user-noted additional importer bugs remain open. A new alpha
+  and explicitly reconcile any future platform-floor change. The October 11
+  element/coordination/H fixes supersede the Zn-to-C and missing-radical handling
+  blockers. Broader coordination/abbreviation/stereochemical scope and the
+  remaining contradictory repeat need user feedback or explicit future work. A new alpha
   or widget release requires separate review/authorization; existing tags
   must remain immutable.
 
@@ -2035,8 +2276,9 @@ The shared renderer/search consumer state is documented in
 - aiidalab/aiidalab-qe#1581 is merged; verify whether its overlapping
   aiidalab/aiidalab-qe#1471 and aiidalab/aiidalab-qe#1484 discussions need
   closure rather than treating #1581 as pending approval.
-- Review and merge nanotech-empa/aiida-nanotech-empa#216 before its stacked
-  BandUPpy PR nanotech-empa/aiida-nanotech-empa#208. Then refresh only the derived alpha assembly and downstream
+- Backend #216 is merged. Refresh and review BandUPpy
+  nanotech-empa/aiida-nanotech-empa#208 against current master, preserving newer
+  CI/AQE5 work. Then refresh only the derived alpha assembly and downstream
   exact pins; do not target `integration/surfaces-v2.0.0a0` with
   implementation PRs.
 - openBIS #128/#132/#133 conflicts and stacked refresh are completed as of
@@ -2058,7 +2300,7 @@ The shared renderer/search consumer state is documented in
 - Review and merge `aiidalab-mfa-cscs#20`, then verify the first released app
   version containing the permission repair in a Kubernetes-backed instance.
 
-- Review and merge `aiida-cp2k#232`, then refresh #231 from current `main` and
+- `aiida-cp2k#232` is merged. Refresh #231 from current `main` and
   rerun its checks. The red checks currently shown on #231 are the pre-fix CI
   run and are not parser-test failures.
 - Review and merge `aiida-cp2k#231`, then verify the first release containing
@@ -2088,6 +2330,17 @@ The shared renderer/search consumer state is documented in
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-10-12:** Recorded the October 11 required-RDKit chemistry/periodicity/
+  provenance hardening and Minimal 3D option, 146-test and integrated notebook
+  evidence, new component/installed pins and the diagnosed SGNR contradiction.
+  Rechecked PR state; added the read-only release audit and proposed cleanup
+  order, superseding merged #232/#216/#199 blockers and all-ten-success claims.
+  No application cleanup, runtime upgrade or release occurred in this memory update.
+
+- **2026-10-10:** Recorded the first finite H-retention/steric-torsion checkpoint
+  and its 47-test evidence; later controls and chemistry supersede only the
+  limitations explicitly identified in the October 11 entry.
 
 - **2026-10-09:** Imported upload collision #7730, Giovanni's scope feedback
   and Ali's review request; retained #7726 as deferred future work with its
