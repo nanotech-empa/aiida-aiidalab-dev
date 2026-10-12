@@ -12,6 +12,85 @@ For real-instance testing, first collect:
 
 Treat an environment below those floors as outside the modern support target unless a maintainer has explicitly approved a compatibility window for the named branch or PR. Keep such an exception local to that work, test the required legacy/current boundary, record its retirement condition, and do not generalize it to other repositories. The preserved openBIS `v0.1.0` production snapshot targets Python 3.9/AiiDA 2.6 separately; it does not lower modern-line floors. Stop before installing if dependency conflicts are already serious or directly relevant.
 
+## Alternate environments and persistent AiiDA state
+
+A venv isolates Python packages, not AiiDA's persistent state. Unless explicitly
+redirected, a newer interpreter uses the same home configuration as the running
+instance. Loading that configuration, including through nominally read-only
+`verdi` commands or pytest collection, can automatically upgrade its schema.
+Existing kernels and daemons may keep working; startup hooks in the image can
+then reject the rewritten file only when the container next starts. A successful
+notebook or `verdi status` in the new environment is not restart validation.
+This also applies to Conda, `uv run`, editable AiiDA checkouts and in-place core
+changes, not just environments named `.venv`.
+
+Before asking to create a genuinely necessary alternate environment, explain
+its purpose and say plainly: “This environment may contain a newer AiiDA. If
+it reads the live configuration, it can upgrade it and prevent the Docker
+container from starting later, even while today's notebooks keep working.
+I will give it separate AiiDA state and preserve the live configuration.”
+Name the concrete isolation and recovery paths. Approval for the environment
+does not authorize live configuration access, database migrations, shared
+daemon control, or a production upgrade. Reuse prior approval only for the
+same stated scope and isolation; do not ask repeatedly for that same action.
+
+For an approved isolated environment:
+
+1. Identify the actual server, kernel, daemon and startup interpreters/import
+   paths; these may differ from the shell's `python`. Read the live config's
+   `CONFIG_VERSION` as JSON without printing credentials, and inspect the
+   alternate AiiDA source/metadata before executing it. Preserve the live config
+   securely with its permissions and fingerprint. Use dated runtime evidence,
+   not an image tag alone, to determine supported schema versions.
+2. Before the first import, CLI call, install hook, test or collection command,
+   set `AIIDA_PATH` to one fresh, task-specific directory outside the live home
+   config and app-discovery roots. Supply it explicitly to every subprocess and
+   kernel; activation of a venv alone is insufficient. Do not use an empty
+   value, a search path containing the live directory, or a symlink to it.
+   Do not persist this override in shared shell startup files.
+3. Verify the resolved configuration directory using the alternate interpreter
+   with the override already set. Do not assume environment-variable spelling
+   proves isolation: AiiDA can append `.aiida` to the supplied path. For example,
+   after assigning a fresh `task_aiida_root`, run:
+
+   ```bash
+   AIIDA_PATH="$task_aiida_root" "$task_python" -c \
+     'from aiida.manage.configuration.settings import AiiDAConfigDir; print(AiiDAConfigDir.get().resolve())'
+   ```
+
+   Only proceed when that resolved path is distinct from the live config.
+4. Use fresh disposable test profiles with independent database/repository and
+   broker/daemon state. Never clone the live config wholesale: different config
+   files can still reference the same database or repository. Real-instance
+   integration uses the existing runtime; accessing production with a different
+   core version requires a separately explained and authorized migration plan.
+5. Compare the live config fingerprint and schema after the work. If it changed
+   unexpectedly, stop alternate-environment execution, preserve both versions,
+   inspect the diff securely, and report the change before further testing.
+   Confirm that the startup runtime can read the config. An actual restart needs
+   an authorized maintenance window after checking running work; never stop a
+   live instance merely to validate documentation. Report restart safety as
+   unverified if only current-process health was checked.
+
+### Recovery from a configuration-version startup failure
+
+Read container logs and compare the persistent config schema with the startup
+runtime before changing packages or resetting a profile. Preserve the failing
+file and use a newer AiiDA's supported `verdi config downgrade <version>` when
+appropriate. A pre-upgrade backup can be restored when comparison confirms it
+preserves all current profile/settings changes and is compatible with the
+startup runtime. Do not merely lower version markers for an unknown migration,
+overwrite newer settings with a stale backup, reset the instance, delete a
+volume, or migrate the scientific database to fix a config-only mismatch.
+
+After an authorized repair/restart, verify server/container health, the actual
+runtime's `verdi status`, storage/broker access and daemon health. Record the
+commands and results without credentials or local PKs. Configuration recovery
+does not downgrade a database schema; diagnose any storage incompatibility
+separately. See the dated October 5 incident in
+`../memory/topics/aiida-aiidalab-platform.md` and the maintained
+[AiiDA configuration-schema guidance](https://aiida.readthedocs.io/projects/aiida-core/en/stable/reference/configuration_schema.html).
+
 ## Broker and Process Control
 
 Do not infer the broker from the AiiDA version. Run `verdi status` and inspect

@@ -5,10 +5,69 @@
 - **CDXML verification:** 2026-10-12 for the current PR heads/CI and installed source commits; chemistry, periodicity, provenance and integrated notebook tests were performed on 2026-10-11. Earlier validation below retains its dated scope.
 - **Release audit:** 2026-10-11/12 for the CP2K/backend/Surface/Nanoribbons component topology, stale CI, missing parent-test propagation and preview-only changes; the cleanup/release sequence is a proposal, not executed merges or a release.
 - **October 8 amendment:** Cross-linked the distinct current L101 production termination and published diagnostic/code snapshots; no broader platform configuration or runtime migration was performed.
-- **Latest verification scope:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-30 additionally for the private PythTB app branch heads, MFH/Wannier UI and storage-design discussion; 2026-09-30 for Vibroscopy #187/#188 and released v1.2.9, the imported-archive Raman/result-summary validation, QE app #1596/#1454, Hubbard plugin #16, and reinstall #537/#542/Home #250 discussion state. Installed package revisions were checked separately from releases. Older environment/test observations below retain their dates; this memory update did not upgrade the runtime or perform a production deployment or memory soak.
-- **Last verified:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-30 for PythTB app GitHub heads/runtime and snapshot-reload feasibility; 2026-09-30 for Raman/plugin releases, imported-result fixes, local runtime revisions and related GitHub discussions; 2026-09-29 for XPS/AQE 5 runtime and GitHub state and full QeApp/result-model validation; 2026-09-28 for merged Home threading and QE progress-bar changes; 2026-09-25 for the short-lived/thread-confined AiiDA ORM rule, merged aiida-aiidalab-dev#43/#44 and synchronized validated installed skill; 2026-09-23 for the AQE 5 QE-app/EMPA migration, localhost support codes, integrated openBIS Python-3.12 branch, PRs nanotech-empa/aiidalab-openbis#128 and nanotech-empa/aiidalab-openbis#132, export-UI order and startup-performance validation; 2026-09-17 for Ritom configuration/isolated AiiDA registrations; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
+- **Latest verification scope:** 2026-10-12 for QE/plugin review outcomes, merges, release and deferral decisions; 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-30 additionally for the private PythTB app branch heads, MFH/Wannier UI and storage-design discussion; 2026-09-30 for Vibroscopy #187/#188 and released v1.2.9, the imported-archive Raman/result-summary validation, QE app #1596/#1454, Hubbard plugin #16, and reinstall #537/#542/Home #250 discussion state. Installed package revisions were checked separately from releases. Older environment/test observations below retain their dates; this memory update did not upgrade the runtime or perform a production deployment or memory soak.
+- **Last verified:** 2026-10-12 for QE #1598, companion verifiers, XSpec v0.4.1 and core #7419 draft state; 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-30 for PythTB app GitHub heads/runtime and snapshot-reload feasibility; 2026-09-30 for Raman/plugin releases, imported-result fixes, local runtime revisions and related GitHub discussions; 2026-09-29 for XPS/AQE 5 runtime and GitHub state and full QeApp/result-model validation; 2026-09-28 for merged Home threading and QE progress-bar changes; 2026-09-25 for the short-lived/thread-confined AiiDA ORM rule, merged aiida-aiidalab-dev#43/#44 and synchronized validated installed skill; 2026-09-23 for the AQE 5 QE-app/EMPA migration, localhost support codes, integrated openBIS Python-3.12 branch, PRs nanotech-empa/aiidalab-openbis#128 and nanotech-empa/aiidalab-openbis#132, export-UI order and startup-performance validation; 2026-09-17 for Ritom configuration/isolated AiiDA registrations; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
+- **Configuration incident verification:** 2026-10-05 for production AiiDA 2.9.2, config schema 10, successful container startup and storage/broker/daemon access; imported into the current baseline on 2026-10-12 without replaying the incident.
+- **QE review verification:** 2026-10-12 for merged QE #1598 and companion verifiers, XSpec v0.4.1, deferred UI issues and core #7419 draft state. Local QE tests apply to `babda77`, not the later merged head; no deployment or live process repair was performed by this memory update.
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 - **Upload/retrieval verification:** 2026-10-09 for aiida-core #7726/#7730/#7731/#7732 heads, draft/review state, CI and Ali's review-request comment; implementation and local test evidence are recorded below with their limits.
+
+## Configuration-schema startup incident (October 5, 2026)
+
+**Verified failure and recovery:** after a previously usable AiiDAlab container
+was stopped, `aiidalab-launch start --profile edge` failed. Container logs showed
+that the persistent AiiDA config had `CURRENT=11` and `OLDEST_COMPATIBLE=11`,
+while the startup runtime supported schema 10. This was a configuration-load
+failure, not evidence that Docker, the launcher or scientific storage was lost.
+The current config and automatically created pre-upgrade backups were dated
+October 3. A separate AiiDA development checkout for
+[aiidateam/aiida-core#7419](https://github.com/aiidateam/aiida-core/pull/7419)
+contained a `.venv` linked to source declaring schema 11.
+
+**Attribution:** the user reported having approved creation of that environment
+after the existing skill prompted for permission. Its source and the config
+timestamps are consistent with newer AiiDA loading/upgrading the shared config;
+the exact command that rewrote it was not reconstructed. Do not record the
+installation command itself as the proven writer. Python-package isolation
+alone did not protect persistent AiiDA state. Long-lived processes continuing
+to work concealed the incompatible config until startup read it again.
+
+**Repair and validation (October 5):** the failing config and configuration
+directory were preserved. A pre-upgrade backup was compared with the failing
+file: every setting matched, with only the two schema-version markers differing.
+That exact backup was restored without package changes, profile recreation,
+volume deletion or scientific-database migration. The usual launcher successfully
+started the existing container; Docker reported it healthy and the local server
+responded with HTTP 302. The actual production `verdi status` reported AiiDA
+2.9.2, open PostgreSQL storage, RabbitMQ 3.10.25 and a running daemon; a read-only
+ORM count confirmed access to existing nodes. Image metadata alone had reported
+2.9.0; use runtime/import evidence for future compatibility decisions.
+
+**Decision:** strengthen both development and support skills with an explicit
+warning that newer AiiDA can silently upgrade shared config and prevent the next
+Docker start even while current notebooks work. Approval must describe why the
+alternate environment is needed and its concrete isolation/rollback plan;
+approval to create it does not approve live config or database access. Set and
+verify a fresh command-scoped `AIIDA_PATH` before imports, CLI calls, install
+hooks or test collection. Use independent test storage and broker/daemon state;
+do not copy a live profile into the isolated config. Compare the live config
+before/after, and distinguish current-process health from restart validation.
+Detailed operating and recovery steps live in
+[`references/aiida-aiidalab-workflow.md`](../../references/aiida-aiidalab-workflow.md).
+
+**Limits/open follow-up:** recovery restored startup compatibility. The separate
+development environment remains present; this session did not retrofit its
+launchers or test runners, replay the incident, or prove which invocation caused
+the upgrade. Do not execute that environment against production state. Any
+future use must first satisfy the new isolation procedure. A supported config
+downgrade is preferable when settings changed; restoring an equivalent backup
+was appropriate here and is not a generic recipe to lower version markers.
+No permission to migrate production storage was inferred from venv approval.
+
+**Durable source:**
+[AiiDA configuration-schema compatibility](https://aiida.readthedocs.io/projects/aiida-core/en/stable/reference/configuration_schema.html)
+documents automatic config upgrades and supported downgrade tooling. Historical
+schema numbers above are dated observations, not permanent version assumptions.
 
 ## Verified Runtime Baseline
 
@@ -31,7 +90,11 @@ This is a dated observation, not a permanent environment guarantee. Run
 ## Durable Decisions
 
 - Test instance integration in the actual notebook/kernel environment. Do not
-  hide conflicts in a temporary virtual environment.
+  hide conflicts in a temporary virtual environment. An explicitly approved
+  alternate environment still requires separate AiiDA configuration, storage
+  and broker/daemon state before any execution. Explain the delayed restart
+  risk before requesting the exception; environment approval does not authorize
+  production-state access or migration. See the October 5 incident above.
 - **Superseded baseline, 2026-09-26:** modern EMPA application work targets
   Python >=3.12, AiiDA >=2.9.2 and AiiDAlab >=26.9.0 (`v26.09.0`), following
   the user's explicit current-release-or-later decision in “Review aiidalab
@@ -119,6 +182,137 @@ first tested working version, and a reason for every upper bound. A dependency
 that merely resolves or happens to be installed is not sufficient evidence.
 
 ## Repository and PR Context
+
+### QE plugin-management review and merge (October 1–12, 2026)
+
+[aiidalab/aiidalab-qe#1598](https://github.com/aiidalab/aiidalab-qe/pull/1598)
+implements constraint-aware plugin management, activation checks and the
+ready/incompatible/store property lists. It merged on October 12 as
+`1306941355f3e95386cd090c893506510db9a458`, from final head
+`c371fc5325f7281522aba0212191a8f870ca8304`. This supersedes requests to retest
+the still-open PR or treat its profile-forwarding omission as unresolved.
+
+The October 11 review of `af7582e` identified three distinct cases: compatible
+older plugins without the new verifier were blocked; a failed required daemon
+restart was forgotten on reopening and could show a green icon; runtime
+verification selected the profile named `default` instead of the active one.
+An optional patch, [c07a0d6](https://github.com/cpignedoli/aiidalab-qe/commit/c07a0d61a284727144a25129e5df1e2a7362e53d),
+proposed profile-scoped pending-restart markers and active-profile forwarding.
+Edan incorporated the approach and chose an unverified warning for compatible
+older plugins rather than requiring their immediate upgrade.
+
+**Last local retest:** October 12 at `babda77fcbd30a5131e5ad9410cdb88657cd2d1e`:
+75 focused upstream cases and six earlier review probes passed. Missing legacy
+verifiers no longer block otherwise compatible plugins; restart failures remain
+visible and block activation across reopening until a successful restart;
+runtime verification and restart select the active profile. Pending markers
+live under `.aiidalab/quantum-espresso/pending-plugin-restarts/<profile-id>/<plugin-name>`.
+A daemon merely reporting itself running does not clear them. Standalone
+post-install preserves independently detected registration/setup failures.
+The [posted report](https://github.com/aiidalab/aiidalab-qe/pull/1598#issuecomment-6120099573)
+records the test scope. Runtime was Python 3.12.11, AiiDA 2.9.2, AiiDAlab
+26.6.0 and ipywidgets 8.1.8; installed Vibroscopy was 1.2.9. Isolated SQLite
+profiles, separate marker directories and intercepted install/daemon commands
+protected the live environment. These are 81 unique passing cases.
+
+One additional artificial-profile probe failed: activation's `test-plugin`
+command still omitted `--profile`. The same CLI check passed with an explicit
+active profile. This was a real omission but had no reported normal-use case;
+the user-approved [clarification](https://github.com/aiidalab/aiidalab-qe/pull/1598#issuecomment-6122745315)
+explicitly made it non-blocking. Edan nevertheless added active-profile
+forwarding and its regression test in `48f8c81309967e12417764aa7268da09aa7e17f0`.
+The final `c371fc5` change mocks monitor setup in a result test. Their diff and
+the merge were inspected during memory maintenance; no new local test run or
+browser validation of the final head is implied. The live QE checkout stayed
+at `9598dca2ef3fbcd6841757b5d1a0229add585ea8` during the retest; packages and
+the live config fingerprint were unchanged. Merge is not deployment.
+
+### Companion plugin verifiers and deliberately malformed data (October 12, 2026)
+
+All five verifier PRs are merged, rechecked October 12:
+
+- [Vibroscopy #190](https://github.com/aiidalab/aiidalab-qe-vibroscopy/pull/190),
+  merge `9740c8e`; [PP #50](https://github.com/aiidalab/aiidalab-qe-pp/pull/50),
+  merge `9fc838b`; and [Muon #89](https://github.com/aiidalab/aiidalab-qe-muon/pull/89),
+  merge `2f0f081`.
+- [Bader #24](https://github.com/aiidaplugins/aiida-bader/pull/24), head
+  `f59986b`, merge `757cabd`: seven submitted and 13 additional checks passed.
+  Two deliberately malformed-group checks failed because a nonempty group
+  containing only an unrelated `Dict` is accepted although `load_pseudos()`
+  cannot retrieve a pseudo. This was inherited from the existing helper.
+- [XSpec #59](https://github.com/aiidaplugins/aiida-qe-xspec/pull/59), head
+  `be54f9e`, merge `50373d5`: two submitted and 13 additional checks passed,
+  including importing the complete bundled XPS/XAS dataset into disposable
+  storage and verifying it without changes. Eight deliberately malformed-data
+  cases exposed empty/mistyped manifests, incomplete or nonnumeric correction
+  entries, and matching labels on the wrong resource node types.
+
+**Maintainer and user decision:** normal post-install produces the expected
+resources; additional malformed-data/type checks can be deferred. These were
+optional robustness findings, not evidence that normal setup was broken.
+The user reviewed and approved the agreement replies on
+[Bader](https://github.com/aiidaplugins/aiida-bader/pull/24#issuecomment-6122745771)
+and [XSpec](https://github.com/aiidaplugins/aiida-qe-xspec/pull/59#issuecomment-6122746161).
+Do not resurrect them as merge blockers without new practical evidence.
+Bader/XSpec reviews used Python 3.12/AiiDA 2.9.2 with isolated SQLite storage;
+downloads, installation and live daemon actions were blocked.
+
+XSpec's AQE 5 migration [#55](https://github.com/aiidaplugins/aiida-qe-xspec/pull/55)
+merged September 30 as `922d9a3`. The verifier is included in published
+[v0.4.1](https://github.com/aiidaplugins/aiida-qe-xspec/releases/tag/v0.4.1),
+released October 12. This supersedes the old follow-up to merge #55 and await
+the first AQE 5 release; it does not establish installation of that release or
+completion of the separate 0.3 maintenance-line proposal.
+
+### QE UI direction and review priorities (October 12, 2026)
+
+[QE #1597](https://github.com/aiidalab/aiidalab-qe/issues/1597) remains open but
+deferred. The proposed Electronic structure checkbox would group bands/PDOS
+settings while retaining independent resource overrides and existing workflow
+parameters. Edan postponed this working-UI enhancement in light of
+[#1580](https://github.com/aiidalab/aiidalab-qe/issues/1580), which collects ideas
+for a React UI using the new AiiDA REST API in a separate repository. The issue
+does not specify that repository or a migration schedule. The user's
+[approved reply](https://github.com/aiidalab/aiidalab-qe/issues/1597#issuecomment-6122746580)
+agrees with postponement; no implementation or additional input is pending
+from this chat on those issues.
+
+**Durable review preference:** prioritize normal and reasonably foreseeable
+workflows. Before requesting a fix or delaying a merge, explain who could
+encounter the failure and how. If a finding depends on a deliberately
+constructed state with no demonstrated production path, say so explicitly and
+present it as optional/non-blocking. Reproducibility alone does not establish
+practical importance. Do not repeatedly extend a successful retest with more
+artificial cases. Rare but credible high-impact failures still warrant an
+appropriate response; uncertainty about real-world occurrence must stay
+explicit. The operational guidance is in
+[the review reference](../../references/github-prs.md#practical-importance-of-review-findings).
+
+### Nested-dictionary copy utility follow-up (October 3–12, 2026)
+
+[aiidateam/aiida-core#7419](https://github.com/aiidateam/aiida-core/pull/7419)
+was refreshed and pushed at `a5895f1a10bafa66fbf704503e94eec66615a8a5` against
+then-main `623e1d78d`. It remains open **draft**, verified October 12. The helper
+`aiida.orm.shallow_copy_nested_dict`, also exported via `aiida.orm.utils`,
+recursively copies dictionary containers into plain dictionaries while sharing
+all other values, including AiiDA nodes. Lists/tuples and dictionaries inside
+them remain shared; dictionary cycles are unsupported. This avoids the node
+cloning performed by `deepcopy` without sharing nested dictionary containers.
+
+The refreshed PR description records 53 focused utility tests; a separate
+ORM/builder/process selection passed 986 cases with 20 skips and one expected
+failure. Pre-commit, the HTML documentation build with notebook execution
+disabled, and package builds passed. A broader run had 949 passes and eight
+failures also reproduced on unmodified main: six needed missing `vim`, two
+were file-stashing tests. These are historical results from the approved
+isolated development environment, not fresh tests in this memory update or a
+claim that every CI check is green. See the October 5 configuration incident
+for the separate state-isolation failure and recovery.
+
+The user authorized a [message to Edan](https://github.com/aiidateam/aiida-core/pull/7419#issuecomment-5970398103)
+asking whether the helper is still needed and explicitly leaving him free to
+close it or mark it ready. No subsequent human response is recorded at this
+verification; do not promote or close the draft automatically.
 
 ### CalcJob upload and retrieval recovery (2026-10-09)
 
@@ -2232,6 +2426,14 @@ window or alter runtime requirements while doing formatting cleanup.
 
 ## Open Follow-Ups
 
+- QE #1598 and its five companion verifier PRs are merged. The non-default
+  activation guard is included; Bader/XSpec malformed-data checks and the
+  #1597 UI grouping are deferred by agreement. Reopen these only for a
+  concrete use case or a new maintainer request. Final-head browser/deployment
+  validation was not performed; do not equate the merge with a live upgrade.
+- Core #7419 remains draft pending Edan's relevance decision. Preserve its
+  tested copy contract and use fully isolated AiiDA state for any later work.
+
 - Resolve #7732's upstream CI worker crash and remaining failed jobs before
   promoting the temporary retrieval draft. Review/merge #7731 first, then
   verify #7732's diff against current main. Await Ali's technical review of
@@ -2266,12 +2468,12 @@ window or alter runtime requirements while doing formatting cleanup.
   1.2.9 and validate that artifact; no lower bound was changed here.
 - Hubbard plugin #16 is merged with aiida-hubbard 0.7.0. Revisit its temporary
   QE-app CI Git reference once the intended app release/install route is ready.
-- Merge and release aiidaplugins/aiida-qe-xspec#55 as the 0.4 AQE 5 line. Have
-  an upstream maintainer create `support/0.3.x` from fork commit `c3ec399` and
-  decide whether to publish 0.3.2 for Core <2.8/AQE 4.12.1.
-- After the Xspec release is available, update the deployment constraint that
-  still pins `aiida-core==2.9.0`; retest an ordinary app/plugin install so it
-  cannot silently revert the repaired current environment.
+- XSpec #55 is merged and v0.4.1 is published. Recheck the separate proposed
+  `support/0.3.x` / 0.3.2 maintenance work before acting; this review did not
+  establish its completion. Review the deployment constraint that still
+  pinned `aiida-core==2.9.0` at the October 12 test, then validate an ordinary
+  app/plugin install before claiming the live environment is aligned with
+  the released AQE 5 line. No dependency pin was changed by this update.
 - Resolve the outstanding requested change on aiidalab/aiidalab#537 and ship it
   together with aiidalab/aiidalab-home#250; track the stacked install-path guard
   in #542. Consider the suggested callback coverage in #250 and the
@@ -2336,6 +2538,14 @@ window or alter runtime requirements while doing formatting cleanup.
 
 ## Update History
 
+- **2026-10-12:** Imported QE #1598 review/retest evidence and final merge,
+  companion verifier merges and XSpec v0.4.1, approved deferrals and the
+  practical-impact review preference. Recorded core #7419's refreshed draft
+  and relevance question. Integrated the preserved October 5 config-isolation
+  incident and skill guidance into the latest memory baseline without losing
+  the merged CDXML, ITensor or upload/retrieval records. Historical test
+  counts retain their original scope; no application tests were rerun.
+
 - **2026-10-12:** Recorded the October 11 required-RDKit chemistry/periodicity/
   provenance hardening and Minimal 3D option, 146-test and integrated notebook
   evidence, new component/installed pins and the diagnosed SGNR contradiction.
@@ -2361,6 +2571,10 @@ window or alter runtime requirements while doing formatting cleanup.
   39/7/92 test evidence and remaining pre-commit/release gates.
 
 - **2026-10-08:** Clarified that the September 17 Ritom continuation is historical and cross-linked the later, distinct L101 production termination and publication; detailed evidence remains in the spin-chain topic.
+
+- **2026-10-05:** Recorded the delayed config-schema 11/10 startup failure,
+  verified equivalent-backup recovery and production health; strengthened
+  alternate-environment approval, state isolation and restart-validation rules.
 
 - **2026-09-30:** Replaced the PythTB local-only prototype status with verified
   private-repository heads, implemented MFH/Wannier controls, 25% peak-relative

@@ -177,6 +177,32 @@ changes. Do not infer that creating the release changed production.
 - Push follow-up commits rather than force-pushing unless the user asks for history cleanup.
 - After every push or automated bot change, inspect the authoritative GitHub PR file list and full diff against the current base. Local status and the latest commit alone cannot reveal unrelated files already present in the PR or changes added by automation.
 
+### Practical importance of review findings
+
+Start with normal and reasonably foreseeable user workflows. For a proposed
+fix, explain who could encounter the failure, how the application could reach
+that state, and its practical consequence. Distinguish a production path from
+a state created only by a test, such as deliberately replacing setup resources
+with unrelated nodes. Lack of a reported incident alone does not establish
+that a scenario is unrealistic; state uncertainty when the path is unclear.
+
+When only an artificial reproduction is known, label it explicitly, for example:
+
+> This issue was reproduced in a deliberately constructed scenario. We have
+> no evidence of it occurring in normal use, so I would consider it an optional,
+> non-blocking improvement with low priority.
+
+Confirm whether the requested fixes work separately from any newly discovered
+edge cases. Do not repeatedly expand a focused retest into additional defensive
+checks or delay a merge for artificial scenarios without credible user impact.
+Respect a maintainer's decision to defer such improvements unless new evidence
+changes the assessment. Explicitly requested robustness testing can examine
+those cases, but its findings still need this context.
+
+Weigh consequences as well as likelihood: a credible path to incorrect
+scientific results, data loss, or a security failure can justify action even
+when uncommon.
+
 ### Review-request permissions
 
 GitHub's organization-repository `Triage` role is sufficient to request pull

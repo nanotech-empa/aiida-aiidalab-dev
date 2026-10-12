@@ -14,6 +14,7 @@ Diagnose before changing anything. Treat user data and AiiDA provenance as irrep
 - Do not store names, account identifiers, local PKs, private paths, screenshots, or Slack transcripts in durable memory. Prefer AiiDA UUIDs.
 - Do not infer that similar screenshots have the same cause. Storage, SSH, maintenance, daemon communication, code configuration, and app bugs have produced similar symptoms.
 - Re-verify versions, paths, allocations, key procedures, and service availability.
+- For failure to start after stopping a previously working container, ask about recent alternate AiiDA environments or core changes and compare config-schema versions with the startup runtime. A venv does not isolate AiiDA state, and a nominally read-only command can upgrade shared config. Explain the delayed restart risk before requesting approval for environment changes; isolate configuration and storage before alternate-environment execution. See `references/processes-storage.md`.
 - Escalate choices affecting physical meaning to a domain expert.
 
 ## Triage workflow
