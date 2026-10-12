@@ -4,6 +4,7 @@
 - **Last updated:** 2026-10-12
 - **CDXML verification:** 2026-10-12 for the current PR heads/CI and installed source commits; chemistry, periodicity, provenance and integrated notebook tests were performed on 2026-10-11. Earlier validation below retains its dated scope.
 - **Release audit:** 2026-10-11/12 for the CP2K/backend/Surface/Nanoribbons component topology, stale CI, missing parent-test propagation and preview-only changes; the cleanup/release sequence is a proposal, not executed merges or a release.
+- **October 8 amendment:** Cross-linked the distinct current L101 production termination and published diagnostic/code snapshots; no broader platform configuration or runtime migration was performed.
 - **Latest verification scope:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-30 additionally for the private PythTB app branch heads, MFH/Wannier UI and storage-design discussion; 2026-09-30 for Vibroscopy #187/#188 and released v1.2.9, the imported-archive Raman/result-summary validation, QE app #1596/#1454, Hubbard plugin #16, and reinstall #537/#542/Home #250 discussion state. Installed package revisions were checked separately from releases. Older environment/test observations below retain their dates; this memory update did not upgrade the runtime or perform a production deployment or memory soak.
 - **Last verified:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-30 for PythTB app GitHub heads/runtime and snapshot-reload feasibility; 2026-09-30 for Raman/plugin releases, imported-result fixes, local runtime revisions and related GitHub discussions; 2026-09-29 for XPS/AQE 5 runtime and GitHub state and full QeApp/result-model validation; 2026-09-28 for merged Home threading and QE progress-bar changes; 2026-09-25 for the short-lived/thread-confined AiiDA ORM rule, merged aiida-aiidalab-dev#43/#44 and synchronized validated installed skill; 2026-09-23 for the AQE 5 QE-app/EMPA migration, localhost support codes, integrated openBIS Python-3.12 branch, PRs nanotech-empa/aiidalab-openbis#128 and nanotech-empa/aiidalab-openbis#132, export-UI order and startup-performance validation; 2026-09-17 for Ritom configuration/isolated AiiDA registrations; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
@@ -1641,8 +1642,12 @@ An earlier report that PR #10 was still awaiting merge is superseded.
 
 Changing shared configuration or a Computer workdir does not move existing
 runtime environments, uenv repositories, checkpoints or immutable RemoteData
-paths. The separate, verified L101 continuation and its status are recorded in
-the [spin-chain topic](itensor-spin-chains.md#l101-preservation-and-ritom-continuation-september-1517).
+paths. The September 17 L101 continuation is recorded in the
+[spin-chain topic](itensor-spin-chains.md#l101-preservation-and-ritom-continuation-september-1517).
+The later production run uses a different ground state and was intentionally
+paused and then explicitly terminated on October 8; its checkpoint preservation, provisional spectra and
+publication audit are recorded in the
+[current L101 entry](itensor-spin-chains.md#l101-pause-broader-reconstruction-and-publication-audit-october-8).
 
 The user explicitly deferred setup-app Apply after it listed isolated
 computers as not foreseen by the selected configuration. The inspected app
@@ -2354,6 +2359,8 @@ window or alter runtime requirements while doing formatting cleanup.
   premature merges, exact Surface revert, recovered canonical PR chain,
   scoped runtime target, AutoRep owner-PR correction, current source pins,
   39/7/92 test evidence and remaining pre-commit/release gates.
+
+- **2026-10-08:** Clarified that the September 17 Ritom continuation is historical and cross-linked the later, distinct L101 production termination and publication; detailed evidence remains in the spin-chain topic.
 
 - **2026-09-30:** Replaced the PythTB local-only prototype status with verified
   private-repository heads, implemented MFH/Wannier controls, 25% peak-relative

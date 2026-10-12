@@ -1,8 +1,8 @@
 # ITensor Spin Chains and Adaptive Spectra
 
-- **Status:** L11 automatic recovery validated; L23 completed with close reference agreement and a published review example; L101 Ritom continuation unfinished; controlled Mac comparison planned
-- **Last updated:** 2026-09-17
-- **Last verified:** 2026-09-17 for L23 results/publication, local AiiDA L101 state, Ritom Computer and recovery source; older evidence retains its dated scope
+- **Status:** Current L101 production explicitly terminated with preserved checkpoints and provisional broader spectra pending Gonçalo review; L50 strict-cutoff/bond-cap run active; latest workflow/app and diagnostic snapshots published on feature branches
+- **Last updated:** 2026-10-11
+- **Last verified:** 2026-10-11 for L50 OOM/retry and completed repeated/concurrent kernel confirmation; October 10 for cumulative L101 site timers; earlier audits and reconstructions retain their dated scope
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md), [spin-polarized systems](spin-polarized-systems.md)
 
 This topic covers Julia/ITensor quantum spin-chain simulations, their Daint CPU
@@ -12,6 +12,10 @@ electronic-structure spin-channel behavior indexed in
 
 ## Verified Current State
 
+- The October 8 deployment and publication audit is recorded below. The
+  September 17 L101 checkpoint inventory refers to a different ground state
+  from the current production run; its 1094-vector target must not be mixed
+  with the current 1474-vector target.
 - The private repository is
   [nanotech-empa/aiida-itensor-spin](https://github.com/nanotech-empa/aiida-itensor-spin),
   explicitly credited as an adaptation of Gonçalo Catarina's code
@@ -229,6 +233,497 @@ still says paused and is historical text, not current process state. Existing
 provenance was not rewritten. Ritom Computer/workdir and CP2K registration
 details are in the [platform topic](aiida-aiidalab-platform.md#ritom-scratch-migration-and-isolated-codes-september-17).
 
+### L101 pause, broader reconstruction and publication audit (October 8)
+
+**Verified production identity:** restart WorkChain
+`442684f2-65b4-486b-8fbd-f9fdd31669a0`, adaptive child
+`bfa71143-b8c7-4638-8d50-35dded5d24de`, ground state
+`9d941100-9de6-4492-8da5-5d6cd168359c` (SHA-256
+`af0ca9dd645a1884c3eee6351f2f92c83f25aed098bf62b19fdd3f28cddbb16b`).
+The ground state was created on September 20, so this is not simply the
+September 15 backup inventory above. The case has a spin-half impurity at
+site 51 in a 101-site spin-one chain, J=18.4, JL=16.7 and JR=51.1 meV,
+seed 20260724 and three symmetrized initial states. All 909 saved recurrence
+checkpoints were independently checked against this ground-state hash and
+had spectral cutoff 1e-8. The saved temperature is 4 K; exported spectra
+remain separate by initial state and are not a thermal average.
+
+Last successful segment `4b4117de-7c29-4a5b-a1fe-78f438c854eb` and RemoteData
+`9058e3b7-9381-4cb4-979d-1b9f6aefc819` preserve 891/909 completed tasks and
+1322972/1339866 recurrence units. The 18 unfinished tasks are exactly the
+three channels at sites 51 and 52 for all three initial states. Their saved
+vector counts range from 459 to 639, each targeting 1474. Read-only remote
+inspection verified 891 final task files and 909 recurrence checkpoint files;
+the latter include checkpoints for completed tasks.
+
+**Performance diagnosis:** the last segment added 84 iterations **in total
+across those 18 tasks**, not 84 per task, in 35906 s of engine time. For task
+454, the preceding segment ended at vector 456 with maximum bond dimension
+9989 and an 8039.7-s iteration; the last segment ended at 459, dimension
+10221 and an 8834.2-s iteration. The deployed engine has no explicit L101 bond
+cap. The deadline forecast reserves at least 600 s or twice the preceding
+iteration time before starting another iteration, which increasingly reduces
+useful work per segment. Startup and final checkpoint handling in the sampled
+worker logs were much smaller than the recurrence cost.
+
+The remaining 16894 aggregate iterations divided by this measured throughput
+gave roughly 80 additional days of segment execution. This is a conditional
+rate extrapolation, not a scheduler request or reliable finish date: queue
+gaps, further growth and budget limits are excluded. Existing controls were
+24 segments per approval window and 10000 node-hours. The user approved
+pausing this impractical run and preserving its state.
+
+All three active L101 processes were paused through the supported AiiDA CLI.
+The new segment `a3a4ab9e-2668-4349-bde9-ed2fef0a3916` was cancelled in Slurm
+after about 20 minutes; all 18 logs still ended at their checkpoint-resume
+message, with no newly completed iteration logged. Its allocation was verified
+absent from the queue. Prior scientific files and AiiDA provenance were not
+rewritten or deleted. **Do not blindly play the paused parent:** its current
+CalcJob pointed to a cancelled allocation. The subsequent explicit user
+decision superseded this temporary pause: both WorkChains and the CalcJob
+were terminated through `verdi process kill` and verified **Killed** on
+October 8. No current L101 process can continue. Any future continuation
+requires a new explicit request and a new supported WorkChain from the
+preserved immutable RemoteData. L50's parent and current CalcJob were
+independently verified unpaused; Slurm still reported its job running.
+
+**Why 1474 vectors:** saved GS energies are -2585.4354579379 and
+1837.0980588818 meV, giving full bandwidth 4422.5335168197 meV. The original
+smearing parameter is 1.5 meV. The deployed rule is
+`round(ceil(bandwidth / smearing) / 2)` with Julia's ties-to-even rounding,
+giving 1474 vectors and 2947 moments under the doubled-moment convention.
+The requested 0–100 meV output grid does not restrict the Hamiltonian's
+expansion bandwidth. Full-bandwidth mode avoids explicit energy filtering;
+simply substituting 100 meV would let high-energy components fall outside the
+stable rescaled Chebyshev interval.
+
+**Reduced-bandwidth check:** the existing production library's energy-filter
+mode was exercised on an isolated six-site spin-half Heisenberg chain,
+J=100 meV, central zz task, identical exact GS in both modes, cutoff 1e-10,
+output 0–100 meV and smearing parameter 5 meV. Full bandwidth 374.3577 meV
+used 38 vectors; filtering at effective bandwidth 160 meV used 16 vectors,
+Krylov dimension 12 and one sweep. Each reconstruction was compared with its
+matching exact-diagonalization reference. Relative spectral L2 errors were
+2.38e-14 for full bandwidth and 4.94e-9 for filtered bandwidth; the filtered
+maximum absolute moment difference was 9.41e-9. Their broadened spectra
+differed by 28.81% relative L2. Identical smearing parameters do not enforce
+identical kernel widths across bandwidths, and filtering adds many Hamiltonian
+applications. First-call timings include compilation and establish no
+production speedup. This is not an L101 scientific acceptance test, and no
+filtered production replacement was submitted.
+
+**User-approved 3 meV provisional reconstruction:** scalar metadata and tiny
+moment datasets were read with `jldopen` without deserializing the large MPS
+vectors. Only the valid `2*completed_n-1` prefix was used for each task; the
+uncomputed allocated tail was excluded. All 909 tasks were reconstructed with
+the same fixed Gaussian damping in Chebyshev angle,
+`exp(-0.5*(sigma_angle*n)^2)`. The approximate Gaussian **standard deviation**
+is 3 meV at 100 meV and 1.419 meV at zero; this is neither uniform energy
+broadening nor a new original-Jackson run with smearing parameter 3 meV.
+
+The channel sum preserves `zz + 0.5*pm + 0.5*mp`, producing 101 site spectra
+for each of the three separate initial states. All combined samples were
+finite. Using 80% rather than all saved orders changed individual task spectra
+by at most 0.1606% relative L2 and combined site spectra by at most 0.0984%.
+This is an expansion-order sensitivity check, **not a final accuracy bound or
+proof that the original calculation finished**. Independently reconstructing
+six completed-task spectra with the original deployed Jackson indexing matched
+their stored outputs to maximum absolute difference 5.13e-14.
+
+The broader reconstruction has 2146 negative combined samples, all away from
+the unfinished central sites, with minimum -4.04924e-4. Negative values remain
+in the exported data; non-positive values are masked white only in the
+logarithmic heatmap. These white patches are not missing tasks. The origin of
+the negative intensities remains unresolved: do not attribute it solely to
+truncation or reconstruction, claim physical convergence, clip it silently, or
+mark the production WorkChain successful. Gonçalo discussion is the next
+scientific step. Scripts, moment exports, TSV/NPZ data, plots and JSON audit
+records exist locally, but have not yet been published in the scientific repo.
+
+**L50:** standard WorkChain `5137eda4-09ef-4c0c-a1e6-b3a92f01f4a3` is a fresh
+two-impurity run with cutoff 1e-8 and spectral bond cap 8000, using two initial
+states and 300 tasks. Its last parsed segment completed 280/300 tasks and
+210042/216000 units; segment 2 `276c68d7-197b-47ba-89c5-562e66e76c9d` continued
+the remaining 20 tasks on two nodes, ten workers/node, two threads/worker.
+It remained running during the October 8 audit and was not paused with L101.
+One impurity-site task grew from around 1 s/iteration at dimension 130 to
+14–15 min/iteration near dimension 5500. These are task-specific observations,
+not a completion-time prediction.
+
+**Initial Git and deployment audit, freshly fetched October 8; unpublished
+findings below were subsequently resolved by the preservation publication:**
+
+- The installed workflow is editable from branch `feature/spectral-bond-cap`,
+  based on published commit `747afc90237986ed7dcec7098c4d1a4c3f4ca8ae` on
+  `feature/spin-sector-ensemble`; installed version is 0.4.3.dev0. Every one
+  of the 20 L101 deployed manifest files matches that committed base. L101
+  Code is `itensor-spin-segment-0.4.3` on `daint.alps_lp83_ritom`.
+- L50 uses the isolated `itensor-spin-segment-0.4.3-bondcap` deployment. All
+  22 manifest files match the local working files, but seven differ from or
+  are absent at the published HEAD. Bond-cap implementation, diagnostics,
+  license, documentation and validation files are uncommitted and unpushed.
+  Publishing must preserve the exact tested runtime rather than silently
+  changing either active engine.
+- The installed app is `nanotech-empa/aiidalab-itensor-spectra` 0.3.1, branch
+  `feature/spectral-bond-cap-ui`, based on published
+  `b7aec7b571a535e564beca0e0a97dd146c52d8d6` on
+  `feature/spin-sector-ensemble-ui`. Uncommitted work includes bond-cap
+  controls, per-state measured bond/timing details, input summaries and
+  replacing retained ORM instances with UUIDs. Eleven numbered notebook
+  copies have identical cell types/source to canonical notebooks and are
+  generated artifacts; exclude them and notebook checkpoints from commits.
+- Workflow
+  [PR #2](https://github.com/nanotech-empa/aiida-itensor-spin/pull/2) and
+  [stacked PR #3](https://github.com/nanotech-empa/aiida-itensor-spin/pull/3)
+  remain open for localhost and mixed-spin support. The later published
+  sector/restart branch has no PR; the app has no PR. Published branch heads
+  are synchronized with the local base commits, but these features are not
+  all on `main`. No GitHub Releases were listed for either repository.
+- A separate workflow branch `fix/monotonic-spectral-segment-index` has
+  uncommitted cumulative numbering changes and its regression test. AiiDA
+  core branch `fix/restart-child-after-limit-reset` has an uncommitted restart
+  fix and tests and is 281 commits behind freshly fetched upstream `main`.
+  This core checkout is **not installed**: production imports AiiDA 2.8.0
+  from site-packages. Existing September/October test records are historical
+  evidence, not fresh validation on current upstream. Do not publish that
+  stale core branch without rebasing/reproducing against current upstream.
+- Recovery checkout has two untracked historical v5 continuation launchers.
+  Review/archive these separately; do not treat them as current production
+  launch commands. The initial Git inspection ran no repository-wide tests,
+  package upgrades, deployment changes, commits or pushes.
+
+**Publication authorized to protect against container loss:**
+
+- The workflow/engine branch
+  [`feature/spectral-bond-cap`](https://github.com/nanotech-empa/aiida-itensor-spin/tree/feature/spectral-bond-cap)
+  was pushed through `6ba7099bc828e92a1baaa4f80c1a6ebc5f434caf`.
+  Implementation commit `e42a421e2dd6669c8b5d8faec9a21ea5d8ba2397` preserves
+  the exact bond-cap code used by L50. Subsequent commits preserve restart
+  snapshots, historical L50/deployment launchers, reflection diagnostics and
+  the October 8 L101 scientific diagnostics. No active executable, package
+  installation or daemon was changed by this publication.
+- The app branch
+  [`feature/spectral-bond-cap-ui`](https://github.com/nanotech-empa/aiidalab-itensor-spectra/tree/feature/spectral-bond-cap-ui)
+  was pushed at `a281a63a804ad17fe571a7fdf0e9cabe1dc53625`, including cap
+  controls, measured per-state task diagnostics, input summaries and UUID
+  lifetime fixes. Generated notebook copies/checkpoints were excluded.
+- The isolated workflow numbering fix was committed and pushed at
+  `2a9aa239bafd614e0b5b86fe813859f4a15032c8` on
+  [`fix/monotonic-spectral-segment-index`](https://github.com/nanotech-empa/aiida-itensor-spin/tree/fix/monotonic-spectral-segment-index).
+  It was not installed into the running production environment.
+- Core fix commit `096f1012234b9e90b4a85167e5833d6d34b7c54d` was preserved
+  privately as a patch and a verified Git bundle in
+  [`maintenance/restart-fix-snapshots`](https://github.com/nanotech-empa/aiida-itensor-spin/tree/6ba7099bc828e92a1baaa4f80c1a6ebc5f434caf/maintenance/restart-fix-snapshots).
+  The bundle requires public upstream base
+  `27d71c131c59943afa4e1ff58cdbf20d55442384`. This is a recovery archive,
+  not publication of a stale PR into `aiidateam/aiida-core`, and the fix remains
+  uninstalled. Historical v5 launchers were archived alongside it.
+- The self-contained
+  [L101 diagnostic snapshot](https://github.com/nanotech-empa/aiida-itensor-spin/tree/6ba7099bc828e92a1baaa4f80c1a6ebc5f434caf/results/L101/2026-10-08-paused-diagnostics)
+  includes all 909 compact moment datasets, scalar metadata, six stored
+  reference spectra, reconstruction/export scripts, the exact small-chain
+  filter test source/logs, TSV/NPZ outputs, plots, checksums and the final
+  `stop_record.json`. Large production GS/MPS checkpoints remain on Ritom;
+  this is not an AiiDA database/profile backup.
+- Focused pre-publication checks passed: 11 workflow contract tests, 50 Julia
+  dense/QN bond-cap and continuation checks, and 19 app model/process/result/
+  viewer tests. AiiDAlab discovery-root audits passed before and after app
+  tests. Archive checksums passed. Whitespace in the checksum-pinned historical
+  library/log copies was preserved intentionally rather than reformatted.
+  These checks validate the changed software and preserved artifacts, not
+  L101 physical accuracy, current-upstream core readiness or PR merge readiness.
+
+### Checkpoint kernel benchmarks and L50 continuation (October 9)
+
+The test environment is Docker Linux aarch64 on the user's Apple M2 Mac,
+with eight visible CPU cores and 32 GB Docker RAM; the host has 64 GB.
+It is not native macOS Julia. The user offered twelve cores, but the initial
+comparison kept eight. Julia 1.12.6, ITensors 0.9.30 and ITensorMPS 0.4.1
+were used without installing/upgrading packages. A battery interruption
+stopped only the experimental controller; it resumed after the user found
+the charger.
+
+An isolated workflow worktree/branch `perf/single-task-kernels` contains the
+single-step benchmark and Python/Julia drivers. Scripts and compact measured
+results were committed and pushed through `1e785ee` (including host-power
+qualification); deployment code is pinned
+to `1ad9c3a6e2f06d8a897ec989ef8a78a6e04d46ee`. No production engine or
+numerical inputs were changed. Evidence is under
+`results/kernel-benchmarks/2026-10-09-local-l23/` in the workflow repository.
+
+The shared physical fixture is the L23 central zz task 34 from source segment
+UUID `7b8e354b-f9b6-4ea7-b0bb-8d512a5ebb01`, at vector 306/326, maximum
+current bond 915, cutoff 1e-6 and no bond cap. Each configuration uses the
+same saved GS and recurrence vectors, one full warmup, and three repetitions
+of the identical existing apply/add/moment step. Fresh processes run
+sequentially. Strided threading is held at one; block-thread tests hold BLAS
+at one; BLAS tests disable block threading and use one Julia thread.
+
+Median kernel seconds: serial 6.476; block threads 2/4/8 = 4.694/4.009/3.429;
+BLAS threads 2/4/8 = 5.053/4.555/4.492. Eight block threads improve this
+sample by 1.888x versus serial and 1.369x versus the existing two-thread mode.
+Apply benefits more than addition. Candidate relative vector norm differences
+are at most 3.83e-15, using explicit MPS subtraction at cutoff 1e-14; maximum
+absolute moment difference is 1.67e-15. These are implementation-equivalence
+diagnostics, not final-spectrum error bounds or an independent physics
+reproduction. Load/compilation/writes are excluded from kernel medians.
+Archived results explicitly record the early missing script-hash metadata and
+the later metadata/warmup-option addition, with the measured kernel unchanged.
+Host power mode/background load across the battery/charger transition were
+not independently recorded; keep the local timing comparison preliminary.
+
+**Hypothesis, not a measured result:** larger production bonds may benefit
+more from threading, depending on symmetry-block sizes and decomposition cost.
+L23 does not establish L50/L101 scaling or best whole-node task throughput.
+The user recognized the small-case thread comparison as previously explored;
+the new decisive experiment therefore uses a real large-bond checkpoint.
+
+Code inspection of installed NDTensors 0.4.28 found that block-sparse
+contractions select threaded algorithms, while block-sparse `eigen` and `svd`
+iterate over blocks sequentially in `src/blocksparse/linearalgebra.jl`.
+Therefore increasing Julia block threads does not itself parallelize the
+sequence of block decompositions. BLAS threading may benefit their dense
+kernels; this is why both modes are measured. Do not generalize this finding
+to uninspected future library versions or claim eigendecomposition is the
+measured dominant cost before profiling it separately.
+
+The versioned `remote/engine/ITensor_libs/SpectralFunction.jl` function
+`proj_highE` constructs a global MPS Krylov basis with repeated `apply(H, k)`
+inside every site of every sweep, then performs global MPS Gram-Schmidt and
+projection. This matches the inspected Gonçalo source snapshot. **Open
+scientific review:** compare that construction and its cost with the local
+effective-space energy truncation discussed in section III.B of
+[Holzner et al.](https://arxiv.org/html/1101.5895v1#S3.SS2). A narrower requested
+energy interval alone does not establish a cheaper valid recurrence; the
+current filtering implementation may erase the gain. No production filtering
+or energy-window change was made.
+
+The user authorized multiple tests on one Daint node. Isolated deployment
+`/ritom/scratch/cscs/cpi/goncalo/kernel_benchmark_20261009_1ad9c3a` was verified
+against its input checksum manifest. The benchmark reads the completed L50
+segment UUID `44ed04b9-1589-4781-ad8b-c81f83baef5c`, central task 226
+(state 2, site 26, zz), with its roughly 4.7 GB progress file. Fixture
+preparation on the compute node succeeded and reported actual maximum bond
+7737. One normal node is exclusively allocated;
+the test binds one process to eight cores and requests 128 GB memory and a
+12-hour maximum. Scheduler job 5015465 was verified RUNNING on October 9.
+Configurations run sequentially: existing block mode with two threads,
+eight block threads, eight BLAS threads, four block threads, then serial.
+Speedups use the two-thread reference. One real measured step per mode follows
+a small QN warmup of the same capped implementation. This initial diagnostic
+lacks repeat variability and may retain size-dependent first-use effects.
+Numerical comparisons are separate and can also be costly. At the initial
+launch update, no large-bond result was available; the partial results below
+supersede that pending state.
+The Julia-only driver completed its serial/two-block-thread/two-BLAS-thread
+synthetic smoke grid successfully (candidate vector differences at most
+1.22e-15) and started the real two-thread L50 step. The synthetic smoke timing
+is not production-performance evidence.
+
+**Partial results verified October 9, approximately 23:40 Europe/Rome:** two
+block threads completed the real step in 2165.198 seconds (36.09 minutes);
+eight completed in 1752.880 seconds (29.21 minutes), a 1.235x speedup or
+19.04% time reduction with four times the threads. Apply took
+1390.784/1059.631 seconds, addition 724.886/662.658 seconds, moments
+49.529/30.591 seconds (two/eight threads). Representative writes took about
+2.5 seconds. Addition benefits much less than apply and remains costly.
+The input is at vector 325/720; both outputs have max bond 7659 and maximum
+discarded weight 9.99896807434797e-9. Comparison reported zero relative vector
+norm residual and zero absolute moment residual; the vector comparison uses
+MPS subtraction with cutoff 1e-14, so this means no detected difference by
+that metric, not a bitwise-identity proof. The one-sample/small-warmup caveats
+remain. Different hardware and inputs mean the Mac L23 versus Daint L50
+speedup difference cannot be attributed solely to bond size.
+
+BLAS eight-thread mode was then RUNNING; four-block-thread and serial modes
+remained scheduled. Benchmark 5015465 and production L50 5015469 both remained
+RUNNING, with no benchmark stderr output. Compact partial evidence was
+committed and pushed as workflow commit `342cf3b`, under
+`results/kernel-benchmarks/2026-10-09-daint-l50/`; the large vectors remain
+in the isolated Daint results directory. Wait for the remaining modes and
+repeat promising cases before changing production thread policy.
+
+L101 parent UUID `442684f2-65b4-486b-8fbd-f9fdd31669a0` remains Killed.
+L50 segment UUID `44ed04b9-1589-4781-ad8b-c81f83baef5c` completed on Slurm
+and was successfully retrieved/parsed by AiiDA (exit 0). Its saved status was
+288/300 tasks and 211406/216000 aggregate recurrence units. AiiDA initially
+showed a stale scheduler check; its daemon/broker were healthy and a narrowly
+targeted supported play request was processed, after which retrieval and
+automatic continuation advanced. No global repair, state rewriting or daemon
+restart was performed. The new L50 segment UUID is
+`765c5da8-a151-42f6-8f12-ea01251b8a03`, scheduler job 5015469 verified RUNNING
+on two nodes; the parent/adaptive workchains remain active and unpaused.
+
+**October 9 shutdown handoff:** the user plans to switch off the Mac after
+the train trip and inspect the Daint benchmark on October 10. A local process
+check found no Julia or benchmark controller still running. Benchmark job
+5015465 and current L50 job 5015469 were both RUNNING on Slurm; they continue
+without the Mac or an open SSH connection. The standalone benchmark handles
+its remaining configurations and writes results remotely. L50's current
+segment also continues, but retrieval and submission of a later segment
+depend on the local AiiDA daemon and will wait while Docker is off. On return,
+start Docker, verify the daemon and SSH access, inspect both scheduler jobs
+and AiiDA states, then retrieve the benchmark outputs before interpreting
+thread scaling. Do not restart the benchmark merely because the local
+container was stopped, and do not resume L101.
+
+### Completed BLAS result and repeated/concurrent confirmation (October 10)
+
+Initial benchmark job 5015465 completed with Slurm exit 0:0 at 02:08:33
+Europe/Rome, after 3:59:44 elapsed. This supersedes the October 9 pending
+BLAS/remaining-mode state. All five configurations and comparisons completed,
+with empty benchmark stderr. Kernel seconds on the same saved L50 step:
+block 2 = 2165.198; block 8 = 1752.880; **BLAS 8 = 611.495**; block 4 =
+2000.959; serial = 3231.187. BLAS 8 (one Julia thread, Strided one, threaded
+blocks disabled) is fastest among these tested modes: **3.541x** versus the
+existing block-2 mode, 71.76% less kernel time. Apply drops from
+1390.784 to 431.492 seconds and addition from 724.886 to 167.573 seconds.
+BLAS relative vector residual is 5.804e-15 and absolute moment residual
+1.998e-15; all outputs have max bond 7659. The one-real-step/small-warmup
+limitation remains: this is promising implementation evidence, not an
+established production speedup or final spectral error bound. Slurm reported
+MaxRSS 38957.50M for the benchmark driver step; do not multiply this into an
+accepted concurrent-memory budget without measuring. Complete compact evidence
+was pushed as workflow commit `4961287`, under
+`results/kernel-benchmarks/2026-10-10-daint-l50-complete/`.
+
+L50 parent/adaptive workchains remained active and unpaused at approximately
+08:09 Europe/Rome. Current segment UUID
+`765c5da8-a151-42f6-8f12-ea01251b8a03`, job 5015469, was RUNNING on two
+nodes after about ten hours. The live saved status was 288/300 completed
+tasks and 211480/216000 aggregate checkpoint units. Latest worker logs showed
+the twelve central tasks at 337–358/720, with last iterations taking 43–55
+minutes. Checkpoint aggregates can lag the log's completed iterations; do not
+equate a fixed completed-task count with no progress. Some tasks now reach
+cap 8000; an observed discarded weight 1.4856580910430146e-8 exceeds the
+requested 1e-8 cutoff, documenting that the cap can relax the truncation
+target. This is not an estimate of final spectral error. Worker stderr files
+were empty. Production still uses block-2 mode; no runtime/input changes
+were made in response to the benchmark.
+
+The user explicitly requested proceeding because these tests are important.
+Workflow commit `558e1df497605d1a8fe8d15695818ef18dfc5955` adds full physical
+warmup, three repetitions of the same saved step for isolated BLAS 8 and
+block 2, and six simultaneous BLAS 8 replicas with two repetitions each.
+This tests contention at the six-active-workers-per-node scale of the current
+L50 tail. Replicas share the same checkpoint; this is not the heterogeneous
+production channel/state mix and does not advance the recurrence. A readiness
+barrier releases measurement after all workers finish full warmup. Metadata
+records CPU affinity, per-process peak RSS before final result export,
+measurement wall windows and separate kernel timers. All workers' moments
+are compared; workers 1/6 receive full vector comparisons. Comparisons may
+use BLAS 8, recorded explicitly, with the same subtraction formula/cutoff.
+
+Isolated deployment
+`/ritom/scratch/cscs/cpi/goncalo/kernel_confirm_20261010_558e1df` was verified
+against code checksums and both original input fixture hashes. Confirmation
+job **5019606** was submitted and verified RUNNING. It requests one normal
+node, six tasks x eight CPU cores, 384 GB memory and an eight-hour maximum;
+each step requests 64 GB. This conservative measurement allocation is not a
+production memory recommendation. Small concurrent smoke checks precede
+physical timing; the initial six steps were observed running simultaneously
+with eight CPUs and 64 GB each, no GPU request. No packages were installed,
+no local Mac kernels launched and no production workchains modified. Retrieve
+isolated/concurrent/repeated-baseline results and Slurm accounting, verify
+affinities and variability, then prepare any production policy change through
+supported continuation inputs rather than rewriting stored inputs.
+
+The concurrent smoke subsequently passed: six CPU-affinity sets were disjoint
+(`0-7`, `8-15`, `16-23`, `24-31`, `32-39`, `40-47`), all moment residuals
+against the isolated smoke were zero, and the sampled full-vector comparison
+reported zero residual. The first full physical BLAS-8 warmup then started.
+The smoke's subsecond throughput is not performance evidence. Production
+worker host headers independently confirmed six ranks on each of the two
+current L50 nodes; this was not inferred just from the ten-process-per-node
+allocation ceiling.
+
+### Completed confirmation and ineffective first OOM backoff (October 11)
+
+Supersedes the pending confirmation state above: job 5019606 completed with
+Slurm exit 0:0, elapsed 4:08:32. Three full-warmup repetitions of the same
+saved L50 recurrence step gave block-2 median 2166.436 s and BLAS-8 median
+599.768 s: **3.612x**. Relative vector residual was 5.742e-15 and absolute
+moment residual 1.998e-15. Six simultaneous BLAS-8 replicas had disjoint
+CPU affinities and worker medians 774.295–802.467 s (1.291–1.338x slowdown
+versus isolated). Moments matched exactly for all six; sampled full-vector
+comparisons of workers 1 and 6 also matched exactly. Measurement-window
+throughput including GC and representative writes was 26.805 steps/hour,
+74.99% of ideal independent-worker throughput. Identical replicas and repeated
+saved steps do not validate the heterogeneous case mix, advancing recurrence,
+or final spectra. Per-worker pre-export VmHWM was about 41.8–42.1 GiB;
+summing individual peaks is not simultaneous node memory. The benchmark used
+384 GiB and does not validate six workers within production's 256 GiB.
+Compact evidence, logs, source/fixture manifests and Slurm accounting are in
+workflow branch `perf/single-task-kernels`,
+`results/kernel-benchmarks/2026-10-11-daint-l50-confirmation/`.
+Production remains block-2; no stored scientific inputs were modified.
+
+L50 adaptive UUID `db9ae06e-6246-4b65-a611-d58d7a42e264` retained 288/300
+completed tasks and 211707/216000 aggregate vectors after segment UUID
+`038f41d4-c064-429d-8901-bbb739769684`, job 5024541, failed with explicit
+Slurm step **OUT_OF_MEMORY**. Allocation elapsed 32:58; step elapsed 31:53.
+MaxRSS 47447808K describes the maximum task, not aggregate node usage.
+AiiDA CalcJob exit 0 reflects parsed checkpoint/diagnostics, not successful
+Slurm execution. The adaptive workchain paused for inspection, applied
+resource backoff 10 to 7 processes/node, then was externally resumed on
+October 11 at 10:20 UTC. We did not play or modify it in this diagnosis.
+New segment UUID `28e6e0e8-f0cc-4f51-ac4f-e7bead6f3e13`, job 5028063,
+was RUNNING when inspected at about 10:28 UTC; adaptive workchain unpaused.
+
+**Verified resource-policy defect:** the first backoff lowers the nominal
+processes-per-node capacity but leaves 12 workers on 2 nodes. Actual host
+headers show six workers per node in both attempts, with unchanged 262144 MiB
+(256 GiB) per-node RAM. Therefore that retry does not reduce actual memory
+pressure by spreading workers. A 4-process/node ceiling would yield 3 nodes,
+4 workers/node; this is a proposed mitigation, not an applied or validated
+change. The workflow currently derives backoff from nominal capacity rather
+than actual worker density. Fix the policy with a regression case for this
+12-worker/2-node layout, and use supported continuation inputs for any
+resource change; do not rewrite immutable nodes or silently alter physics.
+The compact OOM script, stderr and saved status are archived beside the
+confirmation results. L101 remains terminated.
+
+### Cumulative L101 solved-task times at selected sites (October 10)
+
+At the user's request, examined sites 1/10/20/30 in the preserved current L101
+snapshot, not a different historical GS. All 36 task outputs (three states x
+three channels per site) are complete at 1474 vectors, block-sparse mode with
+two Julia threads, GS hash
+`af0ca9dd645a1884c3eee6351f2f92c83f25aed098bf62b19fdd3f28cddbb16b`.
+**Timing pitfall:** final `task_seconds` records only the last task invocation,
+not cumulative time through restarts; one site-10 task shows about 138 seconds
+in that field but about 14 hours of recorded cumulative work.
+
+Reconstruction followed immutable resume ancestry from latest complete segment
+UUID `4b4117de-7c29-4a5b-a1fe-78f438c854eb` to initial segment UUID
+`f33f136d-12b5-4e9c-9477-f0331be45c16`, selected the manifests for these
+task IDs, and parsed 114 invocations. Final logged timers match all 36 final
+JLD2 metadata records; identities, shared GS, target and resumed checkpoint
+bounds were verified. A single-task worker terminal elapsed timer is used
+when present; a completed task invocation otherwise uses its task timer.
+Interrupted invocations lacking a terminal timer use last logged recurrence
+elapsed, giving a lower bound. Queue/startup outside the worker timer are
+excluded and replayed work after interruption is included.
+
+Mean recorded active hours per task, min–max across nine tasks:
+site 1 **1.693 (1.418–2.132)**; site 10 **13.045 (7.794–17.822)**;
+site 20 **19.570 (11.785–27.477)**; site 30 **21.718 (13.050–31.012)**.
+All site-1/10 invocations have terminal timers. Four tasks each at sites
+20/30 have interrupted invocations with incomplete timing; consequently
+those means and ranges may understate true active runtime. These are worker
+wall times, not CPU-core-hour totals or end-to-end queued completion times.
+Changing worker counts and node loads across the history, retries and lower
+bounds prevent interpreting them as a pure site-position scaling law or
+predicting BLAS8 timings from them.
+
+Per-state/channel CSV, raw scalar metadata, ancestry, contributing invocation
+records and reproducible extraction scripts were pushed through workflow
+commit `ac83567`, in `results/L101/2026-10-10-site-timings/`. No MPS vectors
+were loaded or scientific nodes changed; L101 remains Killed. Historical
+interrupted attempts sometimes replayed unsaved iterations; that is counted as
+consumed work and is not evidence that the current intentional safe-stop path
+fails to save progress.
+
 ## Failures and Superseded Approaches
 
 - **Superseded:** Earlier manually orchestrated L=101 runs and their scientific
@@ -267,11 +762,15 @@ details are in the [platform topic](aiida-aiidalab-platform.md#ritom-scratch-mig
 
 ## Physics Inputs and Scope
 
-The WorkChain currently exposes chain length, impurity_site, and random seed;
-threading and resource values are numerical controls. The working-case
-couplings, temperature, frequency range, smearing, and DMRG/Chebyshev controls
-remain fixed until Gonçalo reviews which are physically sound user inputs and
-which should remain expert numerical settings.
+**Historical September 17 contract, superseded for the installed October 8
+stack:** the WorkChain exposed chain length, impurity_site, and random seed;
+working-case couplings, temperature, frequency range, smearing and DMRG/
+Chebyshev controls were fixed while awaiting review of their public contract.
+The installed October 8 model adapters and app now expose those controls,
+including general site spins/bond couplings and mixed-spin sector selection.
+That implementation status does not imply Gonçalo has accepted the physical
+and expert-numerical input contract. Threading and resources are numerical
+controls, and their present choices still need case-specific benchmarks.
 
 CPU execution is the validated baseline for this publication; GPU acceleration
 remains experimental, without a validated performance claim in the present
@@ -287,10 +786,26 @@ special-casing one benchmark.
   same-GS corrected-moment reference.
 - Carry out the planned controlled same-Mac/shared-GS comparison. Do not claim
   matching seeds alone will guarantee identical spectra.
-- Resume monitoring the existing L101 Ritom continuation after maintenance;
-  verify per-task recurrence advancement and final retrieval, preserving all
-  existing results. The old plan to wait for L51 before any L101 submission has
-  been superseded by the already existing L101 continuation.
+- Both large-bond grid and full-warmup/six-worker confirmation are complete.
+  BLAS 8 is about 3.61x faster in the repeated saved-step test; validate the
+  production case mix and memory budget before changing thread policy through
+  supported continuation inputs.
+- Fix the ineffective first L50 OOM backoff: lowering nominal capacity from
+  10 to 7 left the same six active workers/node and 256 GiB RAM. Preserve the
+  288 completed tasks and checkpoints; reduce actual density in a supported
+  continuation rather than treating the current retry as memory-safe.
+- Keep current L101 terminated pending Gonçalo review of the full-bandwidth cost,
+  provisional 3 meV reconstruction, position-dependent kernel width and
+  negative intensities. Preserve its distinct current GS and immutable
+  checkpoint state; do not resume merely because the saved progress fraction
+  is high. The September maintenance-monitoring plan and temporary October 8
+  pause are superseded by the explicit final termination decision.
+- Review the now-published bond-cap implementation and companion app/viewer
+  changes through focused PRs when requested. The diagnostic/core archives
+  preserve work but are not merged into default branches. Refresh the core
+  fix against upstream before proposing its PR.
+- Continue monitoring the independent L50 strict-cutoff/cap-8000 run; a cap
+  hit or a small discarded weight is not a guarantee of final spectral accuracy.
 - For large cases, choose user ceilings and let the CalcFunction derive actual
   workers and subsequent reduced allocations; select generous internal segment
   lengths so startup and checkpoint overhead are negligible.
@@ -299,8 +814,9 @@ special-casing one benchmark.
 - Resume GPU work only with an ITensor/CUDA design that demonstrably moves the
   dominant tensor contractions to GPU and validates Float64 correctness against
   the CPU reference.
-- Build the AiiDAlab submission and result viewer only after the AiiDA workflow
-  and physical input contract are accepted.
+- The submission/result app is now installed, superseding the earlier plan
+  to build it later. Review the exposed physical/numerical contract with
+  Gonçalo and review its now-published cap and viewer changes.
 
 ## Durable References
 
@@ -319,6 +835,26 @@ special-casing one benchmark.
 
 ## Update History
 
+- **2026-10-11:** Retrieved complete full-warmup and six-worker confirmation
+  (BLAS 8 about 3.61x), archived compact evidence and accounting, confirmed
+  L50 Slurm OOM with retained checkpoints and an active retry, and diagnosed
+  nominal backoff that does not reduce actual worker density.
+- **2026-10-10:** Retrieved and published the completed five-mode Daint
+  comparison (BLAS 8 about 3.54x faster on the saved L50 step), verified
+  continued slow L50 progress and binding-cap diagnostics, and launched
+  user-authorized repeated/full-warmup and six-worker contention confirmation.
+- **2026-10-09:** Published isolated kernel benchmarks and local L23 timing/
+  equivalence evidence, recorded Docker Mac resources and battery-safe resume,
+  launched the real high-bond L50 test on Daint, and verified L50 retrieval and
+  automatic continuation while keeping L101 terminated. Large-bond performance
+  remains an open measurement.
+- **2026-10-08:** Recorded the distinct current L101 identity, expensive
+  central-task tail, initial pause and explicit final termination; verified preserved checkpoints,
+  small-chain filtering check and provisional 3 meV whole-chain reconstruction;
+  documented unresolved negative intensities and Gaussian-width semantics;
+  audited and then published deployed bond-cap/app changes, scientific
+  diagnostic snapshots and isolated restart-fix backups under user authority
+  to protect against container loss; retained older L101 inventories as historical.
 - **2026-09-17:** Added v5/v6 recovery and latest L11 acceptance; recorded the
   completed L23 comparison, seed/GS caveats, verified private publication and
   planned Mac test; corrected overoptimistic concurrency/timing assumptions;
