@@ -22,6 +22,35 @@ Use a PK only for transient local lookup; use the UUID in durable documentation.
 - Do not remove temporary files blindly. A July 2026 startup-cleanup bug was fixed upstream; it is not a general deletion recipe.
 - Escalate platform-side spawn failures.
 
+### Previously working container fails after stop/start
+
+Check container logs for `ConfigurationVersionError` or a config version newer
+than the startup runtime supports. Ask about recent venv/Conda/`uv run` or
+development-core use. Read version markers as JSON without running a newer
+`verdi` against the live home; config-loading commands can themselves upgrade
+the file. A Python environment does not isolate configuration, storage or
+daemon state. A running notebook can remain usable until restart exposes the
+mismatch; do not infer data loss from that startup failure.
+
+Before requesting approval for an alternate environment, explain this delayed
+failure and its concrete isolation plan. Require a fresh command-scoped
+`AIIDA_PATH`, verify the resolved directory, and use independent test storage
+and broker/daemon state before any import, install hook or test collection.
+Approval to create a venv does not authorize changes to the production profile.
+The detailed procedure is in
+[`aiida-aiidalab-dev/references/aiida-aiidalab-workflow.md`](https://github.com/nanotech-empa/aiida-aiidalab-dev/blob/main/aiida-aiidalab-dev/references/aiida-aiidalab-workflow.md).
+
+For recovery, preserve the current config, inspect pre-upgrade backups, and
+explain the proposed change before obtaining approval. Use supported config
+downgrade tooling or restore a verified equivalent compatible backup. Never
+blindly edit version markers, reset a profile, delete volumes or migrate the
+scientific database for a config-only mismatch. After the authorized repair,
+check container/server, storage, broker and daemon health using the production
+runtime. Only an authorized restart verifies restart behavior.
+
+See the anonymized October 5 incident in the shared
+[platform living memory](https://github.com/nanotech-empa/aiida-aiidalab-dev/blob/main/aiida-aiidalab-dev/memory/topics/aiida-aiidalab-platform.md).
+
 ### Submission timeout, freeze, or duplicates
 
 - Measure storage. Full or nearly full storage has caused task-send timeouts, database problems, and submission failures.
