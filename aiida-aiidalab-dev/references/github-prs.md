@@ -203,6 +203,27 @@ Weigh consequences as well as likelihood: a credible path to incorrect
 scientific results, data loss, or a security failure can justify action even
 when uncommon.
 
+### Inviting external contributors
+
+Before asking someone outside the upstream team to help with an issue or PR,
+check the repository's contribution guidance, relevant maintainer comments,
+issue labels and overlapping PRs. Maintainers may temporarily restrict outside
+contributions during a release or reserve an issue for internal work. Follow
+the stated restriction within its scope and recheck it before later invitations.
+Labels such as `good-first-issue` or `help-wanted` are repository-specific
+signals, not a universal prerequisite for contributing.
+
+Say explicitly whether the request is to run a reproducer, review an existing
+PR or implement a fix. Review/testing requests do not assign the issue or grant
+permission to submit a new implementation; do not assume they are exempt from
+an explicit restriction on outside involvement. An invitation from a PR author
+is not maintainer authorization. When an open PR already addresses the report,
+link it and identify any remaining work before encouraging another PR.
+
+The dated aiida-core #7729 example and the maintainer's release-period guidance
+are recorded in the
+[upload/retrieval memory](../memory/topics/aiida-aiidalab-platform.md#calcjob-upload-and-retrieval-recovery-2026-10-09).
+
 ### Review-request permissions
 
 GitHub's organization-repository `Triage` role is sufficient to request pull
