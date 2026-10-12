@@ -10,7 +10,7 @@
 - **Configuration incident verification:** 2026-10-05 for production AiiDA 2.9.2, config schema 10, successful container startup and storage/broker/daemon access; imported into the current baseline on 2026-10-12 without replaying the incident.
 - **QE review verification:** 2026-10-12 for merged QE #1598 and companion verifiers, XSpec v0.4.1, deferred UI issues and core #7419 draft state. Local QE tests apply to `babda77`, not the later merged head; no deployment or live process repair was performed by this memory update.
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
-- **Upload/retrieval verification:** 2026-10-09 for aiida-core #7726/#7730/#7731/#7732 heads, draft/review state, CI and Ali's review-request comment; implementation and local test evidence are recorded below with their limits.
+- **Upload/retrieval verification:** 2026-10-12 for aiida-core #7726/#7730/#7731/#7732 heads, draft/review state, CI and the Fiza/Edan discussion on #7729; October 11 branch-update and CI-investigation evidence is recorded below. Implementation and local test evidence retain their original scope and limits.
 
 ## Configuration-schema startup incident (October 5, 2026)
 
@@ -247,6 +247,25 @@ All five verifier PRs are merged, rechecked October 12:
   cases exposed empty/mistyped manifests, incomplete or nonnumeric correction
   entries, and matching labels on the wrong resource node types.
 
+**Earlier focused CLI reviews (October 11):** Vibroscopy at `392e7ac` passed
+30 cases (16 submitted tests and 14 review probes), resolving the metadata mock,
+ARM64 detection and registered-executable checks. Muon at `ac5c3c1` passed ten
+cases (six submitted and four review probes), resolving Python executable
+validation. PP at `cd9c167` passed nine cases (three submitted and six review
+probes), accepting a valid custom Critic2 path and rejecting broken registered
+executables. Its preceding `20974aa` implementation already passed the six
+review probes, but a submitted test incorrectly expected a missing-file error
+for an existing non-executable file; the final one-line assertion correction
+resolved that failure. User-authorized approvals were posted and verified on
+the tested commits:
+[Vibroscopy](https://github.com/aiidalab/aiidalab-qe-vibroscopy/pull/190#pullrequestreview-5483985098),
+[Muon](https://github.com/aiidalab/aiidalab-qe-muon/pull/89#pullrequestreview-5483985142)
+and [PP](https://github.com/aiidalab/aiidalab-qe-pp/pull/50#pullrequestreview-5484048055).
+These used the existing Python 3.12/AiiDA 2.9.2 runtime through `uv run`, fresh
+command-scoped AiiDA configuration, disposable SQLite storage with no broker,
+and blocked installation subprocesses. They are focused pre-merge CLI checks,
+not browser validation or post-merge deployment tests.
+
 **Maintainer and user decision:** normal post-install produces the expected
 resources; additional malformed-data/type checks can be deferred. These were
 optional robustness findings, not evidence that normal setup was broken.
@@ -358,6 +377,11 @@ the details. The user marked #7730 ready and selected Ali Khosravi
 was posted and verified. No formal reviewer assignment was possible because
 the author's upstream access lacks Triage/Write. Do not record the scope
 comment as a technical approval or the mention as an assigned review.
+The user later arranged review with Edan and authorized mentions on
+[#7730](https://github.com/aiidateam/aiida-core/pull/7730#issuecomment-6108654456),
+[#7731](https://github.com/aiidateam/aiida-core/pull/7731#issuecomment-6108648062)
+and [#7732](https://github.com/aiidateam/aiida-core/pull/7732#issuecomment-6108642336).
+No human technical review was present when rechecked October 12.
 
 **Broader upload design retained for later:**
 [draft #7726](https://github.com/aiidateam/aiida-core/pull/7726), branch
@@ -388,9 +412,10 @@ outside the core PR diff. Third-party transports, separate SSH data hosts,
 regenerated inputs and large-file performance remain review topics.
 
 **Permanent retrieval checkpoint fix:**
-[draft #7731](https://github.com/aiidateam/aiida-core/pull/7731), branch
+[PR #7731](https://github.com/aiidateam/aiida-core/pull/7731), branch
 `fix/7729/retrieve-checkpoint`, head
-`484c7ff8999153d83d93a0d7b252e2f4eb0f2f85`, closes
+`484c7ff8999153d83d93a0d7b252e2f4eb0f2f85`, is open and marked ready for review;
+it closes
 [issue #7729](https://github.com/aiidateam/aiida-core/issues/7729) when merged.
 Retrieval can save `PARSING` before the permanent output link and next
 checkpoint; restoring the preceding checkpoint skips retrieval and exits 100.
@@ -404,15 +429,22 @@ CI, including coverage, is now green; the initial incomplete-upload Codecov
 failure is superseded by the completed result.
 
 **Temporary retrieval fix:**
-[draft #7732](https://github.com/aiidateam/aiida-core/pull/7732), branch
-`fix/retrieve-temporary-recovery`, head
-`f3355871cc582f7872a3c41c52c29af874231912`, depends on #7731 and is linked to
+[PR #7732](https://github.com/aiidateam/aiida-core/pull/7732), branch
+`fix/retrieve-temporary-recovery`, is open and marked ready for review on GitHub,
+with CI still blocked. Current head is
+`d2fa6b04ee970f4c89f28da0bca130fc9c845f8c`. It depends on #7731 and is linked to
 close [#4783](https://github.com/aiidateam/aiida-core/issues/4783). Both PRs
 target upstream `main` because a fork branch cannot be used as an upstream
 base without upstream branch access; #7732 therefore includes the prerequisite
 until #7731 is merged. Its body links the incremental commit for review.
-That incremental change is +46/-29 production lines across three files and
-286 added test lines.
+The original incremental commit is
+`f3355871cc582f7872a3c41c52c29af874231912`: +46/-29 production lines across
+three files and 286 added test lines. On October 11 the user authorized GitHub's
+Update branch action, merging upstream main
+`ea032ab7cdc4c816045f055890c911eb35b5574e` into that head. The transport/mypy
+changes did not overlap the five recovery files, whose authoritative PR diff
+was verified unchanged. No recovery implementation, test or CI workflow was
+edited by that merge.
 
 A failed temporary directory download can leave stale input at the expected
 path while the successful retry nests the complete download one level deeper.
@@ -437,14 +469,26 @@ chosen worker-loss boundaries are modeled by discarding in-memory processes;
 temporary-storage loss removes test-owned directories. These are not forced
 daemon/HPC crash tests. Existing daemon-reset coverage was also run.
 
-**Current CI gate:** #7732 is still draft and not ready for review. Five
-upstream test jobs and the coverage checks are red. In the inspected
+**Current CI gate:** #7732's GitHub ready-for-review status does not establish
+merge readiness. Test and coverage checks remain red on October 12, including
+the four PostgreSQL/broker matrix jobs, minimum requirements and tests-presto.
+In the initially inspected
 [Python 3.10/PostgreSQL/RabbitMQ job](https://github.com/aiidateam/aiida-core/actions/runs/37938998562/job/113848239030),
 4272 cases passed and the worker crashed while running
-`test_temporary_retrieval_retries[20-123-local]`. The worker-crash cause and
-other failed-job logs need diagnosis; do not describe the upstream suite as
-passing or attribute all failures to coverage aggregation. No code was changed
-while collecting this memory update.
+`test_temporary_retrieval_retries[20-123-local]`.
+An October 11 follow-up found the same 20-interruption local case in five
+failing jobs, with timings consistent with real retry delays despite a zero-delay
+test override. **Hypothesis, not a verified root cause:** options set on the
+session `aiida_config`/profile fixtures may not reach the currently loaded profile
+after configuration reloads. The user-authorized
+[CI comment](https://github.com/aiidateam/aiida-core/pull/7732#issuecomment-6108832667)
+proposes setting and asserting the effective retry options on the active
+configuration/profile, restoring previous options after each test, and retaining
+the 20-failure regression coverage under parallel execution. The user prefers
+fixing test setup without changing upstream CI workflows or timeout settings.
+This proposed test correction has not been implemented. Remaining job causes,
+including tests-presto, still need verification; do not describe the suite as
+passing or attribute all failures to coverage aggregation.
 
 **Isolation:** development execution used `uv run --no-sync`, the existing
 Python 3.12.11 ARM64 test environment, a fresh command-scoped `AIIDA_PATH`,
@@ -453,6 +497,25 @@ loopback authentication and process-local client wrappers. User profiles,
 live daemon, SSH configuration and running calculations were untouched;
 the live configuration hash remained unchanged. Keep the broader-upload,
 small-upload and retrieval validation evidence separate.
+
+**Independent report and contribution guidance (October 12):** Fiza
+[`@fiza-n`](https://github.com/aiidateam/aiida-core/issues/7729#issuecomment-6117885917)
+reported the same permanent-output checkpoint failure and asked for assignment
+to open a draft. The user's authorized
+[reply](https://github.com/aiidateam/aiida-core/issues/7729#issuecomment-6118698455)
+thanked her, linked #7731/#7732/#7730 and invited review and reproducer testing
+against #7731. Edan then
+[clarified](https://github.com/aiidateam/aiida-core/issues/7729#issuecomment-6118876912)
+that #7729 was not currently marked for external contributions and directed
+outside implementation work to issues marked `good-first-issue` or `help-wanted`,
+given internal priorities ahead of AiiDA 3.0. This is dated maintainer guidance
+for that project, not a universal label requirement. Fiza
+[responded](https://github.com/aiidateam/aiida-core/issues/7729#issuecomment-6119229505)
+that she understood and would test her reproducer against #7731 and review the
+existing recovery PRs. No result or formal review from her is recorded yet;
+her offer does not establish issue assignment or maintainer approval for a new
+implementation PR. The operational lesson is captured in
+[the contribution-invitation guidance](../../references/github-prs.md#inviting-external-contributors).
 
 ### Widgets-base and Python 3.12
 
@@ -2434,12 +2497,15 @@ window or alter runtime requirements while doing formatting cleanup.
 - Core #7419 remains draft pending Edan's relevance decision. Preserve its
   tested copy contract and use fully isolated AiiDA state for any later work.
 
-- Resolve #7732's upstream CI worker crash and remaining failed jobs before
-  promoting the temporary retrieval draft. Review/merge #7731 first, then
+- Investigate #7732's retry-test setup and resolve failed CI jobs before claiming
+  merge readiness; the effective-profile explanation is still a hypothesis.
+  Review/merge #7731 first, then
   verify #7732's diff against current main. Await Ali's technical review of
   #7730. Preserve #7726 for post-AiiDA-3.0 design work; its HPC evidence is
-  not validation of the small patches. Recheck the dated PR/CI state above
-  before any action and clean up worktrees only after verified merge/closure.
+  not validation of the small patches. Await Fiza's offered reproducer check
+  and review without implying implementation assignment. Recheck the dated
+  PR/CI state before any action and clean up worktrees only after verified
+  merge/closure.
 
 - Review the recovered CDXML components (EMPA widgets #10 -> #11 -> #12; Surface #326/#327)
   in their declared canonical order. Resolve the legacy pre-commit backlog
@@ -2537,6 +2603,14 @@ window or alter runtime requirements while doing formatting cleanup.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-10-12:** Refreshed upload/retrieval PR state, #7732's authorized branch
+  update and unresolved CI/test-option hypothesis, Edan review mentions, and
+  the Fiza/Edan contribution discussion. Added the October 11 companion-verifier
+  test counts and exact approvals without duplicating their later merges.
+  Added scoped contribution-invitation guidance to the skill/reference. No
+  application tests, production changes or CI corrections were performed by
+  this documentation update.
 
 - **2026-10-12:** Imported QE #1598 review/retest evidence and final merge,
   companion verifier merges and XSpec v0.4.1, approved deferrals and the
