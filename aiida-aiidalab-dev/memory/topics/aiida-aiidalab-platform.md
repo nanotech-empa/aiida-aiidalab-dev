@@ -1,11 +1,14 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-10-08
+- **Last updated:** 2026-10-12
+- **CDXML verification:** 2026-10-12 for the current PR heads/CI and installed source commits; chemistry, periodicity, provenance and integrated notebook tests were performed on 2026-10-11. Earlier validation below retains its dated scope.
+- **Release audit:** 2026-10-11/12 for the CP2K/backend/Surface/Nanoribbons component topology, stale CI, missing parent-test propagation and preview-only changes; the cleanup/release sequence is a proposal, not executed merges or a release.
 - **October 8 amendment:** Cross-linked the distinct current L101 production termination and published diagnostic/code snapshots; no broader platform configuration or runtime migration was performed.
-- **Latest verification scope:** 2026-09-30 additionally for the private PythTB app branch heads, MFH/Wannier UI and storage-design discussion; 2026-09-30 for Vibroscopy #187/#188 and released v1.2.9, the imported-archive Raman/result-summary validation, QE app #1596/#1454, Hubbard plugin #16, and reinstall #537/#542/Home #250 discussion state. Installed package revisions were checked separately from releases. Older environment/test observations below retain their dates; this memory update did not upgrade the runtime or perform a production deployment or memory soak.
-- **Last verified:** 2026-09-30 for PythTB app GitHub heads/runtime and snapshot-reload feasibility; 2026-09-30 for Raman/plugin releases, imported-result fixes, local runtime revisions and related GitHub discussions; 2026-09-29 for XPS/AQE 5 runtime and GitHub state and full QeApp/result-model validation; 2026-09-28 for merged Home threading and QE progress-bar changes; 2026-09-25 for the short-lived/thread-confined AiiDA ORM rule, merged aiida-aiidalab-dev#43/#44 and synchronized validated installed skill; 2026-09-23 for the AQE 5 QE-app/EMPA migration, localhost support codes, integrated openBIS Python-3.12 branch, PRs nanotech-empa/aiidalab-openbis#128 and nanotech-empa/aiidalab-openbis#132, export-UI order and startup-performance validation; 2026-09-17 for Ritom configuration/isolated AiiDA registrations; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
+- **Latest verification scope:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-30 additionally for the private PythTB app branch heads, MFH/Wannier UI and storage-design discussion; 2026-09-30 for Vibroscopy #187/#188 and released v1.2.9, the imported-archive Raman/result-summary validation, QE app #1596/#1454, Hubbard plugin #16, and reinstall #537/#542/Home #250 discussion state. Installed package revisions were checked separately from releases. Older environment/test observations below retain their dates; this memory update did not upgrade the runtime or perform a production deployment or memory soak.
+- **Last verified:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-30 for PythTB app GitHub heads/runtime and snapshot-reload feasibility; 2026-09-30 for Raman/plugin releases, imported-result fixes, local runtime revisions and related GitHub discussions; 2026-09-29 for XPS/AQE 5 runtime and GitHub state and full QeApp/result-model validation; 2026-09-28 for merged Home threading and QE progress-bar changes; 2026-09-25 for the short-lived/thread-confined AiiDA ORM rule, merged aiida-aiidalab-dev#43/#44 and synchronized validated installed skill; 2026-09-23 for the AQE 5 QE-app/EMPA migration, localhost support codes, integrated openBIS Python-3.12 branch, PRs nanotech-empa/aiidalab-openbis#128 and nanotech-empa/aiidalab-openbis#132, export-UI order and startup-performance validation; 2026-09-17 for Ritom configuration/isolated AiiDA registrations; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
+- **Upload/retrieval verification:** 2026-10-09 for aiida-core #7726/#7730/#7731/#7732 heads, draft/review state, CI and Ali's review-request comment; implementation and local test evidence are recorded below with their limits.
 
 ## Verified Runtime Baseline
 
@@ -116,6 +119,146 @@ first tested working version, and a reason for every upper bound. A dependency
 that merely resolves or happens to be installed is not sufficient evidence.
 
 ## Repository and PR Context
+
+### CalcJob upload and retrieval recovery (2026-10-09)
+
+**Ownership and diagnosis:** all three focused fixes belong to `aiida-core`;
+no plugin, GUI, dependency or setup companion change was required. Upstream
+development base was `237c763c23de4d1acac1ce71bc6863a8cd164248`, distinct from
+the installed reproduction runtime; latest release inspected was v2.9.3.
+[Issue #7721](https://github.com/aiidateam/aiida-core/issues/7721) reproduces an
+upload failure with valid arithmetic inputs: repeated attempts reuse
+`lost+found/<calculation UUID>`, eventually raising `FileExistsError` during
+backup even when the initial transfer fault has disappeared. Caching and
+invalid user input are not required for this failure.
+
+**Immediate upload fix:**
+[PR #7730](https://github.com/aiidateam/aiida-core/pull/7730), branch
+`fix/7721/upload-backup-collision`, head
+`d263b86cb5c9c1633670a949af330d48accce39c`, is open and ready for review.
+Four added production lines rename an existing backup with a random UUID4
+suffix before executing the existing backup/remove/re-upload sequence.
+Previous backups, including legacy nested trees, are preserved. This keeps
+the existing retry policy and transport APIs; backup retention is unbounded
+and repeated failures can still accumulate full copies of partial inputs.
+The PR is linked to close #7721 when merged.
+
+Local validation: 15 new regression cases plus 117 existing upload and
+copy/rename cases passed. The new cases use real presubmit, valid inputs,
+0/1/3/20 failures and an existing nested backup across LocalTransport,
+AsyncSSH and OpenSSH. Direct retry calls avoid assuming a particular engine
+retry limit, and every retained backup is checked. The baseline fails with
+the reported `FileExistsError`. Existing directory-copy semantics can nest
+under an existing target; same-parent nonempty-directory rename semantics
+were checked through all three transports. Applicable checks passed; mypy
+skips the two changed files under upstream's existing exclusions. Upstream
+CI checks are green at this verification. This small patch has no separate
+HPC, scheduler-execution or daemon-restart validation.
+
+**Review decision:** Giovanni's
+[reply](https://github.com/aiidateam/aiida-core/pull/7730#issuecomment-6081610657)
+considers the scope small enough for a patch, explicitly without reviewing
+the details. The user marked #7730 ready and selected Ali Khosravi
+(`@khsrali`) for technical review; the authorized
+[request](https://github.com/aiidateam/aiida-core/pull/7730#issuecomment-6082298000)
+was posted and verified. No formal reviewer assignment was possible because
+the author's upstream access lacks Triage/Write. Do not record the scope
+comment as a technical approval or the mention as an assigned review.
+
+**Broader upload design retained for later:**
+[draft #7726](https://github.com/aiidateam/aiida-core/pull/7726), branch
+`fix/7721/resumable-uploads`, remains unchanged at
+`a97c073facede9b4a3aae1e9d30825945cc05316`. It adds a persistent upload
+manifest, checksum verification, literal transfer operations and reuse of
+correct inputs. Giovanni's
+[feedback](https://github.com/aiidateam/aiida-core/pull/7726#issuecomment-6078949373)
+and the author's
+[agreement](https://github.com/aiidateam/aiida-core/pull/7726#issuecomment-6079738918)
+supersede using that larger design for the immediate collision fix; retain
+it as future-work evidence and revisit separately after AiiDA 3.0.
+
+Background validation belongs to #7726: 288 focused cases passed after
+repairing discovered executable-permission and multiple-wildcard-source
+compatibility regressions. A real isolated Daint CP2K 2024.3 CH4 geometry
+optimization recovered after six injected upload failures and manual process
+play. The completed input retained checksum/inode/mtime/mode and was uploaded
+once; the partial POTENTIAL was repaired, all seven checksums matched, and
+the same CalcJob/workdir completed with both parents successful. CalcJob UUID:
+`55c14862-215e-429e-9cc1-63d7dd7dbeac`; GeoOpt WorkChain UUID:
+`e934a141-f33f-4c4e-ac21-55aa4d828930`. The test retained the user's wrapper
+and thread setup and used controlled failure of its own transport, without
+editing the shared SSH key. It predates the final wildcard correction and
+does not validate #7730 or either retrieval patch. Screenshot/context evidence
+is [commit-pinned in the fork](https://github.com/cpignedoli/aiida-core/tree/06d8f7ebe2f99756b39600666a5086ba65ab4737),
+outside the core PR diff. Third-party transports, separate SSH data hosts,
+regenerated inputs and large-file performance remain review topics.
+
+**Permanent retrieval checkpoint fix:**
+[draft #7731](https://github.com/aiidateam/aiida-core/pull/7731), branch
+`fix/7729/retrieve-checkpoint`, head
+`484c7ff8999153d83d93a0d7b252e2f4eb0f2f85`, closes
+[issue #7729](https://github.com/aiidateam/aiida-core/issues/7729) when merged.
+Retrieval can save `PARSING` before the permanent output link and next
+checkpoint; restoring the preceding checkpoint skips retrieval and exits 100.
+The fix skips only when the output link exists, re-emits that node into the
+process output mapping, and otherwise repeats normal retrieval. Production
+diff is +6/-2 lines in one file, with 77 lines of tests. Real checkpoint
+replay covers before retrieval, after retrieval, after output persistence and
+after transition: two regressions fail on main, all four pass with the fix.
+Twenty-nine focused tests and applicable Ruff/mypy checks passed. Upstream
+CI, including coverage, is now green; the initial incomplete-upload Codecov
+failure is superseded by the completed result.
+
+**Temporary retrieval fix:**
+[draft #7732](https://github.com/aiidateam/aiida-core/pull/7732), branch
+`fix/retrieve-temporary-recovery`, head
+`f3355871cc582f7872a3c41c52c29af874231912`, depends on #7731 and is linked to
+close [#4783](https://github.com/aiidateam/aiida-core/issues/4783). Both PRs
+target upstream `main` because a fork branch cannot be used as an upstream
+base without upstream branch access; #7732 therefore includes the prerequisite
+until #7731 is merged. Its body links the incremental commit for review.
+That incremental change is +46/-29 production lines across three files and
+286 added test lines.
+
+A failed temporary directory download can leave stale input at the expected
+path while the successful retry nests the complete download one level deeper.
+Tests demonstrate an invalid partial file causing failure and a valid numeric
+prefix silently giving 123 instead of 123456789 to a parent WorkChain. The
+fix creates a fresh staging directory per attempt, removes failed/interrupted
+staging, re-downloads temporary files while preserving linked permanent output,
+and returns a parsing checkpoint to retrieval if its directory is gone.
+Explicit exit-code overrides survive that return. This uses existing retries
+and transfers without manifests/checksums/schema changes; it costs another
+download and needs remote files to remain available. Hard worker loss can
+leave orphan staging. Already sealed failures/wrong results are not repaired,
+and arbitrary corruption within an existing directory is not detected.
+
+Local combined validation passed 89 cases (32 new across both retrieval
+fixes and 57 existing), including 0/1/3/20 temporary failures through all
+three transports, parent results, exhausted retries followed by resume,
+interruption cleanup and saved-checkpoint recovery around parsing. Nine
+selected temporary regressions fail without this follow-up; two controls
+pass. Ruff and mypy passed. Checkpoints are real saved checkpoints, but the
+chosen worker-loss boundaries are modeled by discarding in-memory processes;
+temporary-storage loss removes test-owned directories. These are not forced
+daemon/HPC crash tests. Existing daemon-reset coverage was also run.
+
+**Current CI gate:** #7732 is still draft and not ready for review. Five
+upstream test jobs and the coverage checks are red. In the inspected
+[Python 3.10/PostgreSQL/RabbitMQ job](https://github.com/aiidateam/aiida-core/actions/runs/37938998562/job/113848239030),
+4272 cases passed and the worker crashed while running
+`test_temporary_retrieval_retries[20-123-local]`. The worker-crash cause and
+other failed-job logs need diagnosis; do not describe the upstream suite as
+passing or attribute all failures to coverage aggregation. No code was changed
+while collecting this memory update.
+
+**Isolation:** development execution used `uv run --no-sync`, the existing
+Python 3.12.11 ARM64 test environment, a fresh command-scoped `AIIDA_PATH`,
+and independent SQLite storage/broker state. SSH tests used disposable
+loopback authentication and process-local client wrappers. User profiles,
+live daemon, SSH configuration and running calculations were untouched;
+the live configuration hash remained unchanged. Keep the broader-upload,
+small-upload and retrieval validation evidence separate.
 
 ### Widgets-base and Python 3.12
 
@@ -1719,7 +1862,392 @@ Expensive examples were not duplicated locally. The still-declared core >=2.8
 and Python 3.11 CI entry need separate modern-policy alignment; this focused
 CI split did not claim to complete it.
 
+## CDXML importer, editor and PR recovery (2026-10-09)
+
+### Component ownership and scientific behavior
+
+The specialized importer is maintained in
+[nanotech-empa/aiidalab-widgets-empa#9](https://github.com/nanotech-empa/aiidalab-widgets-empa/pull/9),
+merged into main at e7b2279f1cd4ef452424a56446f2f196874b1cd9.
+As discussed with Daniel Hollas and Edan Bainglass, it stays in the EMPA tools
+rather than widgets-base. The earlier
+[aiidalab/aiidalab-widgets-base#826](https://github.com/aiidalab/aiidalab-widgets-base/pull/826)
+and [aiidalab/aiidalab-qe#1599](https://github.com/aiidalab/aiidalab-qe/pull/1599)
+were closed without merge. The independent
+[aiidalab/aiidalab-qe#1600](https://github.com/aiidalab/aiidalab-qe/pull/1600)
+adds the existing widgets-base SMILES editor; it remains open at
+59e48e1646b0fcb86b3092650291ea963fc30f68.
+
+The importer now handles reversed bracket XML order and document selection.
+The SGNR example contains ten structures, not nine. Each fragment retains its
+own brackets and crossing bonds. Nearby free-text captions are assigned
+one-to-one with a bond-length-normalized distance cutoff: an unlabelled
+fragment must not steal a distant caption. Unlabelled structures get sequential
+numbers; repeated captions are disambiguated. Ten extended-XYZ files were
+generated with cleanup enabled, including two distinct 1Z+4A+1Z entries.
+
+ChemDraw drawing units are arbitrary. Conversion normalizes explicit C-C bond
+lengths before optional global planar carbon cleanup. Cleanup preserves the
+explicit graph and planar embedding, guards against face collapse/inversion,
+and constrains C-C bonds to 1.35–1.60 angstrom. Fused pentagons/heptagons need
+not have equal angles; independently regularizing every polygon is unsuitable.
+Bond orders inform implicit hydrogenation. Metal-organic bonding and the
+previously noted additional importer bugs remain follow-ups.
+
+A selected structure gets a PNG before Create model. Toggling cleanup shows
+the exact prepared ASE geometry; disabling it restores the original sketch.
+Create model reuses that preparation. Default previews cap the longest side
+at 300 pixels without changing aspect ratio; Enlarge preview permits detailed
+inspection. The standard structure manager provides editing, extended-XYZ
+download, and Store to AiiDA database with PK feedback.
+
+Cleaned bracket stems extend one median displayed C-C bond above and below
+the atoms. Independent left/right drawing offsets use angstrom units, separate
+resets, and an adjustable default step of 0.1 angstrom; drawing-scale
+conversion makes the controls independent of the original CDXML units.
+The bracket fix avoids moving the stem along its own direction to centre it
+on a low crossing bond. With usable crossingbond metadata, the period is the
+distance between selected translation-matching bond midpoints; graphical
+bracket centres are the fallback. Fine offsets modify only the preview,
+leaving crossing points, model coordinates, cell and periodicity unchanged.
+
+### Premature merges and recovered review topology
+
+The user's intended action was to update the open PRs. Two premature merges
+were nevertheless made: EMPA widgets #9 and Surface #324. CI/mergeability were
+checked, but the existing integration-topology gate was not applied to the
+whole migration/dependency series. The user stopped further merges.
+
+The agreed recovery retained the shared widget implementation, made a normal
+revert of Surface #324 through
+[nanotech-empa/aiidalab-empa-surfaces#325](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/325),
+and restored Surface master's tracked tree exactly to the state before #324.
+The revert merge is 6db7e53726479b489502ceb8f14973701021f12d.
+History and component code were preserved; no releases/tags were published
+or rewritten. The maintained editor is now a separate canonical component:
+
+| Component | Branch -> base | Verified head/state |
+| --- | --- | --- |
+| [EMPA widgets #10](https://github.com/nanotech-empa/aiidalab-widgets-empa/pull/10) | build/python312-aiida28-support -> main | fa1c9429f886d20bfe1a37d3ef75ba6d21042ee2; open draft |
+| [Surface #297](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/297) | feature/auto-rep-encoded-style-ids -> split/pr-19-auto-representations | 385b92eb3f3a009f39fa558485f9931d671213b2; open |
+| [Surface #298](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/298) | feature/pdos-projection-style-y-range -> feature/auto-rep-encoded-style-ids | 30f4a78f5e0a972c800959a2ad1bd87d62fa6b5b; open |
+| [Surface #326](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/326) | build/python312-aiida28-support -> feature/pdos-projection-style-y-range | 2c677aa905a044ad67d7c88f222a0f8798904469; open draft |
+| [Surface #327](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/327) | feature/cdxml-editor-modern -> build/python312-aiida28-support | 00c6d82de5eb22ef3dabc6d87830465a534e439c; open draft |
+
+The user explicitly reaffirmed Python >=3.12/AiiDA >=2.8 for this named series.
+Widgets #10 updates packaging/classifiers, publish Python and boundary CI;
+Surface #326 owns the canonical Python floor and boundary CI. This scoped
+decision does not silently rewrite the separate September 26 general modern
+policy (AiiDA >=2.9.2/AiiDAlab >=26.9.0) or upgrade the installed platform.
+Do not infer that all default branches already declare the modern floors.
+
+The viewer API mismatch belongs in canonical Surface #297, not solely the
+alpha. Its updated AutoRep uses the current constructor, ballstick spelling
+and public style encoder; removed DEFAULT_REPRESENTATION/deletable/
+atom_show_threshold APIs are not reused. Alphanumeric tokens preserve encoded
+styles through extended XYZ. The correction was propagated through #298.
+A proposed widgets-base pin did not fix the exact-snapshot failure and was
+removed; existing canonical viewer requirements were retained. Automatic bot
+formatting of unrelated files in #326 was undone without rewriting history,
+and automatic rewrites were disabled in the component series.
+
+### Derived preview, installation and validation
+
+The existing integration/surfaces-v2.0.0a0 assembly advanced to
+41f239c6e660260ddb01307349771102acffbf92 from the canonical components;
+it is not their implementation merge target. Metadata-only
+[nanotech-empa/aiidalab-empa-surfaces#321](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/321)
+was refreshed to d4c7e5720e793c8fc41767fddded2ccf106bddd9 and remains draft,
+with only PREVIEW_STACK.md/setup.cfg in its authoritative diff.
+The released v2.0.0a2 tag still identifies the older immutable f0fd280 snapshot.
+The installed preview reports version 2.0.0a2 but uses the newer assembly
+commit; the version string alone does not identify its code.
+
+Verified installed test sources: Surface at 41f239c6e660260ddb01307349771102acffbf92
+and EMPA widgets at fa1c9429f886d20bfe1a37d3ef75ba6d21042ee2.
+Both Surface and openBIS explicitly pin that widget commit because the
+published widget 0.2.2 lacks the new preview. No new widget release was made.
+The previous local Surface test branch was preserved for rollback, while
+clean worktrees/branches of the merged/reverted CDXML PRs were removed.
+
+Validation used Python 3.12.11, AiiDA 2.8.0, AiiDAlab 26.5.2,
+ipywidgets 8.1.8 and installed widgets-base 3.0.0:
+39 widget tests, 7 canonical series tests, and 92 refreshed alpha tests passed.
+The 7 series tests also passed with the exact alpha widgets-base snapshot
+f2773b82017d503c40751f9c082f941eef83ee33.
+The actual canonical and installed notebooks passed all ten SGNR selections
+with cleanup, benzene/mixed-ring inputs, editing, AiiDA save/reload and PK
+feedback in temporary profiles. Graphical bracket regressions check arbitrary
+drawing scale and exact invariance of model/cell/PBC. Installed metadata,
+pip check and pre/post-test app-root audits passed.
+
+GitHub runtime jobs passed at exact AiiDA 2.8.0 and the existing AiiDA <3 range;
+widgets also tested Python 3.13. Surface #326/#327 pre-commit remains red:
+the legacy series has formatting/lint/tooling backlog, including setup.cfg
+normalization and inherited notebook/source changes. Changed editor checks
+passed locally; this is not a claim of fully green PRs or release readiness.
+The assembly's focused checks passed with the existing mypy backlog skipped.
+No scientific calculations, production deployment or openBIS schema write
+was performed in this preview/recovery session.
+
+The shared renderer/search consumer state is documented in
+[ELN/openBIS](eln-openbis.md#shared-cdxml-renderer-and-recovered-component-stack-2026-10-09).
+
+## Finite CDXML steric relief (2026-10-10)
+
+This is the first checkpoint. The Minimal 3D option, newer source heads and
+graph-based periodic H ownership below supersede its earlier limitations.
+
+A supplied finite `wenze.cdxml` exposed a distinct chemistry/geometry bug.
+The converter initially inferred the correct C50H32Br2 graph, including two
+CH3 groups, but Create model passed the finite molecule through the periodic
+trimming filter. That filter deleted eleven H with close unrelated-heavy-atom
+contacts, giving C50H21Br2 and changing one methyl to CH2. Cleanup enabled or
+disabled reproduced the same failure. The viewer separately inferred bonds
+from ASE natural cutoffs rather than the explicit CDXML graph.
+
+The user approved preserving every graph-required H and resolving finite
+crowding through rotations of rigid cyclic sp2 blocks about connecting single
+C-C bridges, with terminal methyl-H rotations preferred over block tilting.
+Finite models now bypass periodic trimming. The optional **Resolve steric
+contacts in 3D** control is off by default, requires bond-order hydrogenation,
+and is disabled for periodic input. The 2D sketch remains the preparation
+preview; Create model applies the optional 3D torsions. Turning it off restores
+the planar model. This is a starting conformer, not an energy minimum.
+
+The local deterministic search uses four starts and minimizes weighted squared
+rotations subject to a contact floor of 75% of summed ASE van der Waals radii,
+excluding bonded and 1-3 pairs. Methyl rotation penalty is 0.01 of block penalty.
+Ring coordinates, explicit bond lengths and local valence angles are retained;
+contacts never create bonds or remove atoms. Supported scope is finite
+C/H/halogen molecules, no encoded stereochemistry, and at most twelve supported
+rotations. Rigid-block clashes and unsupported cases are reported. This is a
+local overlap heuristic, not a guaranteed global minimum or a force field.
+Periodic topology/H ownership and fused-ring crowding without rotatable
+bridges remain separate follow-ups; the existing periodic trim is unchanged.
+
+The canonical implementation is
+[nanotech-empa/aiidalab-widgets-empa#11](https://github.com/nanotech-empa/aiidalab-widgets-empa/pull/11),
+open draft at `8dcd4feb571eb42ba2277ae8e01ddfcb1ab3e4a0`,
+`fix/cdxml-steric-hydrogens -> build/python312-aiida28-support`.
+nanotech-empa/aiidalab-widgets-empa#10 remains metadata-only. The current connected sources are:
+
+| Component | Verified head |
+| --- | --- |
+| Surface #327, canonical editor | `b81d1e799c2e97541afa58e894e8f92b4cbcab92` |
+| Surface #321, metadata only | `852ababcf5d060f6707f823ccb0ebda2c10791aa` |
+| Surface derived `integration/surfaces-v2.0.0a0` | `4fb4dfbb447ee885efddeb295e6c4183ceb0a1b4` |
+| openBIS #133 | `06ecbeea09acd0690b092c04b1e9aa0c7f08e0cd` |
+
+The downstream exact EMPA widget pins now consume #11. The Surface assembly
+was refreshed from the canonical editor and metadata commits; its existing
+backend/widgets-base pins, Python >=3.12/AiiDA >=2.8 target and alpha version
+were retained. The working instance installs the new widget, derived Surface
+assembly and openBIS head. No component/app PR was merged and no published
+alpha tag was moved. A notebook kernel already importing the older widget
+must be restarted to expose the new option.
+
+Verification: all 47 widget tests and changed-file pre-commit checks passed;
+GitHub CI passed Python 3.12 with exact AiiDA 2.8.0 and current AiiDA <3, and
+Python 3.13 with current AiiDA <3. Eight new cases cover H/methyl retention,
+rigid rings/angles, the viewer cutoff, scaling, toggles, periodic input and
+encoded stereochemistry. The supplied sketch with cleanup retains C50H32Br2,
+both CH3 groups and all H, reduces 81 heuristic contacts to zero, and gives
+zero extra geometric viewer bonds. Maximum bond-length/valence-angle changes
+are below 1e-10 angstrom / 1e-8 degree. Block rotations are about 51.4, 51.4
+and 56.5 degrees; one methyl rotates 60 degrees. Minimum unbonded C-C distance
+is about 2.477 angstrom. These numbers describe this starting conformer, not
+a relaxed reference.
+
+The actual Surface notebook passed with the new option and Store control
+enabled; that smoke test did not store a node. Extended XYZ round trip and
+the two focused openBIS generated-sketch tests passed. `pip check` and the
+pre/post app-discovery audits passed. No runtime upgrade, calculation or live
+openBIS write was performed. Local review artifacts are under
+`/home/jovyan/CDXML-tests/`, including `wenze-steric-3d.xyz`,
+`wenze-planar.xyz`, the cleaned sketch PNG and validation JSON. The research
+drawing is not committed as a public test fixture.
+
+## CDXML chemistry, periodicity and provenance hardening (2026-10-11)
+
+The user explicitly selected RDKit as a required importer dependency, and
+approved interpreting single N/O-metal lines as coordination with an explicit
+warning. Widgets-base supplies RDKit only through its `smiles` extra; the
+shared importer now declares it directly. No unrelated dependency bounds or
+runtime floors were changed.
+
+The earlier torsion component gained **Minimal 3D torsion**: editable nonbonded
+C-C/C-H/H-H floors of 1.70/1.30/0.80 angstrom, with zero extra margin by
+default. Other pairs use the viewer covalent cutoff plus 0.05 angstrom.
+Thresholds must stay beyond viewer bond cutoffs. Unlike the default 75%-VDW
+mode, minimal mode checks all nonbonded pairs, including 1-3 pairs. Both use
+the same local rigid-block/methyl search. On the supplied crowded drawing,
+zero-margin minimal rotations were about 29-30 degrees versus 51-57 degrees
+in default steric mode; 10% margin gave about 33 degrees. These are starting
+conformers, may retain VDW overlap, and are not energy minima. The expanded
+57-test checkpoint is included in, not additional to, the later 146-test suite.
+
+**Typed chemistry:** a shared CDXML graph reader preserves all ASE elements,
+charge, isotope, explicit/labelled H, radical electrons and directed dative
+bonds. The Zn-to-C substitution is fixed. An atom's radical reduces its
+available H count through graph valence; no missing bond is invented from
+distance, and metals receive no inferred hydrides. Unsupported abbreviations,
+query nodes/bonds and bracket usages are diagnosed. RDKit validates chemistry
+before coordinate construction; no calculation charge/spin settings are
+inferred. Free, Fe and Zn porphines retain their elements and formulas.
+
+**Periodic topology:** annotated repeat/inner atoms and all crossing bonds
+determine membership and equivalent sites independently of graphical bracket
+spacing. Ambiguous repeats expose numbered atoms and a clickable/two-index
+adjacent-cell equivalence selector. Equivalent-site constraints survive global
+cleanup while the physical cell may relax. Boundary Kekule phases can align
+only while preserving each site's source valence/H. Periodic H follow their
+parent; finite termination H are preserved. The earlier periodic distance
+filter is no longer permission to delete graph-required H.
+
+**Geometry and preview:** arbitrary CDXML units are normalized; the complete
+planar embedding and faces are guarded during carbon cleanup, including
+attached heteroatoms. Fused rings are fitted globally rather than forcing
+equal pentagon angles. Degenerate H placement and N/O rotation units are
+corrected. The shared PNG draws radicals/dative bonds faithfully. Structure
+selection uses page-aware nearby labels with unlabeled-number fallbacks.
+Changing inputs, equivalences or cleanup invalidates an already created model.
+
+**Source limitations:** preserve original stereochemical annotations, but do
+not claim stereospecific 3D reconstruction. CDXML `AS=u` is unspecified;
+`AS=U` is undetermined. Redundant cached absolute annotations on an aromatic
+carbon without a stereocentre are diagnosed without blocking ordinary input.
+Configured/drawn stereo retains explicit handling/limits.
+
+**Storage:** `record_cdxml_import` links the newly reviewed structure to
+immutable original/reviewed CDXML SinglefileData and source/generation settings.
+This calcfunction records reviewed coordinates; it is not an energy calculation.
+Source mappings/hashes identify later manual edits. Extended XYZ retains source
+metadata/masses. New caches keep UUIDs/plain data, never live ORM instances.
+The actual Store action still reports the stored structure's PK; no existing
+scientific node is retrofitted.
+
+Current source heads, rechecked on October 12:
+
+| Component | Head / role |
+| --- | --- |
+| [EMPA widgets #12](https://github.com/nanotech-empa/aiidalab-widgets-empa/pull/12) | `8a85258bbb449ff99c1d0ee302fd4b6ae887c254`; `fix/cdxml-graph-validation` -> #11 -> #10 -> `main` |
+| [Surface #327](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/327) | `0e7a420b89afb28cc6cc52fa0139a98899cde0fa`; canonical editor on #326 |
+| Surface assembly / installed app | `150e9c8743a52aeaba8681e0754b835a3016f27f`; existing `integration/surfaces-v2.0.0a0` |
+| [Surface #321](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/321) | `ccad92f7427df42c3c9bee2f8880c3af6d6f1ac1`; metadata only, two-file diff |
+| [openBIS #133](https://github.com/nanotech-empa/aiidalab-openbis/pull/133) | `209a81615f002f72238bd7d2a5c8f7bc44fb5065`; shared graph/search consumer |
+
+Canonical consumers pin the exact widget head. All four PRs remain open draft
+and mergeable. The installed widget, Surface assembly and openBIS source match
+the heads above. Installed Surface remains version 2.0.0a2 with its backend
+`45c4307` and widgets-base `f2773b8` pins; planned alpha3/backend `1a1ce00`
+metadata was not deployed. Python >=3.12/AiiDA >=2.8 remains this series' scoped
+window, separate from the general modern platform policy. Existing tags were
+not moved; no component PR was merged or new release published.
+
+**Validation on October 11:** 146 widget tests passed on Python 3.12.11,
+AiiDA 2.8.0 and RDKit 2025.09.1; final chemistry checks passed 61 cases.
+All three widget runtime CI jobs and coverage pass, rechecked October 12.
+Affected openBIS checks passed 111 cases, with 30 final parser/search cases;
+these overlap and must not be added. Changed editor/config checks pass.
+The actual installed Surface notebook ran cleanup, model creation, Store,
+PK feedback, reload, linked documents/settings and CDXML/CXSMILES identity
+in temporary SQLite profiles. No live AiiDA/openBIS scientific data or schema
+was written. Editable metadata refresh used no dependency upgrades;
+`pip check` and app-root audits passed. This memory update did not rerun tests.
+
+Nine of ten supplied SGNR drawings now build consistently with cleanup on/off.
+The eighth (`2A+2Z+2A`) has incompatible H/valence between source/image sites
+and is blocked instead of silently losing H. This supersedes the older
+all-ten-success statement, which preceded the stronger chemistry validation.
+`wenze` retains C50H32Br2 and both methyl groups; `test.cdxml` gives C16H4.
+The public 7AGNR fixture's omitted double bond was corrected: its deliberate
+missing-double case is C14H6; the corrected repeat agrees with an independent
+ASE C14H4 reference. Two finite cells preserve C56H24 including terminations.
+Private research drawings were not committed.
+
+## Surface release and component cleanup audit (2026-10-11/12)
+
+This was a read-only code/PR/CI audit followed by a proposed cleanup sequence.
+No application lint cleanup, restacking, merge, deployment or release was
+executed. The October 11 inventory had 8 open CP2K, 16 backend EMPA, 32 Surface
+and 5 Nanoribbons PRs; those counts are a dated inventory, not a merge manifest.
+
+Verified superseded blockers:
+
+- [aiida-cp2k#232](https://github.com/aiidateam/aiida-cp2k/pull/232) merged
+  September 24 as `e5b0f509446fa93c2023bfeda78cf0a6ce1549d0`. #231's visible
+  failures are August CI using deprecated `actions/cache@v2` and unresolved
+  Sphinx references. Incorporate current main and rerun; the old red result
+  does not establish an XYZ-parser failure.
+- [backend #216](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/216)
+  merged September 25 as `1387956e42c17457c719e83af019fca74d492fe9`.
+  [#199](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/199) merged
+  September 28 as `31838e8d773bcfbc661699be5985715119c3c5ab`.
+  Do not continue listing AQE5 or the base SCF/unfolding workflow as unmerged.
+
+Remaining topology and quality gaps:
+
+- Surface #327's two runtime jobs pass, but pre-commit fails in inherited
+  source/notebooks: formatting plus 25 flake8 findings (20 TRY003, two TRY004,
+  one TRY101, one unused import and one unused loop variable). Its old mypy
+  hook passes. Current master already uses Ruff and a notebook-source check;
+  refresh that policy through the components rather than restoring old tools.
+- SCF regression commit `677a9cb` in #283 is not an ancestor of #327, and
+  `tests/test_scf_submission.py` is absent at that tip. This is missing parent
+  propagation, not evidence that the tests are intentionally obsolete.
+- Surface #282/#309 and Nanoribbons #87 have conflicts. Surface #317/#318
+  still target the integration branch and need a canonical merge path.
+  The Nanoribbons assembly alone includes SVG export and image/notebook tests;
+  assign those to the owning component PRs before stable release.
+- Backend #195 is an older umbrella overlapping #200-207 and merged work.
+  Audit residual unique changes before closing it. Do not merge it as an
+  alternative to the maintained slices. Other old experimental PRs require
+  separate triage, not automatic inclusion in this release.
+- Backend #208 now targets master, conflicts and has coverage failures;
+  refresh it without overwriting newer split CI/AQE5 changes. #228 is
+  mergeable but its Python 3.12 job fails during dependency installation, before
+  tests (`No matching distribution found for aiida-core>=2.8,<3`). The audit
+  did not establish the package-resolution failure's cause or fix it.
+- The cp2k-spm-tools #24 -> #32 -> #33 -> #34 stack has green checks, but #24
+  still has CHANGES_REQUESTED. #21 still targets the merged NumPy-2 branch.
+  Widgets-base #820 and ELN #93 remain open/review-required. Setup/ALPS preview
+  fixes and wrappers also need reconciliation with stable configuration.
+
+**Proposed order, not an executed release decision:** refresh canonical
+parent heads/tests; complete CP2K #231/#230 and the SPM tools stack; resolve
+backend #228/#200-207/#208; review shared widgets #10-12 and provenance/importer
+dependencies; carry the Surface #281-296 -> #297 -> #298 -> #326 -> #327 series
+with LowDimFinder, lifecycle, skewed viewer and importer/export; then
+Nanoribbons #85/#86/#87. Update assembly pins only after their components move.
+
+Release checks must cover actual app builders/viewers, PBE/PBE0 and basis files,
+OT/spin/legacy energy references, WFN restart, NEB/MPI resource mapping,
+atom-index identity, H/periodicity and provenance, plus short-lived/thread-local
+ORM use and widget disposal. Old py_compile/JSON checks alone are insufficient.
+After published component releases, replace temporary Git pins with verified
+released floors. A Surfaces 2.0.0rc1 then 2.0.0 path was proposed; no tag was
+authorized or cut by this audit. Do not silently close the approved core-2.8
+window or alter runtime requirements while doing formatting cleanup.
+
 ## Open Follow-Ups
+
+- Resolve #7732's upstream CI worker crash and remaining failed jobs before
+  promoting the temporary retrieval draft. Review/merge #7731 first, then
+  verify #7732's diff against current main. Await Ali's technical review of
+  #7730. Preserve #7726 for post-AiiDA-3.0 design work; its HPC evidence is
+  not validation of the small patches. Recheck the dated PR/CI state above
+  before any action and clean up worktrees only after verified merge/closure.
+
+- Review the recovered CDXML components (EMPA widgets #10 -> #11 -> #12; Surface #326/#327)
+  in their declared canonical order. Resolve the legacy pre-commit backlog
+  before landing/releasing; retain the scoped Python >=3.12/AiiDA >=2.8 decision
+  and explicitly reconcile any future platform-floor change. The October 11
+  element/coordination/H fixes supersede the Zn-to-C and missing-radical handling
+  blockers. Broader coordination/abbreviation/stereochemical scope and the
+  remaining contradictory repeat need user feedback or explicit future work. A new alpha
+  or widget release requires separate review/authorization; existing tags
+  must remain immutable.
 
 - PythTB app: the UI branches are merged via app PR #1. Remaining work is to
   validate against the modern runtime policy; resolve higher-shell geometry
@@ -1753,8 +2281,9 @@ CI split did not claim to complete it.
 - aiidalab/aiidalab-qe#1581 is merged; verify whether its overlapping
   aiidalab/aiidalab-qe#1471 and aiidalab/aiidalab-qe#1484 discussions need
   closure rather than treating #1581 as pending approval.
-- Review and merge nanotech-empa/aiida-nanotech-empa#216 before its stacked
-  BandUPpy PR nanotech-empa/aiida-nanotech-empa#208. Then refresh only the derived alpha assembly and downstream
+- Backend #216 is merged. Refresh and review BandUPpy
+  nanotech-empa/aiida-nanotech-empa#208 against current master, preserving newer
+  CI/AQE5 work. Then refresh only the derived alpha assembly and downstream
   exact pins; do not target `integration/surfaces-v2.0.0a0` with
   implementation PRs.
 - openBIS #128/#132/#133 conflicts and stacked refresh are completed as of
@@ -1776,7 +2305,7 @@ CI split did not claim to complete it.
 - Review and merge `aiidalab-mfa-cscs#20`, then verify the first released app
   version containing the permission repair in a Kubernetes-backed instance.
 
-- Review and merge `aiida-cp2k#232`, then refresh #231 from current `main` and
+- `aiida-cp2k#232` is merged. Refresh #231 from current `main` and
   rerun its checks. The red checks currently shown on #231 are the pre-fix CI
   run and are not parser-test failures.
 - Review and merge `aiida-cp2k#231`, then verify the first release containing
@@ -1807,7 +2336,32 @@ CI split did not claim to complete it.
 
 ## Update History
 
+- **2026-10-12:** Recorded the October 11 required-RDKit chemistry/periodicity/
+  provenance hardening and Minimal 3D option, 146-test and integrated notebook
+  evidence, new component/installed pins and the diagnosed SGNR contradiction.
+  Rechecked PR state; added the read-only release audit and proposed cleanup
+  order, superseding merged #232/#216/#199 blockers and all-ten-success claims.
+  No application cleanup, runtime upgrade or release occurred in this memory update.
+
+- **2026-10-10:** Recorded the first finite H-retention/steric-torsion checkpoint
+  and its 47-test evidence; later controls and chemistry supersede only the
+  limitations explicitly identified in the October 11 entry.
+
+- **2026-10-09:** Imported upload collision #7730, Giovanni's scope feedback
+  and Ali's review request; retained #7726 as deferred future work with its
+  distinct 288-case/Daint evidence. Recorded #7731/#7732 checkpoint and
+  temporary-retrieval fixes, local 29/89-case results, green #7731 CI and
+  #7732's newly observed upstream worker crash as an open gate. No live core
+  installation or scientific calculation was changed by the memory update.
+
+- **2026-10-09:** Recorded the ten-structure CDXML importer, shared/live previews,
+  planar cleanup and independent graphical bracket controls. Documented the
+  premature merges, exact Surface revert, recovered canonical PR chain,
+  scoped runtime target, AutoRep owner-PR correction, current source pins,
+  39/7/92 test evidence and remaining pre-commit/release gates.
+
 - **2026-10-08:** Clarified that the September 17 Ritom continuation is historical and cross-linked the later, distinct L101 production termination and publication; detailed evidence remains in the spin-chain topic.
+
 - **2026-09-30:** Replaced the PythTB local-only prototype status with verified
   private-repository heads, implemented MFH/Wannier controls, 25% peak-relative
   isovalues, shared circle size and live SCF progress. Preserved test scope and

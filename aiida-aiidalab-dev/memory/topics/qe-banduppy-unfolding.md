@@ -1,8 +1,8 @@
 # QE and BandUPpy Unfolding
 
-- **Status:** AQE 5/BandUPpy 1.0 workflow stack is ready for review; app-level AQE 5 unfolding and production scaling remain open
-- **Last updated:** 2026-09-23
-- **Last verified:** 2026-09-23 for nanotech-empa/aiida-nanotech-empa#208 and nanotech-empa/aiida-nanotech-empa#216 heads, bases, dependency target, tests, and alpha-topology boundary; earlier scientific results retain their dated scope
+- **Status:** AQE 5 base merged; BandUPpy #208 needs refresh/conflict and coverage resolution. App-level AQE 5 unfolding and production scaling remain open.
+- **Last updated:** 2026-10-12
+- **Last verified:** 2026-10-12 for #216 merge and #208 current head/base/conflict/CI; September 23 implementation and scientific evidence retains its dated scope.
 - **Related topics:** [platform](aiida-aiidalab-platform.md), [spin systems](spin-polarized-systems.md)
 
 ## Repository Ownership
@@ -152,6 +152,9 @@ A configured Daint code named `banduppy-python@daint.alps_lp83` existed on
 
 ## Current PR State and Risks
 
+The following September 23 stack snapshot is historical; its pending-#216
+merge gate is superseded by the October 12 check below.
+
 [aiida-nanotech-empa#208](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/208)
 is now an open, non-draft PR at
 `a3e08b8915ddd03adf8520c76a56ef91ec0ea822`, deliberately stacked on
@@ -183,10 +186,25 @@ component heads with the existing CP2K preview for integrated testing. It is a
 derived alpha source pin, not a merge destination. Closed aggregate
 nanotech-empa/aiida-nanotech-empa#217 must not be revived as the implementation PR.
 
+### October 12 release audit
+
+Backend #216 merged September 25 as
+`1387956e42c17457c719e83af019fca74d492fe9`. #208 remains open/non-draft at
+`a3e08b8915ddd03adf8520c76a56ef91ec0ea822`, now targeting `master`; GitHub
+reports conflicts. Its runtime/pre-commit checks pass, but patch/project
+coverage fails. The branch predates later split unit/example CI and the
+current master packaging state. Refresh its base without reinstating old CI
+or undoing merged AQE5 changes. Earlier nine-test results remain local
+implementation evidence, not validation against refreshed master.
+The [platform release audit](aiida-aiidalab-platform.md#surface-release-and-component-cleanup-audit-2026-10-1112)
+records the proposed cross-repository order. No workflow/app merge, new
+calculation or release was performed by that audit.
+
 ## Open Follow-Ups
 
-- Review and merge nanotech-empa/aiida-nanotech-empa#216, then its stacked
-  BandUPpy PR nanotech-empa/aiida-nanotech-empa#208.
+- #216 is merged. Refresh and resolve conflicts/coverage in
+  nanotech-empa/aiida-nanotech-empa#208 against current master, preserving
+  merged AQE5 and newer CI, then complete review.
 - Run an app-level AQE 5 unfolding calculation on the alpha instance before
   declaring the migration scientifically exercised end to end.
 - Refresh nanotech-empa/aiidalab-empa-qe-postprocess#2 and
@@ -201,6 +219,10 @@ nanotech-empa/aiida-nanotech-empa#217 must not be revived as the implementation 
   installation is made production-standard.
 
 ## Update History
+
+- **2026-10-12:** Superseded the pending AQE5 #216 gate with its verified merge;
+  recorded #208's master base, unchanged head, conflicts and coverage failures.
+  Cross-linked the proposed release cleanup without implying new numerical tests.
 
 - **2026-09-23:** Updated the workflow to BandUPpy 1.0 and AQE 5, recorded
   nanotech-empa/aiida-nanotech-empa#208's canonical stack on

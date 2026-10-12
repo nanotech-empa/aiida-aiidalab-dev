@@ -1,8 +1,8 @@
 # CP2K Unfolding and Sparse Overlap
 
-- **Status:** Sparse overlap API merged; four-PR unfolding tools stack and AiiDA #199 updated for general 2D/1D paths and remain under review. No alpha pin or deployment refresh is implied.
-- **Last updated:** 2026-09-26
-- **Last verified:** 2026-09-26 for the “Review aiidalab PR 537” chat, published tools/AiiDA heads, #199 CI snapshot and the historical #30 merge; older real CP2K/Daint tests below retain their original dates.
+- **Status:** Sparse overlap API and AiiDA #199 merged; the four-PR tools stack remains under review, and backend #228 adds PDOS projections. No new alpha pin or deployment refresh is implied.
+- **Last updated:** 2026-10-12
+- **Last verified:** 2026-10-12 for the #199 merge, tools #24 review gate and backend #228 CI; October 11 audit checked all four tools PRs. September 26 numerical results and older real CP2K/Daint tests retain their original dates.
 - **Related topics:** [platform](aiida-aiidalab-platform.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md)
 
 ## Repository Ownership
@@ -344,7 +344,36 @@ the modern support policy. No alpha release tag, source pin, local code wrapper
 or Daint deployment was changed by these pushes. Preserve the earlier real-run
 evidence below as historical validation of its exact revisions.
 
+## October 11/12 release audit
+
+The September 26 pending-#199 gate above is superseded: backend
+[#199](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/199) merged
+September 28 as `31838e8d773bcfbc661699be5985715119c3c5ab` with green final
+checks. The canonical tools sequence #24 -> #32 -> #33 -> #34 remains open,
+mergeable and has green checks. #24 still has CHANGES_REQUESTED: its requested
+split is reflected in the four-part stack, but the reviewer decision must be
+resolved rather than treating green CI as approval. No new Daint/SCF numerical
+validation was performed by this audit.
+
+Backend [#228](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/228),
+`split/pr-a4b-unfolding-pdos-projections` -> `master`, remains open at
+`6c422e5188ce447a2bd53435eb49ece3baca5938`. It prints per-atom PDOS with
+unfolding, retrieves/validates `unfolding_projections.npz` and rejects conflicting
+user PDOS lists. Python 3.11/3.13 and pre-commit pass; Python 3.12 fails before
+tests while resolving `aiida-core>=2.8,<3`, and examples are skipped. This is
+not an all-green PR; the audit did not identify the resolution failure's cause.
+Review interactions with #205's MPI metadata and the tools CLI before merging.
+
+The [platform audit](aiida-aiidalab-platform.md#surface-release-and-component-cleanup-audit-2026-10-1112)
+records the proposed cleanup/release sequence. Preserve the maintained tools
+and backend PRs as implementation owners; refresh the derived preview and
+wrappers only after those heads move. No merge or release was executed here.
+
 ## Update History
+
+- **2026-10-12:** Superseded #199's old pending-review status with its verified
+  merge; recorded green tools checks with #24's remaining review decision and
+  #228's PDOS interface/dependency-installation CI failure. No numerical rerun.
 
 - **2026-09-26:** Imported the other review chat's completed general-path
   correction, maintained four-PR tools stack plus #199, independent reciprocal
