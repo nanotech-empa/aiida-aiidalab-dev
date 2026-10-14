@@ -1,12 +1,13 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-10-12
+- **Last updated:** 2026-10-14
+- **EMPA release verification:** 2026-10-14 for 39 selected component PRs, canonical/preview heads, CP2K #230 correction and CI, legacy tag identities, and installed runtime metadata. October 13 numerical validation retains its exact source and limits in the CP2K topics. No production deployment or new release/tag was performed by this memory update.
 - **CDXML verification:** 2026-10-12 for the current PR heads/CI and installed source commits; chemistry, periodicity, provenance and integrated notebook tests were performed on 2026-10-11. Earlier validation below retains its dated scope.
 - **Release audit:** 2026-10-11/12 for the CP2K/backend/Surface/Nanoribbons component topology, stale CI, missing parent-test propagation and preview-only changes; the cleanup/release sequence is a proposal, not executed merges or a release.
 - **October 8 amendment:** Cross-linked the distinct current L101 production termination and published diagnostic/code snapshots; no broader platform configuration or runtime migration was performed.
-- **Latest verification scope:** 2026-10-12 for QE/plugin review outcomes, merges, release and deferral decisions; 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-30 additionally for the private PythTB app branch heads, MFH/Wannier UI and storage-design discussion; 2026-09-30 for Vibroscopy #187/#188 and released v1.2.9, the imported-archive Raman/result-summary validation, QE app #1596/#1454, Hubbard plugin #16, and reinstall #537/#542/Home #250 discussion state. Installed package revisions were checked separately from releases. Older environment/test observations below retain their dates; this memory update did not upgrade the runtime or perform a production deployment or memory soak.
-- **Last verified:** 2026-10-12 for QE #1598, companion verifiers, XSpec v0.4.1 and core #7419 draft state; 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-30 for PythTB app GitHub heads/runtime and snapshot-reload feasibility; 2026-09-30 for Raman/plugin releases, imported-result fixes, local runtime revisions and related GitHub discussions; 2026-09-29 for XPS/AQE 5 runtime and GitHub state and full QeApp/result-model validation; 2026-09-28 for merged Home threading and QE progress-bar changes; 2026-09-25 for the short-lived/thread-confined AiiDA ORM rule, merged aiida-aiidalab-dev#43/#44 and synchronized validated installed skill; 2026-09-23 for the AQE 5 QE-app/EMPA migration, localhost support codes, integrated openBIS Python-3.12 branch, PRs nanotech-empa/aiidalab-openbis#128 and nanotech-empa/aiidalab-openbis#132, export-UI order and startup-performance validation; 2026-09-17 for Ritom configuration/isolated AiiDA registrations; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
+- **Latest verification scope:** 2026-10-14 for the EMPA release preparation described below; 2026-10-12 for QE/plugin review outcomes, merges, release and deferral decisions; 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-30 additionally for the private PythTB app branch heads, MFH/Wannier UI and storage-design discussion; 2026-09-30 for Vibroscopy #187/#188 and released v1.2.9, the imported-archive Raman/result-summary validation, QE app #1596/#1454, Hubbard plugin #16, and reinstall #537/#542/Home #250 discussion state. Installed package revisions were checked separately from releases. Older environment/test observations below retain their dates; this memory update did not upgrade the runtime or perform a production deployment or memory soak.
+- **Last verified:** 2026-10-14 for the EMPA/CP2K/SPM selected release set and runtime metadata; 2026-10-12 for QE #1598, companion verifiers, XSpec v0.4.1 and core #7419 draft state; 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-30 for PythTB app GitHub heads/runtime and snapshot-reload feasibility; 2026-09-30 for Raman/plugin releases, imported-result fixes, local runtime revisions and related GitHub discussions; 2026-09-29 for XPS/AQE 5 runtime and GitHub state and full QeApp/result-model validation; 2026-09-28 for merged Home threading and QE progress-bar changes; 2026-09-25 for the short-lived/thread-confined AiiDA ORM rule, merged aiida-aiidalab-dev#43/#44 and synchronized validated installed skill; 2026-09-23 for the AQE 5 QE-app/EMPA migration, localhost support codes, integrated openBIS Python-3.12 branch, PRs nanotech-empa/aiidalab-openbis#128 and nanotech-empa/aiidalab-openbis#132, export-UI order and startup-performance validation; 2026-09-17 for Ritom configuration/isolated AiiDA registrations; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
 - **Configuration incident verification:** 2026-10-05 for production AiiDA 2.9.2, config schema 10, successful container startup and storage/broker/daemon access; imported into the current baseline on 2026-10-12 without replaying the incident.
 - **QE review verification:** 2026-10-12 for merged QE #1598 and companion verifiers, XSpec v0.4.1, deferred UI issues and core #7419 draft state. Local QE tests apply to `babda77`, not the later merged head; no deployment or live process repair was performed by this memory update.
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
@@ -2425,6 +2426,10 @@ Private research drawings were not committed.
 
 ## Surface release and component cleanup audit (2026-10-11/12)
 
+**Historical snapshot:** the pending conflicts, parent propagation and SPM
+merge gates below are superseded where noted in
+[the October 14 preparation record](#october-14-empa-merge-preparation-and-legacy-versions).
+
 This was a read-only code/PR/CI audit followed by a proposed cleanup sequence.
 No application lint cleanup, restacking, merge, deployment or release was
 executed. The October 11 inventory had 8 open CP2K, 16 backend EMPA, 32 Surface
@@ -2487,6 +2492,159 @@ released floors. A Surfaces 2.0.0rc1 then 2.0.0 path was proposed; no tag was
 authorized or cut by this audit. Do not silently close the approved core-2.8
 window or alter runtime requirements while doing formatting cleanup.
 
+## October 14 EMPA merge preparation and legacy versions
+
+### Approved scope, current runtime and legacy preservation
+
+The user retained **Python >=3.12 / `aiida-core>=2.8,<3`** for this named EMPA
+CP2K/backend/Surfaces/Nanoribbons and CDXML migration, with AiiDAlab >=26.9 and
+ipywidgets 8 for the apps. Preserve this explicit exception to the general
+September 26 platform floor; do not silently raise package requirements to the
+installed core 2.9.2. Standalone SPM tools retains Python >=3.11. The new app
+line need not carry Python 3.9/core 2.4 compatibility code.
+
+The installed runtime rechecked October 14 was Python 3.12.11, core 2.9.2,
+AiiDAlab 26.9.0, ipywidgets 8.1.8, NumPy 2.5.2, SciPy 1.18.0 and Pint 0.24.4;
+`pip check` was clean. The inherited `/opt/requirements.txt` still pins core
+2.9.0 and AiiDAlab 26.06.0. Joint dependency validation used a command-scoped
+matching constraint set; it did not edit those image constraints or install
+the resolved packages. A normal production/fresh-image install must reconcile
+the image constraints explicitly.
+
+The user chose to preserve an easily discoverable old version of each package
+instead of requiring backward compatibility from the modern release. These
+existing immutable tags were rechecked against GitHub on October 14:
+
+| Package | Existing legacy tag | Exact commit |
+| --- | --- | --- |
+| aiida-nanotech-empa | [v1.0.0](https://github.com/nanotech-empa/aiida-nanotech-empa/releases/tag/v1.0.0) | `a9472afff0401ec642d99399a1ce35b10cbad9d0` |
+| cp2k-spm-tools | [v1.5.0](https://github.com/nanotech-empa/cp2k-spm-tools/releases/tag/v1.5.0) | `6b85bbec4ed3ebea4fa0c73ea7b0eafc6cc6a8c1` |
+| Surfaces | [v1.1.0](https://github.com/nanotech-empa/aiidalab-empa-surfaces/releases/tag/v1.1.0) | `793aecbe96cc99d391ff634b1a2fb876bbe821df` |
+| Nanoribbons | [v2.2.0](https://github.com/nanotech-empa/aiidalab-empa-nanoribbons/releases/tag/v2.2.0) | `be3ffd65e6721e46aa65693aa01cc1ef0a61933e` |
+
+Their requirement metadata admits Python 3.9/core 2.6.3 where core applies.
+Backend v1.1.1 already requires core >=2.8; SPM v1.6.0 requires Python >=3.11,
+so neither is the requested legacy snapshot. **No fresh exact legacy-runtime
+test or full environment lock was performed.** Candidate constraints and a
+manifest were prepared locally; visible legacy tables/release notes and the
+actual dependency/image/storage freeze remain release work. No tag was moved,
+alias created, or release display name changed.
+
+### Maintained components and derived previews
+
+Fresh GitHub checks found **39 selected PRs open, non-draft and mergeable**;
+every available check passed. Setup #8 and ALPS #11 have no configured checks,
+so their evidence is the recorded local/config validation. This is the selected
+release set, not a claim that every open PR in every repository is green.
+Human review and official releases remain separate gates.
+
+- Backend #195 is closed as superseded; #199/#216 are merged. The maintained
+  #200 -> #201 -> #202 -> #203 -> #204 -> #205 -> #206 -> #207 chain remains
+  open, ending at `7a1127d149cbf7d7f3bb998a32e6818e6eebb753`; do not substitute the old umbrella. #208 and #228 now
+  have green refreshed checks. The October 11 conflict/install-failure claims
+  are historical.
+- Surfaces #281 -> #282 -> #283 -> #284 -> #285 -> #286 -> #287 -> #288 ->
+  #289 -> #290 -> #292 -> #293 -> #294 -> #295 -> #296 -> #297 -> #298 ->
+  #326 -> #327 -> #317 -> #318 is the canonical feature chain. #317 targets
+  `feature/cdxml-editor-modern`; #318 targets `feature/pdos-svg-export`, not
+  the assembly branch. Independent #255/#300/#309/#322 remain reviewable.
+- #283 at `46ca660e652335150e6eb5e48974630159958fa6` owns the SCF regression
+  and CI `scf-preview` extra. #284 at
+  `bb92c6fb52565fca8afdefcca065400a9acf774c` uses that extra together with
+  `unfolding-preview`. Parent source/tests were propagated through the chain.
+- Basic widgets-base AutoRep API adaptation now belongs to #296
+  (`69ed3edc4ff4cb0a8e11700f316d0db6c5158e52`). #297
+  (`5aaf2983541ec7e3fe68804d1cd6d237e54a87d0`) is the narrow stored-representation
+  preservation fix, including extended-XYZ reload coverage. Its former wider
+  title/diff is superseded.
+- #326 at `570860f1943d418f813e0f70a388d89172b4a4f5` owns the modern app
+  metadata/common backend and widgets-base pins. #327 at
+  `8d9103cbf85bf088346a8f75e4952fc65da0df1a` owns the EMPA CDXML widgets pin.
+  Their old inherited formatting/test-propagation blockers were resolved.
+- Nanoribbons #85 (`07ed78111ee48fefb5005f80baad1fd334ad2ca4`) owns the common
+  modern dependencies; #86 (`2215b17c37920be2844b6fb3aa6801b15a03160b`) owns
+  Igor/SVG export; #87 (`6d68eca75930bbc16b8f99a7be3ad0a4b52ebcc9`) owns
+  the openBIS importer and no longer overrides the backend with an older pin.
+- EMPA widgets #10 -> #11 -> #12, widgets-base #820, Setup #8 -> #10 and
+  ALPS #11 remain open. Thirteen previously draft implementation PRs were
+  made ready after validation; Surfaces #321 remains a metadata-only draft.
+  Existing tool-named branch identifiers predate the new naming rule; no
+  replacement PR or branch-history rewrite was introduced to rename them.
+- Superseded closures rechecked include backend #195, Surfaces #280/#291 and
+  Nanoribbons #88. Preserve existing released alpha tags. GW reuse (Surfaces
+  #228, backend #167) and general PDOS (backend #146) are explicitly deferred
+  until next year and remain unchanged.
+
+The common preview dependency set is:
+
+| Source | Exact selected commit |
+| --- | --- |
+| Backend, `integration/surfaces-v2.0.0a0-aqe5-current` | `b6b4126d9740f327b378651ab8a57f3f44d1d745` |
+| widgets-base #820 | `f2773b82017d503c40751f9c082f941eef83ee33` |
+| EMPA widgets #12 | `8a85258bbb449ff99c1d0ee302fd4b6ae887c254` |
+| SPM #36, containing the five merged feature PRs | `09139b5c674275fd240e3c4541f275575e784891` |
+| upstream cp2k-input-tools #106 merge | `027cc072012e373265ba8368973a4a7158e33a19` |
+| cubehandler preview | `f16f9c8685ea6379c2c89e93811c6ead71dd0f49` |
+
+The backend still consumes cpignedoli/aiida-cp2k
+`integration/surfaces-v2.0.0a0` at
+`bc927019f7b63f7882e2f2f3b165d51312ce0bb3`. That preview **does not contain
+the October 14 #230 correction**. Do not infer deployment from the newly
+green upstream PR. Replace the preview reference with a validated official
+release containing #234/#231/#230 as part of the existing release plan.
+
+The maintained derived Surfaces assembly is
+`integration/surfaces-v2.0.0a0` at `c20278d12a2595a7bedc064ba08c2b8a51433b2c`;
+metadata-only #321 / `release/v2.0.0a3-prep` is
+`c10fdd1ab10c30375a4883aec7a548293640f3a7`. Nanoribbons
+`integration/nanoribbons-v2.3.0a0` is
+`0d004e0522a7cce664e16a865f30c809d0c1ff76`. ALPS #11 is
+`4ecd0fb47ca39679735c71237f7090d5ccdb79c3`, carried into the existing ALPS
+assembly at `3307c9e21053f82d2b3b09a0df74cdec26eebfa8`; Setup assembly remains
+`dbc365c914845accffbca9751e69d99e6a3e0746`. No successor assembly/delivery PR
+or new alpha tag was created. Changes were published through canonical
+components and normal parent merges; derived science/notebook source was
+checked against its maintained owners.
+
+### Input-tools compatibility and validation evidence
+
+[cp2k-input-tools#106](https://github.com/cp2k/cp2k-input-tools/pull/106)
+**already merged January 22, 2025** as `027cc072012e373265ba8368973a4a7158e33a19`.
+It permits Pint <0.25. The current [PyPI 0.9.1 metadata](https://pypi.org/pypi/cp2k-input-tools/0.9.1/json)
+still requires Pint <0.24. The modern preview uses the merged upstream source
+with `Pint>=0.24.4,<0.25`, tested with NumPy 2.5.2. The upper bound follows
+upstream's declared boundary, not an invented failure on every later version.
+Do not solve this by returning to Pint <0.24; no new local parser fork/PR is
+needed for that dependency adjustment. Test a usable release before replacing
+the temporary source pin.
+
+October 14 validation on the selected common sources: **159 Surfaces tests,
+25 Nanoribbons, 146 EMPA widgets, 39 widgets-base structure tests, 136 SPM
+tools tests, 24 SCF-builder cases and 3 cases on the first AutoRep component**.
+Counts overlap and must not be summed as independent coverage. Actual Surfaces
+2.0.0a3 and Nanoribbons 2.3.0a1 wheels built. A joint `pip install --dry-run
+--ignore-installed` with ordinary metadata/build handling resolved **236
+distributions** against core 2.9.2/AiiDAlab 26.9/NumPy 2.5.2/Pint 0.24.4.
+Packages, deployed app checkouts and live AiiDA configuration were not changed.
+
+Sasha was asked to prioritise all three upstream CP2K PRs in the
+[verified #230 review comment](https://github.com/aiidateam/aiida-cp2k/pull/230#issuecomment-6170666439).
+#234 first makes actual CI core versions selectable and sets the modern floor;
+#231 is stacked on its branch and makes output-tools optional; #230 supplies
+the corrected gap parser. All three are open/green, but an official release
+containing them is still needed. SPM's new official release and reviewed
+widgets/backend releases must also replace temporary Git pins before stable
+application release. Current CP2K latest release is v2.1.1; SPM v1.6.0 predates
+the newly merged feature bundle.
+
+Browser download/Igor acceptance, representative Nanoribbons submission and
+real ALPS app/queue acceptance with the intended released SPM uenv remain.
+The native numerical evidence and its cell-convergence limits are in
+[SPM](cp2k-spm-skew-cells.md#october-13-native-scf-and-stm-validation) and
+[unfolding](cp2k-unfolding-sparse-overlap.md#october-14-merged-tools-and-form-contract).
+An upstream release is a dependency gate, not proof that all production
+acceptance or human-review gates have automatically passed.
+
 ## Open Follow-Ups
 
 - QE #1598 and its five companion verifier PRs are merged. The non-default
@@ -2508,8 +2666,8 @@ window or alter runtime requirements while doing formatting cleanup.
   merge/closure.
 
 - Review the recovered CDXML components (EMPA widgets #10 -> #11 -> #12; Surface #326/#327)
-  in their declared canonical order. Resolve the legacy pre-commit backlog
-  before landing/releasing; retain the scoped Python >=3.12/AiiDA >=2.8 decision
+  in their declared canonical order. Their inherited formatting and parent-test
+  propagation blockers are resolved as of October 14; retain the scoped Python >=3.12/AiiDA >=2.8 decision
   and explicitly reconcile any future platform-floor change. The October 11
   element/coordination/H fixes supersede the Zn-to-C and missing-radical handling
   blockers. Broader coordination/abbreviation/stereochemical scope and the
@@ -2549,9 +2707,9 @@ window or alter runtime requirements while doing formatting cleanup.
 - aiidalab/aiidalab-qe#1581 is merged; verify whether its overlapping
   aiidalab/aiidalab-qe#1471 and aiidalab/aiidalab-qe#1484 discussions need
   closure rather than treating #1581 as pending approval.
-- Backend #216 is merged. Refresh and review BandUPpy
-  nanotech-empa/aiida-nanotech-empa#208 against current master, preserving newer
-  CI/AQE5 work. Then refresh only the derived alpha assembly and downstream
+- Backend #216 is merged. BandUPpy #208 and unfolding-PDOS #228 are refreshed
+  and green as of October 14; complete review against their current heads.
+  Refresh only the derived alpha assembly and downstream
   exact pins; do not target `integration/surfaces-v2.0.0a0` with
   implementation PRs.
 - openBIS #128/#132/#133 conflicts and stacked refresh are completed as of
@@ -2573,11 +2731,10 @@ window or alter runtime requirements while doing formatting cleanup.
 - Review and merge `aiidalab-mfa-cscs#20`, then verify the first released app
   version containing the permission repair in a Kubernetes-backed instance.
 
-- `aiida-cp2k#232` is merged. Refresh #231 from current `main` and
-  rerun its checks. The red checks currently shown on #231 are the pre-fix CI
-  run and are not parser-test failures.
-- Review and merge `aiida-cp2k#231`, then verify the first release containing
-  it in the EMPA application dependency graph. Do not add a temporary
+- `aiida-cp2k#232/#229` are merged. #234/#231/#230 are refreshed, green and
+  reviewable; #230 includes the multi-step gap correction. Await Sasha's review
+  and a release containing all three, then verify it in the EMPA dependency
+  graph and replace the old CP2K preview pin. Do not add a temporary
   `cp2k-output-tools/develop` pin unless #231 is rejected and exact-commit
   boundary testing is performed.
 - Continue monitoring `cp2k-output-tools#58` for a release or maintenance
@@ -2587,13 +2744,15 @@ window or alter runtime requirements while doing formatting cleanup.
 - Continue splitting `aiidalab-qe#1512` according to review feedback.
 - The historical `aiida-core-2.8-py39` proposal is not an active modern-line
   target. Reopen it only with explicit maintainer authorization; the current
-  legacy production safeguard is openBIS `v0.1.0`, not an inferred old branch.
+  safeguards are openBIS `v0.1.0` and the explicitly selected existing EMPA
+  legacy tags above, not an inferred old branch. Finish the legacy environment
+  freeze and discoverability work before claiming a tested installation.
 - Continue the EMPA compatibility audit with current branch/PR state rather than
   relying on local PKs or the older metadata-only compatibility commits.
 - Add the local muon parent-submission regression test to PR #85, align the Git
   dependency rationale with the actual requirement, and test the combined
   LiF path or obtain reviewer confirmation before merge.
-- Finish the focused surfaces LowDimFinder correction in PR #309.
+- Complete review of the refreshed, green LowDimFinder correction in #309.
 - Revisit `aiidalab-home#156` only if personal Docker-image testing is still
   needed.
 - Audit production AiiDA 2.6.3 profiles and archives created with PythonJob
@@ -2603,6 +2762,13 @@ window or alter runtime requirements while doing formatting cleanup.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-10-14:** Reconciled the selected 39 component PRs and existing preview
+  pins with GitHub; recorded propagated SCF/AutoRep fixes, ready-state changes,
+  common-source tests/wheels/joint resolver, legacy tag selection and scoped
+  support policy, deferred GW/general-PDOS work, upstream Pint #106's actual
+  merged/release state, and remaining release/deployment gates. Cross-linked
+  native SPM/unfolding validation and the corrected #230 parser.
 
 - **2026-10-12:** Refreshed upload/retrieval PR state, #7732's authorized branch
   update and unresolved CI/test-option hypothesis, Edan review mentions, and

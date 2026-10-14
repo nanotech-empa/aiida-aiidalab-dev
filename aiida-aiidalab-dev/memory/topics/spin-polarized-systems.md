@@ -1,8 +1,8 @@
 # Spin-Polarized Systems
 
 - **Status:** Collinear spin validated in QE/CP2K unfolding and the audited PythTB MFH case; broader spin modes remain open
-- **Last updated:** 2026-09-30
-- **Last verified:** 2026-09-30 for the PythTB app conventions and committed validation evidence; 2026-09-29 for the XPS builder regression; 2026-07-30 for the other electronic-structure paths
+- **Last updated:** 2026-10-14
+- **Last verified:** 2026-10-14 for the CP2K gap-parser spin channels and trajectory contract; 2026-09-30 for the PythTB app conventions and committed validation evidence; 2026-09-29 for the XPS builder regression; 2026-07-30 for the other electronic-structure paths
 - **Related topics:** [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [ITensor spin chains](itensor-spin-chains.md)
 
 This is a cross-cutting index. Detailed implementation belongs in the relevant
@@ -75,6 +75,13 @@ spin channels, not evidence that spin channels were equivalent. See
   highest HOMO as the automatic fallback; retain a manual reference override.
 - Keep CP2K's printed gap separate from the electron-count frontier gap,
   especially under smearing.
+- **Verified October 14:** aiida-cp2k #230 now keeps printed gaps and
+  occupied/unoccupied eigenvalues from the same latest printed MO group and
+  restarts spin numbering at each new group. Native doublet H3 confirms the
+  distinct spin gaps stay in their correct channels; partial UKS output must
+  not borrow the other channel from an earlier geometry. Per-step motion
+  arrays are unchanged, and eigenvalues were already latest-group-only.
+  See [the parser evidence](cp2k-spm-skew-cells.md#october-14-aiida-cp2k-gap-parser-correction).
 
 ## PythTB Nanographene Hubbard and Wannier Models
 
@@ -192,6 +199,11 @@ claim general variable-membership disentanglement or silently alter the library.
   serialization.
 
 ## Update History
+
+- **2026-10-14:** Cross-linked native RKS/UKS multi-step gap parsing, distinct
+  H3 spin-channel validation and unchanged trajectory/eigenvalue-history
+  conventions. This parser validation does not complete spin-polarized STM
+  or alter the shared PDOS energy-reference policy.
 
 - **2026-09-30:** Corrected the overbroad July degeneracy claim; recorded signed
   hoppings, common U/2 display reference, exact spin-block handling, MFH audit,

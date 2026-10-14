@@ -1,8 +1,9 @@
 # CP2K Unfolding and Sparse Overlap
 
-- **Status:** Sparse overlap API and AiiDA #199 merged; the four-PR tools stack remains under review, and backend #228 adds PDOS projections. No new alpha pin or deployment refresh is implied.
-- **Last updated:** 2026-10-12
-- **Last verified:** 2026-10-12 for the #199 merge, tools #24 review gate and backend #228 CI; October 11 audit checked all four tools PRs. September 26 numerical results and older real CP2K/Daint tests retain their original dates.
+- **Status:** Sparse overlap, backend #199 and all four unfolding tools PRs are merged. Current backend/Surfaces components and SPM threshold #36 await review/release; preview pins are refreshed, with no production deployment implied.
+- **Last updated:** 2026-10-14
+- **October 14 verification:** geometry/core/CLI/frontends merged, Surfaces #284 and ALPS #11 refreshed/green or locally validated, and exact current preview pins. October 13 native graphene validation retains its exact assembled source.
+- **Last verified:** 2026-10-14 for current PR/release/preview state; 2026-10-12 for the #199 merge, tools #24 review gate and backend #228 CI; October 11 audit checked all four tools PRs. September 26 numerical results and older real CP2K/Daint tests retain their original dates.
 - **Related topics:** [platform](aiida-aiidalab-platform.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md)
 
 ## Repository Ownership
@@ -257,13 +258,14 @@ Sparse overlap, Bader, PPAFM, and cubehandler remain serial.
 - **Completed/superseded:** #30 merged on 2026-07-30 as
   `af421672ee0992f9bcd45590ab2e1bef364d7bbf`; the September tools stack below
   supersedes the old local-only #24 adaptation blocker.
-- Complete #199 examples/coverage review and review all four maintained tools
-  PRs. Refresh dependent #205 while preserving optional-path handling; update
+- #199 and tools #24/#32/#33/#34 are merged. Complete review/release of the
+  refreshed backend #205/#228 and Surfaces #284; preserve optional-path handling. Update
   derived alpha assemblies and exact downstream pins only after reviewed
   component heads are selected and integrated tests pass.
 - Finish the `aiida-nanotech-empa` and surfaces stacked PR review in dependency
   order.
-- Fix the standalone viewer regression in surfaces PR #284.
+- The standalone viewer/form fix in Surfaces #284 is implemented and tested;
+  complete human/browser acceptance and review rather than treating it as unpatched.
 - Release the production package and replace ad-hoc Daint wrappers with released
   entry points.
 - Replace the temporary Daint source ref `d4203fd` only after a release
@@ -346,6 +348,9 @@ evidence below as historical validation of its exact revisions.
 
 ## October 11/12 release audit
 
+**Historical snapshot:** the open-tools/review and #228 CI-installation gates
+below are superseded by the October 14 state and validation record.
+
 The September 26 pending-#199 gate above is superseded: backend
 [#199](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/199) merged
 September 28 as `31838e8d773bcfbc661699be5985715119c3c5ab` with green final
@@ -369,7 +374,75 @@ records the proposed cleanup/release sequence. Preserve the maintained tools
 and backend PRs as implementation owners; refresh the derived preview and
 wrappers only after those heads move. No merge or release was executed here.
 
+## October 14 merged tools and form contract
+
+Tools geometry #24, sparse core #32, serial/MPI CLI #33 and plotting/widgets
+#34 merged into main October 14, with the skewed-STM #21 merge recorded in
+[SPM](cp2k-spm-skew-cells.md#october-14-spm-merges-threshold-guard-and-memory-follow-up).
+The old requested-split/open-stack state is superseded. Latest release v1.6.0
+predates the bundle; the current app preview source is threshold PR #36 at
+`09139b5c674275fd240e3c4541f275575e784891`, which contains all five merges.
+
+The user approved reading the **correct physical CP2K cell**: supported length
+units are converted to Ångström, and ABC plus angles is constructed into the
+actual vectors. Unsupported forms are rejected explicitly. No orthogonal
+substitute is used for an oblique input. Canonical IO/geometry changes belong
+to the SPM components, not an assembly-only patch.
+
+The October 13 native reference used SPM assembly
+`9a34a25263684757a24ee4143145bef94e478d3b` and CP2K 2023.1 PBE/
+DZVP-MOLOPT-GTH/GTH-PBE, 600 Ry (relative cutoff 60 Ry), `EPS_SCF 1e-8`.
+A graphene 2-by-1 Gamma supercell was unfolded against independently computed
+primitive Gamma/M states. Eighteen bands agreed within **4.55e-5 eV**
+(0.0455 meV); maximum wrong-k-point weight was **5.24e-10**, and normalization
+error **3.27e-14**. Serial/two-rank MPI unfolding agreed within **2e-12**.
+Fresh Bohr and ABC/angle equivalent-input SCFs gave energy changes at most
+**2.08e-6 eV**, weight changes **3.01e-11**. These are independent physical/
+input-representation checks, not only same-code unit tests.
+
+The user also approved aligning Surfaces with merged backend #199:
+current primitive-basis handling, serial post-processing and lattice-dependent
+default paths when the path field is empty. Explicit paths remain available.
+Potentially expensive automatic basis detection **must not run silently**:
+provided atom indices are used directly; with empty atom input, the user must
+press **Check primitive cell** to detect them before proceeding. The form
+tooltip/wiring and source checks confirm this contract. Overlap threshold uses
+`BoundedFloatText(min=0.0)`; the backend/library/CLI negative-input error is
+recorded with SPM #36.
+
+Surfaces [#284](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/284)
+is open/green at `bb92c6fb52565fca8afdefcca065400a9acf774c`; its
+`unfolding-preview` extra selects the same backend/SPM source as the maintained
+stack. #283 supplies the SCF builder regression and `scf-preview` CI extra.
+An actual Surfaces form -> backend SCF -> serial sparse conversion/unfolding
+-> viewer path completed locally with explicit basis indices and independent
+SQLite storage. This was not a browser/daemon/ALPS-queue acceptance test.
+The current backend #205/#228 checks are green; the October 11 dependency
+installation failure is superseded, while human review remains.
+
+ALPS [#11](https://github.com/nanotech-empa/aiidalab-alps-files/pull/11) is
+open/ready at `4ecd0fb47ca39679735c71237f7090d5ccdb79c3`, selecting immutable
+SPM source `09139b5...` under interim `surfaces-v2-09139b5` names. YAML/Bash
+and all four CLI `--help` checks passed locally; the existing assembly carries
+it at `3307c9e21053f82d2b3b09a0df74cdec26eebfa8`. The code registrations/
+wrappers were not deployed to ALPS. Earlier Daint CLI/cell-unit smoke checks
+used `7ca25c980cf25dc4237b22fd7703023fcb11e87a`, not the later #36 head; they
+were not a full app submission. Do not relabel that old smoke evidence as
+current-wrapper deployment or a new numerical benchmark.
+
+Remaining: review #36 and the connected backend/Surfaces components, publish
+and test the new official SPM release/uenv, replace temporary source refs in
+the existing canonical release route, then perform actual browser/ALPS app
+acceptance. Preserve explicit basis/MPI/path contracts and old immutable
+alpha tags. The [platform record](aiida-aiidalab-platform.md#october-14-empa-merge-preparation-and-legacy-versions)
+owns exact common dependency pins, legacy releases and the complete merge plan.
+
 ## Update History
+
+- **2026-10-14:** Superseded the open tools and #228 CI-failure gates with
+  verified merges/green heads; imported physical graphene/equivalent-cell
+  validation, explicit basis-detection and corrected form/viewer contracts,
+  current ALPS source identifiers and separate local/Daint/deployment scopes.
 
 - **2026-10-12:** Superseded #199's old pending-review status with its verified
   merge; recorded green tools checks with #24's remaining review decision and
