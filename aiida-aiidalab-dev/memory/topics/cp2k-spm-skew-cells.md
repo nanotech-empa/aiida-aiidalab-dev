@@ -1,8 +1,9 @@
 # CP2K SPM Tools and Skewed Cells
 
-- **Status:** NumPy 2 support merged; skewed-cell implementation and viewer remain open
-- **Last updated:** 2026-10-12
-- **Last verified:** 2026-10-11/12 for CP2K #230/#231/#232 and the skewed-tools/viewer PR state; mathematical and real-run evidence below retains its original dates.
+- **Status:** Skewed STM and unfolding feature PRs are merged; threshold #36, the official SPM release, and app acceptance remain. aiida-cp2k #230 is corrected/green and awaits review/release with #231/#234.
+- **Last updated:** 2026-10-14
+- **October 14 verification:** five SPM feature PRs merged, threshold #36/issue #31 and memory issue #10 still open, latest published SPM v1.6.0, and the corrected aiida-cp2k #230/#231/#234 heads/CI. Numerical validation below retains its October 13 source and limits.
+- **Last verified:** 2026-10-14 for current PR/release/preview state and the gap-parser correction; 2026-10-11/12 for CP2K #230/#231/#232 and the skewed-tools/viewer PR state; mathematical and real-run evidence below retains its original dates.
 - **Related topics:** [platform](aiida-aiidalab-platform.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [spin systems](spin-polarized-systems.md)
 
 ## Repository and PR State
@@ -213,6 +214,9 @@ and remaining pinned repositories are recorded in the platform topic.
 
 ## October 11/12 parser and release audit
 
+**Superseded as current status** by the October 14 merge/parser records below.
+The old conflicts, red CI and pending SPM merges remain historical evidence.
+
 [aiida-cp2k#232](https://github.com/aiidateam/aiida-cp2k/pull/232) merged
 September 24 as `e5b0f509446fa93c2023bfeda78cf0a6ce1549d0`; CI restoration is
 no longer an unmerged prerequisite. Optional-output-tools
@@ -235,18 +239,156 @@ plotter area. Coordinate their full diffs and regressions before release.
 The [platform audit](aiida-aiidalab-platform.md#surface-release-and-component-cleanup-audit-2026-10-1112)
 is a proposed action path, not new numerical validation or deployment.
 
+## October 13 native SCF and STM validation
+
+The user approved orthogonal/skewed benzene SCFs and explicitly accepted
+Gaussian-basis WFN reuse **provided a fresh SCF follows the restart**. Native
+CP2K 2023.1 validation used the assembled SPM source
+`9a34a25263684757a24ee4143145bef94e478d3b`, Python 3.12.11, NumPy 2.5.2,
+SciPy 1.18.0, ASE 3.29.0 and mpi4py 4.1.2. This is the numerical reference
+revision; do not relabel it as an untested later source.
+
+Benzene used PBE/DZVP-MOLOPT-GTH/GTH-PBE, 600 Ry and `EPS_SCF 1e-8`, with
+14 Å orthogonal and 81.7867893-degree skewed cells. Skewed restarted and
+atomic-guess SCFs converged and differed in energy by **8.74 micro-eV**.
+Independent native CP2K cube density relative-L2 errors were at most
+**6.12e-5** (0.00612%); orbital amplitudes were below approximately 0.022%.
+The cube comparison accounted for stride 10. Twelve independent analytic
+Fourier-mode checks gave maximum decay error **2.06e-15**. Fresh skewed STM
+serial/two-rank MPI results agreed within the strict numerical checks.
+
+Both s- and p-tip maps were compared. These runs are **not an independently
+cell-converged orthogonal/skewed reference**: increasing the cells to 18 Å
+reduced the gap difference from 48.1 to 33.3 meV, and representative s-tip map
+relative-L2 differences remained as large as approximately 21%, down from
+approximately 29% at 14 Å. SCF convergence does not remove cell-shape/
+electrostatic convergence errors. The unchanged example uses CELL periodicity
+XYZ with POISSON NONE/MT; no Poisson solver or physical input was silently
+changed to make the comparison pass. Real spin-polarized skewed STM and HRSTM
+remain separate validation work.
+
+The local validation archive includes inputs, WFNs, native references,
+comparison reports and checksums. It is retained as a local artifact, not a
+published benchmark dataset. Graphene unfolding and equivalent-cell evidence
+are recorded in [the unfolding topic](cp2k-unfolding-sparse-overlap.md#october-14-merged-tools-and-form-contract).
+
+## October 14 SPM merges, threshold guard and memory follow-up
+
+Fresh GitHub state verifies all five requested PRs **merged October 14**:
+[geometry #24](https://github.com/nanotech-empa/cp2k-spm-tools/pull/24),
+[core #32](https://github.com/nanotech-empa/cp2k-spm-tools/pull/32),
+[CLI #33](https://github.com/nanotech-empa/cp2k-spm-tools/pull/33),
+[frontends #34](https://github.com/nanotech-empa/cp2k-spm-tools/pull/34), and
+[skewed STM #21](https://github.com/nanotech-empa/cp2k-spm-tools/pull/21).
+#24/#32/#33/#34 share the recorded main merge
+`af8b4336b8adffd512b0e8b974646c1a835ede11`; #21 merged as
+`6ea416ade4d59f9cae3f88e6c22fee012b8c39bc`. Their completed four temporary
+worktrees/local branches were cleaned up with the user's approval after
+checking that their commits were preserved. The old pending-#21 and
+requested-split gates are superseded by the authoritative merged state.
+
+The latest published release remains **v1.6.0 (September 24)**, predating
+these merges. Use a transparent interim source identifier until a new official
+release is identified/tested, then name/package wrappers after that release.
+Do not interpret the current `surfaces-v2-09139b5` wrapper identifier as an
+official SPM version. Standalone SPM's supported Python floor is >=3.11;
+v1.5.0 is the separately preserved Python-3.9 candidate.
+
+[Issue #31](https://github.com/nanotech-empa/cp2k-spm-tools/issues/31) is still
+open and is addressed by [PR #36](https://github.com/nanotech-empa/cp2k-spm-tools/pull/36),
+open/green at `09139b5c674275fd240e3c4541f275575e784891`. A negative overlap
+threshold retained every printed entry, including 636 explicit zeros in the
+58-by-58 reference. The user chose an error rather than an absolute-value
+coercion/warning. The library rejects it before file I/O; the CLI reports
+argument error/exit 2 without writing an NPZ. Zero and positive thresholds
+retain their behavior/schema. All **136 tests** and hooks pass; the three new
+negative-threshold cases fail before the fix. Surfaces' `BoundedFloatText`
+uses `min=0.0`; negative thresholds are also blocked in the GUI.
+
+[Issue #10](https://github.com/nanotech-empa/cp2k-spm-tools/issues/10) remains
+open. Orbitals are initially distributed across MPI ranks, then redistributed
+spatially for STM; gradient calculation/temporary arrays increase p-tip memory
+before that redistribution. The user wants unchanged results and substantially
+lower memory, distributed among tasks where necessary, preferring to avoid
+large allocations altogether. A **local helper-batching prototype**, not a
+committed implementation, was bitwise identical for synthetic orthogonal/skewed
+float32/float64 cases with 24 orbitals and reduced measured temporary-allocation
+peaks by approximately 76-79%. This is not total RSS, production MPI scaling
+or complete before/after STM validation. A canonical implementation and
+real serial/MPI memory/result comparisons remain separate work and do not
+block the selected release bundle. The external question in issue #18 was
+explicitly excluded from this cleanup.
+
+## October 14 aiida-cp2k gap-parser correction
+
+The current [#230](https://github.com/aiidateam/aiida-cp2k/pull/230) head is
+`407f3b1108e2a95d6869d72c6d4bcc5a024d6814`, based on current main
+`aab49eef9113a9d56d3e7dda55b1ffbb385b36bf` including #232/#229. The old
+CI conflict was resolved without carrying obsolete incidental workflow fixes.
+A subsequent realistic review found that repeated MO printouts replaced
+eigenvalues but retained the first gaps and invented spin 3/4/etc. fields.
+The user approved the focused scientific-metadata correction before patching.
+
+At each new occupied spin-1 block, clear the previous occupied/unoccupied
+eigenvalues and printed gaps and restart gap numbering. CP2K's UKS gap lines
+are consecutive **after both spin subspaces**; they cannot be assigned from
+the last eigenvalue header alone. Retain only quantities present in the latest
+group when output is interrupted. Existing printed-gap/electron-count gap
+definitions, RKS mirroring, missing-LUMO behavior and genuine smearing warnings
+remain unchanged.
+
+**Trajectory clarification requested by the user:** `motion_step_info` already
+stores arrays of per-step energy/cell/SCF quantities and those arrays are
+unchanged. `eigen_spin*_au` was already latest-printed-group-only before the
+fix; there was no `eigenvalues[step]` history to remove. Complete-output
+eigenvalues are unchanged. The fix aligns the gap with that same orbital
+group and avoids borrowing stale missing values on interrupted output.
+No stored AiiDA nodes/attributes were rewritten.
+
+Validation: **28 parser tests passed**, with all **8 new regressions failing
+on the pre-correction parser**. The temporary combined #234/#231/#230 source
+passed **35 parser/optional-tools/XYZ tests** and merged cleanly. Native
+CP2K 2023.1 RKS H2, UKS H2 and doublet UKS H3 runs each had three converged
+SCFs (initial plus two deliberately limited geometry iterations). H2's
+correct final gap was approximately **11.7912 eV**, versus the earlier
+**7.2180 eV** wrongly stored before the fix; H3's distinct final gaps were
+**9.586630 / 9.049087 eV** in the correct spin channels. Other parsed
+quantities, including motion arrays, were exactly unchanged; false mismatch
+warnings disappeared. Native numerical excerpts and their provenance are
+committed as regression fixtures. These are parser reproducers, not converged
+geometry benchmarks.
+
+[Full CI at this exact head](https://github.com/aiidateam/aiida-cp2k/actions/runs/38584480565)
+passed **72 tests in each Docker job**, plus docs and pre-commit. Those current
+main Docker jobs still actually install core 2.6.3 on Python 3.9 despite their
+older matrix labels; #234 corrects that mismatch. The local combined tests used
+Python 3.12.11/core 2.9.2 with fresh command-scoped AiiDA state. The temporary
+combined worktree was removed; the open canonical PR checkout remains clean.
+
+#234 (`97123dabe38b1db70ee0b075edc1b68b1375ae6a`) and #231
+(`81c01e7fcd902440964d8a93c0040b4793c60cfa`, based on #234's
+`ci/test-aiida-2.9.2` branch) remain open/green. #234 makes actual core versions
+CI-selected, tests 2.8/2.9.2 and sets Python >=3.12/core >=2.8,<3; #231 makes
+cp2k-output-tools optional. Sasha was asked to prioritise **all three** in the
+[updated #230 comment](https://github.com/aiidateam/aiida-cp2k/pull/230#issuecomment-6170666439).
+#230 is mergeable/review-required, not merged. Latest plugin release remains
+v2.1.1. The backend's old `bc927019` preview does not contain this new fix;
+review/release/pin replacement remain the established next steps.
+
 ## Open Follow-Ups
 
-- Rebase/retarget PR #21 onto current `main` and re-run its orthogonal and skewed
-  tests.
-- Review the vacuum-slice diagnostic commits carefully before merge so guards do
-  not hide invalid physical setup.
-- Complete real STM, orbital, mixed s/p-tip, and spin-polarized comparisons.
+- #21/#24/#32/#33/#34 are merged. Review/merge #36 and identify/test the new
+  official SPM release before replacing temporary source pins/wrapper names.
+- Keep #10's memory optimization separate; validate full before/after results,
+  real memory measurements and MPI distribution before making performance claims.
+- Continue cell/electrostatic convergence and real spin-polarized skewed STM
+  comparisons when requested; the dated native tests above are not a fully
+  converged benchmark.
 - Continue NEB UI validation after the refined endpoint/intermediate-replica
   workflow; keep atom identity/order validation mandatory before submission.
 - Re-check surfaces ZIP download actions in nbclassic after any viewer/download
   helper changes.
-- Finish review of `aiida-cp2k#230`, then verify new and legacy PDOS energy
+- Finish review/release of `aiida-cp2k#234/#231/#230`, then verify new and legacy PDOS energy
   references against full-system OT outputs with and without smearing.
 - Audit and implement HRSTM skewed-grid support separately.
 - Finish surfaces PR #300 review and remove the tool-centered branch name in
@@ -255,6 +397,12 @@ is a proposed action path, not new numerical validation or deployment.
   repositories.
 
 ## Update History
+
+- **2026-10-14:** Rechecked the five SPM merges and pending #36/#31/#10;
+  imported native SCF/cube/STM validation with cell-convergence limits and
+  the memory prototype's actual scope. Recorded #230's approved repeated-block
+  correction, unchanged per-step arrays, exact CI/test heads, Sasha's urgent
+  three-PR review request and the unchanged downstream preview pin.
 
 - **2026-10-12:** Recorded merged CP2K #232, stale #231 CI, #230 conflicts
   despite historical green checks, and the coupled SPM/Surface review path.

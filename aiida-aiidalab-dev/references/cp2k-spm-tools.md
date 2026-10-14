@@ -41,6 +41,31 @@ user paths when introducing automatic defaults. Validate paired energy bounds
 at the CLI/AiiDA boundary if the reader silently ignores one-sided windows;
 remove an unused tolerance option rather than assigning arbitrary physics to it.
 
+Primitive-basis detection must be explicit. Use provided basis atom indices
+directly; when they are absent, require the user to press the detection/check
+button before proceeding. Do not run potentially expensive detection silently
+when the form opens or an input changes. Keep explicit user band paths; an empty
+path selects the validated lattice-dependent default.
+
+Read the physical CP2K cell: convert supported length units to Ångström and
+construct vectors from ABC plus its angles. Reject unsupported forms explicitly
+instead of assuming an orthogonal cell. Sparse-overlap thresholds must be
+nonnegative at the library, CLI and GUI boundaries; zero remains valid. Do not
+silently replace a negative threshold with its absolute value.
+
+## CP2K output groups and trajectories
+
+When changing multi-SCF parsing, distinguish trajectory fields from quantities
+that represent only the latest printed orbital block. In aiida-cp2k's advanced
+parser, `motion_step_info` contains per-step energy/cell/SCF arrays, while
+`eigen_spin*_au` already stores only the latest printed orbital group.
+Keep occupied/unoccupied eigenvalues and printed gaps from that same group;
+missing final values must not come from an earlier group. CP2K prints the UKS
+gap pair after both spin subspaces, so the last subspace header alone does not
+identify the spin of the next gap line. Preserve the distinction between the
+CP2K-printed gap and separately named electron-count frontier quantities.
+See [the validated parser correction](../memory/topics/cp2k-spm-skew-cells.md#october-14-aiida-cp2k-gap-parser-correction).
+
 ## STM/STS Geometry Assumptions
 
 - The STM workflow treats x/y as periodic and z as non-periodic in the evaluated grid.

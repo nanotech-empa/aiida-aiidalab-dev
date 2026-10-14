@@ -63,7 +63,7 @@ Push still requires the user's publication authorization.
 - Check current branch, upstream, and dirty status before editing.
 - Create focused branches from the intended base.
 - Use meaningful branch names that describe the work and follow common prefixes such as `fix/`, `bug/`, `feature/`, `docs/`, or `ci/`.
-- Do not use tool-centered branch names such as `codex/...` or `agent/...`.
+- Do not include `codex` anywhere in a branch name, regardless of capitalization. Avoid other tool-centered branch names such as `agent/...`.
 - Do not mix unrelated fixes just because they were discovered in the same debugging session.
 
 ## Post-Merge Cleanup
@@ -156,6 +156,9 @@ does not freeze dependencies, container images or database schemas. Obtain
 deployment-owner confirmation that production follows the tag and retains its
 tested environment before treating it as protected from future default-branch
 changes. Do not infer that creating the release changed production.
+Link the selected legacy release from current README/release notes, with its
+runtime stated explicitly. Keep existing tags immutable; distinguish verified
+requirement metadata from a freshly tested, frozen legacy installation.
 
 - Write human-meaningful commit messages that describe the change, for example `Fix STM vacuum-slice diagnostic`, `Add skewed-cell viewer support`, or `Document branch naming conventions`.
 - Do not mention Codex in commit messages unless the commit is specifically changing Codex-related documentation or tooling.
@@ -166,7 +169,7 @@ changes. Do not infer that creating the release changed production.
 - Before opening or declaring a PR ready, perform the affected-repository audit in `repository-ecosystem.md` and create, update, or identify all required companion PRs.
 - Open draft PRs for experimental scientific work until real tests are complete.
 - Write PR descriptions with: motivation, implementation summary, compatibility notes, tests run, and remaining risks.
-- Mention Codex in the PR description when Codex helped prepare the branch, so reviewers know how the change was produced.
+- Acknowledge Codex assistance in the PR description when Codex helped prepare the branch, using wording such as: "Prepared with the assistance of Codex."
 - Avoid citing local AiiDA PKs as durable evidence. Prefer commands, versions, paths, and reproducible observations.
 - Request reviewers explicitly when the user names them.
 

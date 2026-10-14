@@ -68,7 +68,7 @@ Before saying that cross-repository work is complete or PR-ready:
 
 ## Compatibility Targets
 
-For EMPA-owned repositories covered by this playbook, use these mandatory minimums:
+For EMPA-owned repositories covered by this playbook, use these default modern-line minimums, subject to an explicitly approved named exception:
 
 - Python >=3.12.
 - `aiida-core` >=2.9.2.
@@ -79,6 +79,24 @@ CI matrices, tox/nox environments, constraints and classifiers in scoped
 compatibility work; report discrepancies rather than assuming alignment.
 Preserve the explicitly separate openBIS `v0.1.0` legacy production snapshot
 (Python 3.9/AiiDA 2.6), and respect mature upstream support policies.
+
+### Approved EMPA migration window
+
+For the CP2K/backend/Surfaces/Nanoribbons and CDXML series discussed in the
+October 2026 release preparation, the user retained Python >=3.12 and
+`aiida-core>=2.8,<3`; the apps target AiiDAlab >=26.9 and ipywidgets 8.
+This includes aiida-cp2k #231/#234, Surfaces #326/#327, Nanoribbons #85,
+and EMPA widgets #10-12. Keep that window until the user explicitly revises it;
+the installed core 2.9.2 is validation evidence, not an automatic new lower bound.
+Standalone cp2k-spm-tools retains its own Python >=3.11 policy.
+
+The modern application release need not preserve Python 3.9/core 2.6.3 support.
+Preserve suitable existing release tags and make them easy to find instead.
+Verify their declared requirements separately from an actual old-runtime test,
+dependency/environment freeze, or production deployment. A source tag alone
+does not freeze dependencies or AiiDA storage. The selected versions and
+remaining release gates are in
+[the October 14 platform record](../memory/topics/aiida-aiidalab-platform.md#october-14-empa-merge-preparation-and-legacy-versions).
 
 Before changing requirements, state the intended matrix:
 
