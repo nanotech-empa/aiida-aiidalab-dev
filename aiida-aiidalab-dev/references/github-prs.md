@@ -271,3 +271,37 @@ When the AI user reports a bug or proposes a feature:
 5. Implement the smallest coherent change, validate it, then prepare a draft PR when it should be reviewed or shared.
 
 Do not jump directly from a bug report to a patch in scientific or cross-repository code unless the failure mode is already clear and low risk.
+
+## Licensing, software attribution and scientific credit
+
+Follow the [public credit guide](https://github.com/nanotech-empa/.github/blob/main/CITATION_GUIDANCE.md) when copying code, preparing software
+citation metadata, documenting scientific workflows or describing contributions.
+
+Preserve existing authorship, copyright, licence notices, contributor credits
+and funding acknowledgements, especially for independent and upstream projects.
+AiiDA/AiiDAlab dependency acknowledgements do not transfer ownership, replace
+those declarations or imply endorsement. A single PR author is not necessarily
+the author of the whole implementation.
+
+Keep three distinct records:
+
+- **Licence compliance:** retain the notices required by the applicable licence,
+  including separate notices for vendored components. A name or link is not a
+  substitute. Do not insert paper-citation clauses into an MIT licence.
+- **Software attribution:** identify the original repository, relevant credited
+  contributors, and exact release or commit. Use verified software DOI metadata;
+  a DOI for an older release must not identify newer unreleased code.
+- **Scientific credit:** acknowledge AiiDA and cite its three official papers when
+  it helped the research; acknowledge AiiDAlab and cite both platform papers when
+  it was used. Add the Wang QE-app paper for actual use of that app or relevant
+  derived work. Quantum ESPRESSO or aiida-quantumespresso use alone does not imply
+  QE-app use. Retain citations to other software, codes and methods actually used.
+
+For CITATION.cff, use existing maintainer-declared or published software creator
+metadata. Account for its effect on future GitHub/Zenodo citation exports; do
+not silently replace an established named author list with a project or platform
+team. Keep upstream scientific references separate from the software citation,
+and do not make an AiiDA paper the preferred citation merely because the package
+uses AiiDA. Flag ambiguous authorship or missing licence metadata instead of
+inventing it. Synchronising an installed skill is a separate action from editing
+this version-controlled guidance.
