@@ -1,8 +1,8 @@
 # Spin-Polarized Systems
 
 - **Status:** Collinear spin validated in QE/CP2K unfolding and the audited PythTB MFH case; broader spin modes remain open
-- **Last updated:** 2026-10-14
-- **Last verified:** 2026-10-14 for the CP2K gap-parser spin channels and trajectory contract; 2026-09-30 for the PythTB app conventions and committed validation evidence; 2026-09-29 for the XPS builder regression; 2026-07-30 for the other electronic-structure paths
+- **Last updated:** 2026-10-16
+- **Last verified:** 2026-10-16 for the ORCA Dyson prototype conventions, local integration tests and published app heads; 2026-10-14 for the CP2K gap-parser spin channels and trajectory contract; 2026-09-30 for the PythTB app conventions and committed validation evidence; 2026-09-29 for the XPS builder regression; 2026-07-30 for the other electronic-structure paths
 - **Related topics:** [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [ITensor spin chains](itensor-spin-chains.md)
 
 This is a cross-cutting index. Detailed implementation belongs in the relevant
@@ -12,6 +12,51 @@ Quantum spin-chain calculations implemented with Julia/ITensor are a distinct
 many-body topic rather than an extension of the electronic-structure spin
 channels indexed here. Their physics, checkpointing, and Daint orchestration
 are recorded in [ITensor spin chains](itensor-spin-chains.md).
+
+## ORCA CASCI and Dyson spin factors
+
+**October 16 prototype, pending deeper scientific tests.** The app computes
+fixed-geometry, shared-spatial-orbital CASCI sectors at N and N+/-1, then
+single-electron Dyson transitions. The user confirmed the spin selection rule
+Delta S = +/-1/2. QRO/UNO inspection precedes active-space selection; future
+CASSCF is not implemented. The exact app/companion PR stack and validation are
+recorded in the
+[platform handoff](aiida-aiidalab-platform.md#orca-electronic-structure-and-dyson-prototype-october-16-2026).
+
+Two displayed conventions are supported: the stored highest-M_S component,
+and an unpolarized initial multiplet averaged over its spin projections with
+final electron/spin projections summed. For initial multiplicity m_i, the
+prototype's conversion from stored component strength Z is F=(m_i+1)/m_i for
+the higher final multiplicity, F=1 for the lower. Thus singlet-to-doublet has
+factor 2, doublet-to-singlet 1, doublet-to-triplet 1.5. Unpolarized displayed
+weight is W=Z*F; highest-M_S weight is W=Z. The factors derive from squared
+Clebsch-Gordan coefficients and projection sums/average; they are not signed
+individual CG amplitudes. The source component strength is retained so repeated
+convention changes do not apply the factor twice. No SOC, spin-polarized-tip
+model or thermal initial-state ensemble is implemented.
+
+Removal poles use E_i(N)-E_f(N-1); addition poles use E_f(N+1)-E_i(N). A common
+state-energy zero cancels in these differences; the rigid spectral offset is
+separate and is not automatic substrate Fermi-level alignment. Charge +1
+means removal, charge -1 addition. Root 0 is the lowest computed state within
+its charge/spin sector, root 1 the next, not an orbital index. Large negative
+Hartree values are total electronic energies; transition differences are the
+plotted eV quantities.
+
+The Lorentzian convention is eta/((omega-pole)^2+eta^2), with eta the HWHM and
+integrated area pi*W. Dyson amplitudes already carry their component strength:
+do not multiply by Z a second time when squaring or blending. Incoherent
+transition intensities are weighted/summed; do not coherently sum amplitudes
+of distinct final states. Only computed final states contribute.
+
+An apparent spectrum/diagram mismatch was traced to the overview grouping
+nearby levels into an averaged visual bar and different color semantics, not
+inconsistent underlying energies. The linked Dyson view uses exact UUID/root
+endpoints, initial-state energy zero and a separate weight color scale. Dark
+computed transitions remain selectable in black. Both the raw strength and
+CG multiplet conversion factor appear in its readout. Scientific benchmark
+and sum-rule audits remain next-session work; UI and local NO integration
+success do not establish quantitative STM validity.
 
 ## QE and BandUPpy
 
@@ -199,6 +244,11 @@ claim general variable-membership disentanglement or silently alter the library.
   serialization.
 
 ## Update History
+
+- **2026-10-16:** Recorded the user-confirmed single-electron spin rule,
+  highest-M_S/unpolarized conversion factors, signed pole-energy conventions,
+  amplitude/intensity distinction and linked-view diagnosis. Cross-linked the
+  exact ORCA draft stack and remaining deeper scientific validation.
 
 - **2026-10-14:** Cross-linked native RKS/UKS multi-step gap parsing, distinct
   H3 spin-channel validation and unchanged trajectory/eigenvalue-history

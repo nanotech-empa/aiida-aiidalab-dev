@@ -1,7 +1,8 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-10-14
+- **Last updated:** 2026-10-16
+- **ORCA verification:** 2026-10-16 for the local Dyson prototype, its exact five-PR app stack, shared viewer/rendering heads, 178-test suite, browser interactions and GitHub checks. Deeper scientific validation and tigu deployment remain open.
 - **EMPA release verification:** 2026-10-14 for 39 selected component PRs, canonical/preview heads, CP2K #230 correction and CI, legacy tag identities, and installed runtime metadata. October 13 numerical validation retains its exact source and limits in the CP2K topics. No production deployment or new release/tag was performed by this memory update.
 - **CDXML verification:** 2026-10-12 for the current PR heads/CI and installed source commits; chemistry, periodicity, provenance and integrated notebook tests were performed on 2026-10-11. Earlier validation below retains its dated scope.
 - **Release audit:** 2026-10-11/12 for the CP2K/backend/Surface/Nanoribbons component topology, stale CI, missing parent-test propagation and preview-only changes; the cleanup/release sequence is a proposal, not executed merges or a release.
@@ -12,6 +13,138 @@
 - **QE review verification:** 2026-10-12 for merged QE #1598 and companion verifiers, XSpec v0.4.1, deferred UI issues and core #7419 draft state. Local QE tests apply to `babda77`, not the later merged head; no deployment or live process repair was performed by this memory update.
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 - **Upload/retrieval verification:** 2026-10-12 for aiida-core #7726/#7730/#7731/#7732 heads, draft/review state, CI and the Fiza/Edan discussion on #7729; October 11 branch-update and CI-investigation evidence is recorded below. Implementation and local test evidence retain their original scope and limits.
+
+## ORCA electronic structure and Dyson prototype (October 16, 2026)
+
+**Design and scope.** The new
+[aiidalab-orca app](https://github.com/nanotech-empa/aiidalab-orca) follows the
+[design discussion](https://github.com/nanotech-empa/aiidalab-orca/issues/1).
+The user wants small composable workflows, with an AiiDAlab-QE-like interface,
+shared importers/editors (including CDXML), editable YAML starting protocols,
+search and provenance-aware reuse. The priority is the Dyson spectroscopy
+pipeline. Local NO, neutral doublet, PBE/def2-SVP is the quick development case;
+pentacene is the intended scientific benchmark. ORCA is intended for tigu;
+generic high-quality cube rendering must also serve apps executing on Daint.
+The experimental aiida-orca common-workflows approach was not adopted.
+
+Geometry optimization and fixed-geometry SCF, Cartesian/distance/angle/dihedral
+constraints, energy levels, orbital/spin-density cubes and storage controls are
+implemented locally. The UI starts without a preloaded molecule, chooses the
+lowest parity-compatible multiplicity as a starting suggestion, and displays
+the computed starting values of geometric constraints. The orbital energy
+window defaults to HOMO minus 1 eV through LUMO plus 1 eV. These conveniences
+are not a claim that the proposed spin state is the physical ground state.
+
+**Reuse and storage decisions.** Reuse is explicit through provenance and
+artifact checks in retrieved, stash or remote storage, independent of whether
+AiiDA caching is enabled. Missing scratch artifacts must trigger the necessary
+recomputation with official cache disabling; do not add timestamp strings to
+scientific inputs. Distinguish unavailable transport from a confirmed missing
+file. Large wavefunctions and full cubes stay remote or are stashed to a
+user-configurable path; reduced cubehandler previews are retrieved. Full cubes
+can instead be retained in the work directory or deleted after preview
+validation. Heavy processing/rendering must use CalcJobs, without a generic
+PythonJob or user-facing Python-code selector.
+
+**Authoritative app stack, verified open on October 16.** The local checkout is
+`/home/jovyan/opt/aiidalab-orca`, exposed as `/home/jovyan/apps/orca`. Main is
+`9f5435e28dd9985bbe4a5e108015d2722b7efc93`. The five current draft PRs form a
+chain, in this order; each child's base is the preceding branch:
+
+| PR | Maintained branch | Exact head | Main behavior |
+| --- | --- | --- | --- |
+| [10](https://github.com/nanotech-empa/aiidalab-orca/pull/10) | `feature/casci-state-energies` | `3cf0fe0236433f53ac51abc3d2f7833dd90c5b0a` | Fixed-geometry common spatial orbitals, independent CASCI charge/spin sectors and common energy diagram; base main |
+| [11](https://github.com/nanotech-empa/aiidalab-orca/pull/11) | `feature/inspect-common-orbitals` | `d2f2f96f29fb2e3fa85c7073a4cb550e1a4e0a3a` | QRO/UNO tables and reduced-cube inspection with full-cube stashing |
+| [12](https://github.com/nanotech-empa/aiidalab-orca/pull/12) | `feature/dyson-spectra` | `3570536e745a244e0e928da983086a7c95310657` | Fixed-orbital Dyson transitions, spin conventions, spectra and blend cubes |
+| [13](https://github.com/nanotech-empa/aiidalab-orca/pull/13) | `feature/dyson-maps` | `3f6407c9ff0c57c18741b6caa052beb9bfc68d46` | Constant-height maps and provenance-linked PNG/PDF figures |
+| [14](https://github.com/nanotech-empa/aiidalab-orca/pull/14) | `feature/linked-dyson-transitions` | `b261a1ee85e9678f5a293db063373d84ee753c98` | Linked spectrum/state connections and orbital/map selections |
+
+Earlier ORCA PRs were merged and their obsolete branches deleted with user
+authorization. That does not authorize merging these new drafts. No alpha
+assembly branch is involved. The app backend is independently installable
+from `backend/`; inspect its packaging before assuming the upstream plugin
+owns this app's scientific workflows.
+
+Companion sources, clean and pushed at handoff:
+
+- [aiidalab-widgets-empa#14](https://github.com/nanotech-empa/aiidalab-widgets-empa/pull/14),
+  draft `feature/shared-cube-viewer`, head
+  `8fe3b96577170efe2710ae58798bc97b9d4c39ae`, based on
+  `fix/cdxml-graph-validation`.
+- [cubehandler#14](https://github.com/nanotech-empa/cubehandler/pull/14),
+  open `feature/render-images`, head
+  `926372d5480a9fec1de021dcf7149e5a2a022290`, based on main.
+- The app pins those exact two heads. The shared viewer preserves cube origins,
+  uses isolated-molecule boundaries with empty out-of-grid areas, keeps plane
+  controls beside the 3D view, and saves rendering views. Slicing planes carry
+  their colored data into rendering; plane colors are unlit, with saved
+  lighting controls for the scene. These coordinate/boundary changes were
+  explicitly approved. Nested scrolling was corrected.
+
+**Maps and persistent figures.** `empa_orca.dyson_maps` and
+`empa_orca.map_figure` are separate CalcJobs. They produce arrays/metadata and
+PNG/PDF SinglefileData respectively, with source cube manifest, transitions,
+full-cube storage and parameters in provenance. The source plane defaults to
+1.5 angstrom above the topmost atom along +z; the viewer can override its
+center, normal, offset and footprint. Observation heights default to 5 and
+7 angstrom relative to the same molecular top. The Fourier vacuum propagation
+was adapted from meqpy with retained license/attribution; kappa defaults to
+1.15 inverse angstrom, padding to zero. Extrapolate amplitudes before squaring
+and summing their weights. All combined panels use a single intensity range;
+do not apply independent automatic brightness. Reuse of an existing map is
+checked before requiring access to its original full cubes. The previously
+blank figure on reopening the same selection was fixed by explicit refresh.
+This is an STM-like intensity model, not a quantitative tunnelling-current claim.
+
+**Linked Dyson explorer.** The optional connected-state view uses exact source
+state UUID/root pairs, including historical sectors after a later CASCI rerun.
+Its energy zero is the selected initial state. Removal is left, the initial
+sector central, and addition right. Connections encode the selected convention's
+pole weight on one fixed black-to-blue scale; zero remains opaque black and
+gold independently marks selection. Selected-only is the default to avoid
+clutter. Peak, state-bar and connector clicks share selection; dragging the
+spectrum selects an energy window with outward rounding to 0.01 eV. Nearby
+roots remain individually selectable. Explicit transfer to cube/map controls
+prepares a request and never submits computation. An existing single-orbital
+preview follows selection. Raw strengths and CG-derived spin-multiplet
+conversion factors are shown separately; see the
+[spin conventions](spin-polarized-systems.md#orca-casci-and-dyson-spin-factors).
+
+The new SVG event bridge uses packaged anywidget JavaScript with DOM event
+delegation, no React/CDN/build toolchain. Python widgets retain UUIDs/plain
+data rather than long-lived ORM nodes. Installed/tested environment was Python
+3.12.11, AiiDA 2.9.2, AiiDAlab 26.9.0, ipywidgets 8.1.8 and anywidget 0.9.13.
+
+**Validation and its limits.** At the final PR14 head, the complete local suite
+passed 178 tests; GitHub's two test checks passed. Actual Appmode/browser
+interaction verified both charts, peak-to-state-to-orbital selection,
+clickable dark states, unresolved peak selection, state-to-spectrum selection,
+drag-window selection and explicit transfer without job submission. Package
+inspection confirmed the JS asset is included; `pip check` passed. These are
+software/integration checks, not completed deeper scientific benchmarking.
+NO map and figure CalcJobs completed using full stashed cubes; the propagation
+kernel matched unmodified meqpy on tested padded/unpadded random grids to
+about 1e-18 absolute error, and a point-energy blend matched independent
+weighted individual maps. Source-height/grid/footprint convergence remains open.
+
+Representative local provenance, UUIDs only: SCF
+`d68f1f4c-dab4-4340-a007-534a1ec1517b`; initial neutral-doublet state Dict
+`86af8d92-3aae-49f7-9e76-cbfd0aed515c`; Dyson workflow
+`53601f53-bba4-46c4-aa97-fa6c3a0a9c39`; cube workflow
+`d1b02275-1a4e-4b05-9a3a-4da07470d599`; individual-map job
+`05313d05-e4c8-4e75-9b61-f444c0d440a2`; blend-map job
+`83df6d8c-d0ba-4b05-8d90-6588abffefcd`.
+
+**Handoff.** The user stopped implementation on October 16 and requested that
+everything be pushed; next work is deeper scientific and end-to-end testing.
+Reverify the stack before starting. Compare pentacene with the paper/notebook,
+audit active-space/root/spin weights and spectral sum rules, test missing-file
+recovery/storage policies and tigu execution, and converge cube/map parameters.
+CASSCF remains future work. No production deployment or current-draft merge
+was done. All app feature heads and both companions match GitHub. The only
+uncommitted app change is Jupyter-generated language metadata in `orca.ipynb`,
+preserved locally and deliberately excluded from source commits. Do not upload
+licensed ORCA executables or the local scientific database as source code.
 
 ## Configuration-schema startup incident (October 5, 2026)
 
@@ -2762,6 +2895,11 @@ acceptance or human-review gates have automatically passed.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-10-16:** Imported the ORCA geometry-to-Dyson prototype, exact app and
+  companion PR topology, explicit reuse/storage policy, shared viewer and
+  constant-height map conventions, linked-transition implementation, final
+  178-test/browser validation and paused handoff for deeper scientific tests.
 
 - **2026-10-14:** Reconciled the selected 39 component PRs and existing preview
   pins with GitHub; recorded propagated SCF/AutoRep fixes, ready-state changes,
