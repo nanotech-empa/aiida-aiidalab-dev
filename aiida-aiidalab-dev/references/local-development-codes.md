@@ -43,7 +43,7 @@ Before accepting an installation:
    rather than overwriting its executable or changing scientific attributes.
 
 The app repository provides a
-[build and validation guide](https://github.com/nanotech-empa/aiidalab-orca/blob/docs/local-orca-mpi-install/docs/local-orca-mpi.md),
+[build and validation guide](https://github.com/nanotech-empa/aiidalab-orca/blob/1e539763fccd066984e1007aa042507235fb92a1/docs/local-orca-mpi.md),
 `scripts/check_orca_mpi.c` and `scripts/validate_orca_installation.py`.
 The [October 18 evidence](../memory/topics/aiida-aiidalab-platform.md#october-18-repaired-local-mpi-and-first-pentacene-scf)
 records the correction, exact code identity and app-visible calculations.
