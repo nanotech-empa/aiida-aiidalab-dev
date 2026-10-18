@@ -1,8 +1,8 @@
 # Spin-Polarized Systems
 
 - **Status:** Collinear spin validated in QE/CP2K unfolding and the audited PythTB MFH case; broader spin modes remain open
-- **Last updated:** 2026-10-16
-- **Last verified:** 2026-10-16 for the ORCA Dyson prototype conventions, local integration tests and published app heads; 2026-10-14 for the CP2K gap-parser spin channels and trajectory contract; 2026-09-30 for the PythTB app conventions and committed validation evidence; 2026-09-29 for the XPS builder regression; 2026-07-30 for the other electronic-structure paths
+- **Last updated:** 2026-10-18
+- **Last verified:** 2026-10-18 for the frozen-geometry pentacene singlet/doublet pipeline and weighted-map checks; 2026-10-16 for the ORCA Dyson prototype conventions, local integration tests and published app heads; 2026-10-14 for the CP2K gap-parser spin channels and trajectory contract; 2026-09-30 for the PythTB app conventions and committed validation evidence; 2026-09-29 for the XPS builder regression; 2026-07-30 for the other electronic-structure paths
 - **Related topics:** [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [ITensor spin chains](itensor-spin-chains.md)
 
 This is a cross-cutting index. Detailed implementation belongs in the relevant
@@ -54,9 +54,16 @@ nearby levels into an averaged visual bar and different color semantics, not
 inconsistent underlying energies. The linked Dyson view uses exact UUID/root
 endpoints, initial-state energy zero and a separate weight color scale. Dark
 computed transitions remain selectable in black. Both the raw strength and
-CG multiplet conversion factor appear in its readout. Scientific benchmark
-and sum-rule audits remain next-session work; UI and local NO integration
-success do not establish quantitative STM validity.
+CG multiplet conversion factor appear in its readout. The
+[October 18 pentacene continuation](aiida-aiidalab-platform.md#october-18-pentacene-casci-dyson-and-maps)
+subsequently validated one neutral singlet and four doublet roots in each
+charged sector, eight Dyson poles, full/reduced cubes, constant-height maps
+and a spectral-window blend. Every printed CI norm exceeded 0.99999990;
+full-grid norms matched AO strengths within 8.64e-5 relative error. The blend
+matched the window-weighted sum of individual maps at stored precision,
+without an extra multiplication by Z. Broader spin-sector/sum-rule audits
+and quantitative publication matching remain open; these pipeline checks
+do not establish quantitative STM validity.
 
 ## QE and BandUPpy
 

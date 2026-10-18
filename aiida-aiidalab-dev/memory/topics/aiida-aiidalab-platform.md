@@ -170,7 +170,7 @@ correctly rejects the original runtime. `ldd` confirmed consistent new MPI
 libraries for `orca_startup_mpi`.
 
 **Code identity and real calculations.** The corrected InstalledCode UUID is
-`fcbd8d11-a1d0-4dee-a9c1-780b4d33f951`, now labelled `orca@localhost`, sourcing
+`fcbd8d11-a1d0-4dee-a9c1-780b4d33f951`, initially labelled `orca@localhost`, sourcing
 `/home/jovyan/opt/orca-local-setup/env-mpi-fortran.sh`. The old code
 `a60629fd-17bc-4866-855d-9be51da7358b` and runtime remain intact; its metadata
 label is `retired-orca-mpi418-no-fortran` and it is marked hidden. The current
@@ -193,8 +193,8 @@ code identity and forced real execution. It converged normally on 8 processes:
 seconds. The label is **Pentacene benchmark · PBE0/def2-SVP · frozen geometry ·
 repaired MPI**. It is discoverable through normal app search and Results;
 this is a supplied idealized geometry, not yet a matched publication geometry.
-CASCI, active-orbital selection and the larger spectroscopy benchmark remain
-the next work, rather than results of this repair.
+At this stage CASCI and spectroscopy remained untested; the continuation
+below records their later validation and a second runtime limitation.
 
 **Installation gate and environment limit.** The operating rule and reusable
 probes are now recorded in the
@@ -205,6 +205,108 @@ serial/parallel energy agreement. Current runtime inspection found AiiDAlab
 It was not introduced or repaired by the MPI work. Preserve the dated October
 16 observations rather than claiming the platform version stayed unchanged;
 the cause of the intervening version change was not investigated.
+
+### October 18: pentacene CASCI, Dyson and maps
+
+**Scope and source.** The user authorized continuation through the app services,
+with 8 local ORCA processes and careful disk monitoring. The supplied C22H14
+geometry has 36 atoms, 146 electrons and all z coordinates zero. It is an
+idealized frozen geometry, not yet the optimized geometry of Kumar et al.,
+[JACS 2025, 147, 24993](https://pmc.ncbi.nlm.nih.gov/articles/PMC12272701/).
+The paper uses pentacene CASCI(12,12) on a PBE0 reference; exact geometry/basis
+matching, the supporting information and quantitative reproduction remain open.
+Its PP-STM tip model also differs from our Fourier vacuum propagation.
+
+**Active orbitals inspected.** Restricted common orbitals
+`78a50670-20d5-4648-8725-5e09b2a47bed` were prepared without SCF iterations.
+The 12-orbital contiguous window, ORCA indices 67–78 (zero-based), was inspected
+via catalogue `958eaf48-0274-4d03-87d2-967fd649a24b` and orbital-cube WorkChain
+`eb587667-3621-4a41-9a9d-a3cf91f41d35`. All twelve have pi character. Full-grid
+reflection parity and their z=0 node were checked, rather than relying on
+coarse preview interpolation. Full 80³-grid squared norms were about
+0.99923–1.00108; the 12 full cubes total 83.08 MiB and previews 2.70 MiB.
+
+**Second runtime failure and correction.** Neutral CASCI WorkChain
+`01c72c69-b857-4e27-9540-289b0905eaee` failed while building shared CI data.
+There was about 53 GiB free disk, ample RAM, and no recorded cgroup OOM kill.
+The local container had only 64 MiB `/dev/shm`. The MPI launcher obscured its
+original message with `show_help.c` unpacking errors; disabling aggregation
+in diagnostic `f7da261c-5bce-45e0-a062-71dabfe4c798` did not expose it.
+Changing only `OMPI_MCA_osc_sm_backing_directory` to the larger local filesystem
+made the identical 8-process CASCI input finish normally in 25.728 seconds
+(CalcJob `1bbe2506-fa9b-492e-b5f7-1aebaaa5c5da`). This tests the backing-location
+explanation independently of changing the active space or process count.
+
+A new InstalledCode `d4b650b4-4f6c-4726-b48a-0fef71f00530` is now
+`orca@localhost`, sourcing `env-mpi-fortran-shmem.sh`; it keeps the repaired
+Fortran-enabled MPI and puts shared windows in the local CalcJob work directory.
+The preceding code `fcbd8d11-a1d0-4dee-a9c1-780b4d33f951` is preserved/hidden
+as `retired-orca-mpi418-small-shm`; neither earlier runtime was overwritten.
+This localhost workaround assumes a local filesystem; HPC network scratch
+requires its own shared-memory configuration. The installation guide in
+[nanotech-empa/aiidalab-orca#15](https://github.com/nanotech-empa/aiidalab-orca/pull/15)
+was extended at `275d2c21bafb3ed467e73c0337d62c42e3040b1d`.
+
+**App-compatible benchmark.** New reference WorkChain
+`78d4556d-9c83-4615-9f5d-297b29c3ae4d` reproduced the SCF energy
+-845.189358392250 Ha. Its app-search label is **Pentacene benchmark · CAS(12,12)
+and Dyson · frozen geometry**. Shared orbitals
+`f1f66d58-baf3-4895-821a-119dfe578b90` feed all three CASCI sectors:
+
+| Sector | Active space and roots | WorkChain UUID |
+| --- | --- | --- |
+| Neutral singlet | CAS(12,12), root 0 | `c1883aa3-2525-4642-bbd2-2f5b4d3615da` |
+| Cation doublet | CAS(11,12), roots 0–3 | `22f59ecb-9871-468a-b7bd-1bc4ca902bbd` |
+| Anion doublet | CAS(13,12), roots 0–3 | `e4aec9f7-229d-4541-b40e-54dad2193368` |
+
+All used 8 processes, a 16 GiB input budget, def2-SVP/C RI integrals, identical
+frozen spatial orbitals and no geometry optimization. Default `TPrintWF=1e-6`
+retained only 0.99908297 of the neutral CI norm. Before production sectors,
+it was lowered to 1e-10; all nine printed norms then exceeded 0.99999990,
+passing the unchanged Dyson maximum-missing-norm gate of 1e-5. Do not loosen
+the gate or silently renormalize the truncated wavefunctions.
+
+Dyson WorkChain `4e3e0328-d8d3-4eb3-aaff-2ba98f1fa1ed` exported/reused the
+preserved CASCI wavefunctions and computed eight allowed singlet-to-doublet
+transitions. Signed removal poles (eV) are -8.21718, -7.34199, -6.86385 and
+-5.61187; addition poles are +0.81260, +2.03370, +2.64296 and +3.46696. Each
+was checked against its source CASCI energy difference. These are gas-phase
+model transition energies, with no fitted Fermi-level shift. Raw component
+strengths are retained; the unpolarized singlet-to-doublet weight is twice
+the component strength, applied once.
+
+Dyson cubes `31abe82d-5fc9-4ed5-99b4-fde9d173003c` contain all eight 80³
+amplitudes: 51.48 MiB full and 1.80 MiB reduced. Full cubes are stashed and
+previews retrieved; full-grid squared integrals agree with AO pole strengths
+to at most 8.64e-5 relative error. Map CalcJob
+`e2fb241d-d1bf-41c2-960b-ed6b9dff1222` stores a 2×8×128×128 intensity array:
+source plane 1.5 Å above the topmost atom in +z, observation heights 5 and 7 Å,
+10×20 Å plane in the viewer's u=+y/v=-x frame, kappa 1.15 Å^-1, padding zero.
+Shared-scale PNG/PDF figure CalcJob is
+`52e88c3a-0567-4cea-842b-4729e961e855`. All values are finite/nonnegative;
+the 7 Å maximum is about 0.00373 times the 5 Å maximum and is very faint on
+the same absolute scale. No panel was independently brightened.
+
+An all-eight-transition spectral blend over [-7.5,-6.7] eV (eta 0.04 eV,
+unpolarized convention) is stored by map CalcJob
+`8e86f7aa-0370-440b-aad5-940ac3f99608` and figure CalcJob
+`24cb9a77-53df-4330-baf5-6ca2ac238995`. The result equals the analytically
+window-weighted sum of individual maps exactly at stored precision (relative
+L2 error 0); this also checks that pole strength was not counted twice.
+
+**UI, disk and limits.** Actual browser Search/Results reopened the reference,
+CASCI states, Dyson spectrum, cube viewer, numerical maps and stored PNG/PDF.
+App-discovery audits passed before/after; only owned generated notebook copies
+and kernels were closed/removed. The pre-existing `orca.ipynb` metadata change
+was preserved. No implementation/pin changes or broad app test reruns occurred.
+Heavy charge sectors were serialized and submissions required a 15 GiB disk
+reserve; about 52 GiB remained. Native copy-mode stashing currently retains
+both workdir and stash copies, which were both counted (no user data deleted).
+Local JSON records, numerical checks and figure copies are under
+`opt/orca-local-setup/tests/pentacene-20261018/`. This validates the prototype
+pipeline; publication matching, basis/grid/model convergence and broader spin
+sectors are separate scientific tests. The previously recorded AiiDAlab
+26.6.0 versus declared 26.9.0 mismatch remains unresolved.
 
 ## Configuration-schema startup incident (October 5, 2026)
 
@@ -2960,6 +3062,9 @@ acceptance or human-review gates have automatically passed.
   regression probes and matching serial/8-process PBE0 energies, preserved old
   runtime/code provenance, and recorded successful app-visible pentacene SCF.
   Added future-installation gates and the observed AiiDAlab version mismatch.
+  Continued through pentacene CASCI/Dyson/cubes/maps and a verified spectral
+  blend, recording the separate shared-memory repair, CI print precision,
+  app reload evidence and disk reserve.
 
 - **2026-10-16:** Imported the ORCA geometry-to-Dyson prototype, exact app and
   companion PR topology, explicit reuse/storage policy, shared viewer and

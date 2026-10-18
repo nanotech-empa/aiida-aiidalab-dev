@@ -38,15 +38,22 @@ Before accepting an installation:
    termination, actual process counts, raw/parsed energy agreement, preserved
    wavefunctions and serial/parallel energies within 1e-7 Hartree. This tests
    the installation, not convergence of a scientific protocol.
-5. Validate a new runtime/code identity before promoting it. Preserve the old
+5. For multireference work, also validate a representative parallel CASCI job.
+   Docker's default 64 MiB `/dev/shm` can fail even with ample RAM and disk;
+   numeric-type and SCF probes do not exercise shared CI windows. Configure
+   sufficient container shared memory or set Open MPI 4.1's
+   `OMPI_MCA_osc_sm_backing_directory` to a writable local filesystem with
+   adequate capacity. The tested localhost code uses its local CalcJob work
+   directory. Do not apply that choice blindly to network-mounted HPC scratch.
+6. Validate a new runtime/code identity before promoting it. Preserve the old
    code, its environment and failed AiiDA nodes; hide/label it as retired
    rather than overwriting its executable or changing scientific attributes.
 
 The app repository provides a
-[build and validation guide](https://github.com/nanotech-empa/aiidalab-orca/blob/1e539763fccd066984e1007aa042507235fb92a1/docs/local-orca-mpi.md),
+[build and validation guide](https://github.com/nanotech-empa/aiidalab-orca/blob/275d2c21bafb3ed467e73c0337d62c42e3040b1d/docs/local-orca-mpi.md),
 `scripts/check_orca_mpi.c` and `scripts/validate_orca_installation.py`.
 The [October 18 evidence](../memory/topics/aiida-aiidalab-platform.md#october-18-repaired-local-mpi-and-first-pentacene-scf)
-records the correction, exact code identity and app-visible calculations.
+records the initial correction. The [pentacene continuation](../memory/topics/aiida-aiidalab-platform.md#october-18-pentacene-casci-dyson-and-maps) records the later shared-memory repair, current code identity and successful spectroscopy pipeline.
 
 ## Compatibility Gate
 
