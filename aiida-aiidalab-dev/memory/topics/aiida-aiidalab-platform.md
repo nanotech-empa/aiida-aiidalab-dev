@@ -2,7 +2,7 @@
 
 - **Status:** Active development ecosystem
 - **Last updated:** 2026-10-18
-- **ORCA verification:** 2026-10-18 for the corrected Open MPI 4.1.8 runtime, serial/8-process app validation and successful frozen-geometry pentacene SCF; 2026-10-16 for the five-PR app stack, shared viewer/rendering heads and 178-test/browser checks. Deeper CASCI/Dyson scientific validation and tigu deployment remain open.
+- **ORCA verification:** 2026-10-18 for the optimized pentacene geometry/CASCI/Dyson/maps benchmark, corrected local MPI, real H2CO/CO IR/Raman calculations, independent results navigation, 193 passing app tests and browser checks. Publication matching, broader spin-sector/convergence testing and tigu deployment remain open. The October 16 stack below is historical; see the October 18 continuation and merge record for current Git state.
 - **EMPA release verification:** 2026-10-14 for 39 selected component PRs, canonical/preview heads, CP2K #230 correction and CI, legacy tag identities, and installed runtime metadata. October 13 numerical validation retains its exact source and limits in the CP2K topics. No production deployment or new release/tag was performed by this memory update.
 - **CDXML verification:** 2026-10-12 for the current PR heads/CI and installed source commits; chemistry, periodicity, provenance and integrated notebook tests were performed on 2026-10-11. Earlier validation below retains its dated scope.
 - **Release audit:** 2026-10-11/12 for the CP2K/backend/Surface/Nanoribbons component topology, stale CI, missing parent-test propagation and preview-only changes; the cleanup/release sequence is a proposal, not executed merges or a release.
@@ -46,7 +46,7 @@ can instead be retained in the work directory or deleted after preview
 validation. Heavy processing/rendering must use CalcJobs, without a generic
 PythonJob or user-facing Python-code selector.
 
-**Authoritative app stack, verified open on October 16.** The local checkout is
+**Historical app stack, verified open on October 16.** The local checkout is
 `/home/jovyan/opt/aiidalab-orca`, exposed as `/home/jovyan/apps/orca`. Main is
 `9f5435e28dd9985bbe4a5e108015d2722b7efc93`. The five current draft PRs form a
 chain, in this order; each child's base is the preceding branch:
@@ -60,7 +60,8 @@ chain, in this order; each child's base is the preceding branch:
 | [14](https://github.com/nanotech-empa/aiidalab-orca/pull/14) | `feature/linked-dyson-transitions` | `b261a1ee85e9678f5a293db063373d84ee753c98` | Linked spectrum/state connections and orbital/map selections |
 
 Earlier ORCA PRs were merged and their obsolete branches deleted with user
-authorization. That does not authorize merging these new drafts. No alpha
+authorization. At that handoff, the new drafts were not authorized for merge;
+the user explicitly authorized merging the completed work on October 18. No alpha
 assembly branch is involved. The app backend is independently installable
 from `backend/`; inspect its packaging before assuming the upstream plugin
 owns this app's scientific workflows.
@@ -375,6 +376,129 @@ comparisons and figures are under
 `opt/orca-local-setup/tests/pentacene-optimized-20261018/`, with a local README.
 The control README points to this corrected benchmark. Jobs were serialized,
 the 15 GiB disk reserve remained enforced, and about 51 GiB free remained.
+
+### October 18: independent IR/Raman and results navigation
+
+The user added molecular IR/Raman as an independent analysis, with resonance
+Raman planned separately. [ORCA PR16](https://github.com/nanotech-empa/aiidalab-orca/pull/16)
+adds the `empa_orca.vibrations` WorkChain: one ORCA CalcJob inheriting the
+optimized reference's method/basis/charge/spin and requesting `AnFreq`, with
+optional `%elprop Polar 1` for analytical Raman derivatives. It performs its
+own SCF and does not require the earlier scratch wavefunction. The original
+Hessian is retained as SinglefileData and numerical arrays include Cartesian
+modes, masses, frequencies, IR intensities/dipoles and optional Raman tensors,
+activities and depolarization ratios. Parsed invariants are checked against
+ORCA; coordinate differences must be translation-only. No empirical frequency
+scaling or invented periodic/phonopy model is applied.
+
+Reuse verifies geometry, code, effective scientific inputs and retained
+Hessian/arrays against ORCA output; IR+Raman can satisfy IR-only. This works
+without AiiDA caching and after scratch loss. The draft requires a converged
+ORCA optimization; constrained references warn about free-molecule minimum
+validity. Imported optimized references and partial Hessians need later
+preparation/validation interfaces. Resonance Raman, excited-state selection
+and derivative workflows are not implemented. Do not confuse ordinary Raman's
+laser/temperature controls with a resonance-Raman calculation.
+
+The UI reuses the actual QE vibroscopy RamanWidget/RamanModel through a
+molecular adapter. The companion
+[vibroscopy PR189](https://github.com/aiidalab/aiidalab-qe-vibroscopy/pull/189)
+removes the optical model's eager QE-host dependency while preserving the QE
+property entry point. The tested exact pin is
+`8d5d9c51192dbd2bf8dcf585c6ae1a8ca23ab6b4`; a released shared-widget API is
+still future work. Atom selection shows mass-weighted mechanical mode
+participation, not additive atomic optical intensities.
+
+Real H2CO PBE0/def2-SVP/TightOpt optimization
+`80d95f0c-4ee0-4fec-aad4-193cd8b10aab` and IR/Raman workflow
+`e2f01781-8a3c-4d22-8a81-fead1c0c2263` produced six positive modes at
+1199.86, 1269.26, 1533.00, 1896.72, 2901.73 and 2967.29 cm^-1. CO optimization
+`40c05ce1-0d7f-4079-b455-f68718cee2b5` and frequency workflow
+`9714682c-4972-49d1-a40d-3728fd021735` check the linear-molecule case, with
+one mode at 2274.49 cm^-1. These are implementation checks against ORCA, not
+experimental accuracy or anharmonic validation. The animation uses 20 WEAS
+frames, starts with amplitude 1 and replaces old arrows on mode/amplitude
+changes. Native canvas sizing was repaired and actual browser animation checked.
+
+[ORCA PR17](https://github.com/nanotech-empa/aiidalab-orca/pull/17), tested head
+`a0d05cc048dc45507c8deae3cdf408db8eb67cdc`, organizes Results into Overview,
+Orbitals & density, States & Dyson, Vibrations and Calculation details. These
+are optional workspaces, not a required sequence: DFT orbitals alone,
+IR/Raman alone and CASCI with or without Dyson must remain practical. Saved
+results precede expandable calculation forms. QRO/UNO inspection connects its
+active window to CASCI; the linked state diagram/spectrum connects selection
+to maps. Provenance, settings and electronic-file status have their own details
+tab. Heavy work remains in the existing independent CalcJobs/WorkChains.
+
+Panels load on first use and retain viewer/selection state across navigation.
+Hidden IR/Raman animations pause and resume only if previously playing; manual
+pause is preserved. A delayed WEAS frame message could restart a hidden view
+and keep sending messages after its comm closed: an explicit active-state
+guard fixes this. Owned widget trees close once on reference replacement.
+Opening the nested 3D cube view explicitly resizes its NGL canvas. No scientific
+semantics, storage policy or dependency pin changed in this refactor.
+
+Validation at PR17: all **193 tests** pass locally and in both GitHub checks;
+the clean CI environment passes `pip check` with AiiDAlab 26.9.0. Real Appmode
+checks cover H2CO IR/Raman without CASCI construction, CO DFT-only levels,
+pentacene CASCI without Dyson construction, active-window handoff, linked
+spectra/maps, saved figures, 3D cubes, tab/manual-pause retention, reference
+replacement and the SCF-only vibration prerequisite. No additional ORCA jobs
+were submitted for navigation testing. App-discovery audits pass. The local
+26.6.0-versus-declared-26.9.0 mismatch and known portal startup
+`addEventListener` error remain explicit; they were not repaired by this UI work.
+
+### October 18: merge and Git cleanup
+
+The user explicitly requested committing, pushing and merging the completed
+work, followed by the skills/live-memory update. This supersedes the earlier
+hold on the draft ORCA stack; it does not authorize unrelated ecosystem PRs.
+All eight ORCA PRs **10–17** were merged into main using merge commits, in
+dependency order (the independent MPI guide PR15 first). Each exact feature
+head was verified in main before its obsolete local/remote branch was removed.
+The clean MPI-guide worktree was removed. The app checkout is on main;
+Jupyter-added `orca.ipynb` language metadata and numbered search notebooks
+remain preserved locally and excluded from source commits.
+
+The directly connected shared components and their prerequisites also merged:
+EMPA widgets PRs **10–14** (runtime/CDXML prerequisites, cube viewer and credit
+guide), cubehandler PRs **14/32** (renderer and credits), and QE vibroscopy
+**189** (mode participation and reusable optical widgets). README conflicts in
+the two credit PRs were resolved by preserving the complete current feature
+documentation and original credit text; their final diffs contain README
+additions only and refreshed CI passes. Cubehandler's code-owner rule required
+an administrator merge despite green CI/existing approvals; this was performed
+under the user's explicit merge instruction, without changing protection rules.
+
+Verified merged main revisions:
+
+| Repository | Main commit |
+| --- | --- |
+| [ORCA](https://github.com/nanotech-empa/aiidalab-orca) | `afab9f935bc52e205d9e5fb8171f90217ed1cf03` |
+| [EMPA widgets](https://github.com/nanotech-empa/aiidalab-widgets-empa) | `bf6b3ee302dc7777e2f14697fa0c8451030f3d24` |
+| [cubehandler](https://github.com/nanotech-empa/cubehandler) | `fd293b73d95b552cc8a2b7a8718cd0866e5c2fce` |
+| [QE vibroscopy](https://github.com/aiidalab/aiidalab-qe-vibroscopy) | `992b5a2a31f2317d04e06b6f12108f04c0fd893e` |
+
+The shared-source checkouts were moved to main. Their executable sources match
+the exact pinned/tested heads; only the two credit READMEs differ. ORCA's main
+additionally contains the separately merged MPI guide/probe scripts. Existing
+exact dependency pins remain valid and unchanged; no release or alpha tag was
+created. Unrelated historical QE worktrees were not removed.
+
+Fresh component checks passed **156 widget tests**, **62 focused spectroscopy
+tests** and **21 cubehandler tests**; the last emits an existing PyVista
+interpreter-shutdown warning after successful tests. Generated cube fixtures
+from this test run were preserved outside the source checkout before cleanup.
+The app-discovery audit passes and about 51 GiB free remains. Do not sum these
+counts with the ORCA suite as if they were one scientific-validation run.
+
+The skills repository already had the MPI-installation and benchmark-safety
+instructions committed in the pending memory PR58. The installed development
+skill was two files behind Git: its main instructions and GitHub guide lacked
+the already version-controlled licensing/credit guidance. The source copy is
+authoritative; synchronize the installed skill after publishing this memory
+update and validate both packaged skills. The user-support skill is present
+in Git but was not installed on this instance. No new memory topic is needed.
 
 ## Configuration-schema startup incident (October 5, 2026)
 
@@ -3125,6 +3249,13 @@ acceptance or human-review gates have automatically passed.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-10-18:** Added independent molecular IR/Raman workflows and real H2CO/CO
+  validation; recorded amplitude/arrow and canvas fixes, five optional results
+  workspaces, retained cross-view selections, hidden-animation lifetime fixes
+  and 193-test/browser validation. Recorded the explicitly authorized ORCA and
+  companion merges, main revisions, branch cleanup, unchanged dependency pins
+  and installed-skill drift. Earlier draft-stack state is historical.
 
 - **2026-10-18:** Corrected the inadequate ORCA MPI build, recorded numeric-type
   regression probes and matching serial/8-process PBE0 energies, preserved old

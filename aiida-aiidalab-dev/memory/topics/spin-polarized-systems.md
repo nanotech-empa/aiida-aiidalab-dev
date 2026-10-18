@@ -71,6 +71,13 @@ lowest component strengths changed from 0.786/0.789 to 0.831/0.836. Remaining
 input/strength-normalization differences are still open; charged geometries
 were kept fixed at the optimized neutral geometry.
 
+The [October 18 results reorganization](aiida-aiidalab-platform.md#october-18-independent-irraman-and-results-navigation)
+keeps ordinary DFT orbital/spin-density analysis, CASCI, optional Dyson and
+vibrations independently accessible. CASCI state energies can be inspected
+without constructing a Dyson viewer; QRO/UNO window selection and exact
+state/spectrum/map links remain connected. This changes presentation and
+viewer lifetime, not the spin factors, selection rule or intensity convention.
+
 ## QE and BandUPpy
 
 - Collinear spin is detected from the source QE bands calculation; the
@@ -257,6 +264,10 @@ claim general variable-membership disentanglement or silently alter the library.
   serialization.
 
 ## Update History
+
+- **2026-10-18:** Cross-linked optimized pentacene results and independent
+  analysis navigation. The existing spin conventions are unchanged; broader
+  spin-sector and publication-normalization checks remain open.
 
 - **2026-10-16:** Recorded the user-confirmed single-electron spin rule,
   highest-M_S/unpolarized conversion factors, signed pole-energy conventions,
