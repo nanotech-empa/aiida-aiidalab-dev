@@ -40,3 +40,4 @@ Use `--no-build-isolation` only when the source package omits a known build depe
 - Record Python, AiiDA, application, backend, and native-package versions.
 - Import the native package and load the affected AiiDA/AiiDAlab entry points.
 - If the package supplies a scientific executable or AiiDA code, verify its architecture and run a focused smoke calculation before calling the environment reusable.
+- For ORCA, source-built Open MPI must include Fortran support and pass numeric-type lookup probes. Validate serial and multi-process PBE0/RIJCOSX through AiiDA; a successful small HF run is insufficient. Follow the [ORCA installation gate](local-development-codes.md#orca-and-open-mpi-numeric-type-support).

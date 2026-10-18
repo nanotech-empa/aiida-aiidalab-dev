@@ -1,8 +1,8 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-10-16
-- **ORCA verification:** 2026-10-16 for the local Dyson prototype, its exact five-PR app stack, shared viewer/rendering heads, 178-test suite, browser interactions and GitHub checks. Deeper scientific validation and tigu deployment remain open.
+- **Last updated:** 2026-10-18
+- **ORCA verification:** 2026-10-18 for the corrected Open MPI 4.1.8 runtime, serial/8-process app validation and successful frozen-geometry pentacene SCF; 2026-10-16 for the five-PR app stack, shared viewer/rendering heads and 178-test/browser checks. Deeper CASCI/Dyson scientific validation and tigu deployment remain open.
 - **EMPA release verification:** 2026-10-14 for 39 selected component PRs, canonical/preview heads, CP2K #230 correction and CI, legacy tag identities, and installed runtime metadata. October 13 numerical validation retains its exact source and limits in the CP2K topics. No production deployment or new release/tag was performed by this memory update.
 - **CDXML verification:** 2026-10-12 for the current PR heads/CI and installed source commits; chemistry, periodicity, provenance and integrated notebook tests were performed on 2026-10-11. Earlier validation below retains its dated scope.
 - **Release audit:** 2026-10-11/12 for the CP2K/backend/Surface/Nanoribbons component topology, stale CI, missing parent-test propagation and preview-only changes; the cleanup/release sequence is a proposal, not executed merges or a release.
@@ -145,6 +145,66 @@ was done. All app feature heads and both companions match GitHub. The only
 uncommitted app change is Jupyter-generated language metadata in `orca.ipynb`,
 preserved locally and deliberately excluded from source commits. Do not upload
 licensed ORCA executables or the local scientific database as source code.
+
+### October 18: repaired local MPI and first pentacene SCF
+
+**Failure and correction.** The first app-submitted frozen-geometry pentacene
+PBE0/def2-SVP run on 8 processes,
+`8b9d58f6-c092-4902-a6aa-4c5c3e10c6c8`, failed in RI-J integral startup before
+SCF with `MPI_Type_match_size` / `MPI_ERR_ARG`. The earlier Open MPI 4.1.8
+build used `--disable-mpi-fortran`. A C diagnostic independently failed to
+match several integer, real and complex datatypes. The prior HF water smoke
+test did not cover this path; its success was insufficient installation
+validation. The user explicitly authorized the repair and asked to preserve
+this lesson for future installations.
+
+Open MPI 4.1.8 was rebuilt with `--enable-mpi-fortran` in the separate prefix
+`/home/jovyan/opt/openmpi-4.1.8-orca-fortran`. Native Ubuntu GCC/G++ 13.3.0 and
+matching gfortran-13 packages were used. Because passwordless sudo was not
+available, three matching Ubuntu compiler packages were downloaded from the
+official ports archive and extracted into a private compiler directory;
+no system packages, Python, AiiDA, profile, broker or daemon were replaced.
+The build record retains package/source hashes and the exact configure
+command. All six numeric-type probes passed on 8 ranks; the reusable probe
+correctly rejects the original runtime. `ldd` confirmed consistent new MPI
+libraries for `orca_startup_mpi`.
+
+**Code identity and real calculations.** The corrected InstalledCode UUID is
+`fcbd8d11-a1d0-4dee-a9c1-780b4d33f951`, now labelled `orca@localhost`, sourcing
+`/home/jovyan/opt/orca-local-setup/env-mpi-fortran.sh`. The old code
+`a60629fd-17bc-4866-855d-9be51da7358b` and runtime remain intact; its metadata
+label is `retired-orca-mpi418-no-fortran` and it is marked hidden. The current
+app code list does not yet filter hidden codes, but the corrected `orca` entry
+sorts first and the retired entry is explicitly labelled. Respecting hidden
+code status in that selector is a small remaining UI improvement.
+
+Serial and 8-process PBE0/def2-SVP RIJCOSX water runs were submitted through
+`aiidalab_orca.services.submit_plan` and the existing daemon. Both finished
+normally, executed uncached CalcJobs, preserved electronic bundles in the
+repository, and produced raw energy -76.275307512612 Hartree, identical at
+printed precision; parsed/raw differences were about 2e-12 Hartree. Their
+workflow UUIDs are `5e692e08-8e2d-4f25-8714-eacc858d4e9b` and
+`e54eb797-76e3-4d92-94e4-3f19749bec89`.
+
+The pentacene retry `14cb1608-28e5-4eb7-9b51-d02918731749` used the identical
+StructureData and resolved scientific settings as the failed run, with a new
+code identity and forced real execution. It converged normally on 8 processes:
+378 basis functions, energy -845.189358392250 Hartree, ORCA runtime 22.661
+seconds. The label is **Pentacene benchmark · PBE0/def2-SVP · frozen geometry ·
+repaired MPI**. It is discoverable through normal app search and Results;
+this is a supplied idealized geometry, not yet a matched publication geometry.
+CASCI, active-orbital selection and the larger spectroscopy benchmark remain
+the next work, rather than results of this repair.
+
+**Installation gate and environment limit.** The operating rule and reusable
+probes are now recorded in the
+[local ORCA instructions](../../references/local-development-codes.md#orca-and-open-mpi-numeric-type-support)
+and app installation guide. Always test the RI/PBE0 startup path as well as
+serial/parallel energy agreement. Current runtime inspection found AiiDAlab
+26.6.0, below the app's declared 26.9.0 floor; `pip check` reports that mismatch.
+It was not introduced or repaired by the MPI work. Preserve the dated October
+16 observations rather than claiming the platform version stayed unchanged;
+the cause of the intervening version change was not investigated.
 
 ## Configuration-schema startup incident (October 5, 2026)
 
@@ -2895,6 +2955,11 @@ acceptance or human-review gates have automatically passed.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-10-18:** Corrected the inadequate ORCA MPI build, recorded numeric-type
+  regression probes and matching serial/8-process PBE0 energies, preserved old
+  runtime/code provenance, and recorded successful app-visible pentacene SCF.
+  Added future-installation gates and the observed AiiDAlab version mismatch.
 
 - **2026-10-16:** Imported the ORCA geometry-to-Dyson prototype, exact app and
   companion PR topology, explicit reuse/storage policy, shared viewer and
