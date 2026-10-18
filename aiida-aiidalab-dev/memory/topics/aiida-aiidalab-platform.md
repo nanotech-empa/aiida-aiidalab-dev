@@ -491,14 +491,18 @@ interpreter-shutdown warning after successful tests. Generated cube fixtures
 from this test run were preserved outside the source checkout before cleanup.
 The app-discovery audit passes and about 51 GiB free remains. Do not sum these
 counts with the ORCA suite as if they were one scientific-validation run.
+The final merged ORCA main also passes **193 tests** and `pip check` in
+[GitHub Actions](https://github.com/nanotech-empa/aiidalab-orca/actions/runs/39144607689).
 
 The skills repository already had the MPI-installation and benchmark-safety
 instructions committed in the pending memory PR58. The installed development
 skill was two files behind Git: its main instructions and GitHub guide lacked
-the already version-controlled licensing/credit guidance. The source copy is
-authoritative; synchronize the installed skill after publishing this memory
-update and validate both packaged skills. The user-support skill is present
-in Git but was not installed on this instance. No new memory topic is needed.
+the already version-controlled licensing/credit guidance. Those instructions
+and the updated memory were synchronized from Git, with previous installed
+copies preserved before replacement. Both packaged skills and the installed
+development skill validate; all 77 local Markdown links resolve. The
+user-support skill is present in Git but was not installed on this instance.
+No new memory topic is needed.
 
 ## Configuration-schema startup incident (October 5, 2026)
 
