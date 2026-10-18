@@ -302,7 +302,9 @@ was preserved. No implementation/pin changes or broad app test reruns occurred.
 Heavy charge sectors were serialized and submissions required a 15 GiB disk
 reserve; about 52 GiB remained. Native copy-mode stashing currently retains
 both workdir and stash copies, which were both counted (no user data deleted).
-Local JSON records, numerical checks and figure copies are under
+Re-review of all three CASCI sectors, Dyson results and numerical maps selected
+the same existing UUIDs through provenance, with no new submissions or cache
+hits needed. Local JSON records, numerical checks and figure copies are under
 `opt/orca-local-setup/tests/pentacene-20261018/`. This validates the prototype
 pipeline; publication matching, basis/grid/model convergence and broader spin
 sectors are separate scientific tests. The previously recorded AiiDAlab
