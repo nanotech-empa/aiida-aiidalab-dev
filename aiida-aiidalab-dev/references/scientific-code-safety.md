@@ -18,6 +18,19 @@ Ask the AI user before patching code that changes:
 
 Defensive guards are acceptable only when the guarded operation is non-essential. The message should identify the physical assumption that failed or may need checking.
 
+## Reproduce the reference protocol before comparing
+
+Read the paper's methods and available supporting information before choosing
+benchmark inputs. Match the initial geometry preparation, functional, orbital
+basis, active-orbital selection, spin convention and observable definition as
+closely as the authorized environment permits. Record remaining differences
+before submission; do not discover an avoidable omission only after interpreting
+disagreement. A fixed-geometry vertical charging comparison normally means
+optimizing the reference charge state first and holding that geometry fixed
+for N and N±1. It does not justify using an idealized unoptimized molecule when
+the reference paper optimized it. If an exact component is unavailable, run a
+clearly labelled controlled approximation and explain what it tests.
+
 ## Reference comparisons and performance claims
 
 For stochastic or truncation-based numerical codes, distinguish an independent

@@ -63,7 +63,13 @@ full-grid norms matched AO strengths within 8.64e-5 relative error. The blend
 matched the window-weighted sum of individual maps at stored precision,
 without an extra multiplication by Z. Broader spin-sector/sum-rule audits
 and quantitative publication matching remain open; these pipeline checks
-do not establish quantitative STM validity.
+do not establish quantitative STM validity. The
+[optimized-reference correction](aiida-aiidalab-platform.md#october-18-optimized-neutral-reference-correction)
+then repeated the same sectors after neutral geometry relaxation. Frontier
+natural occupations improved from 1.693/0.307 to 1.789/0.213 (paper 1.77/0.24);
+lowest component strengths changed from 0.786/0.789 to 0.831/0.836. Remaining
+input/strength-normalization differences are still open; charged geometries
+were kept fixed at the optimized neutral geometry.
 
 ## QE and BandUPpy
 

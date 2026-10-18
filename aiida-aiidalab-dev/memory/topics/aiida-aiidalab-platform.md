@@ -310,6 +310,72 @@ pipeline; publication matching, basis/grid/model convergence and broader spin
 sectors are separate scientific tests. The previously recorded AiiDAlab
 26.6.0 versus declared 26.9.0 mismatch remains unresolved.
 
+### October 18: optimized neutral reference correction
+
+The user correctly objected that the paper optimized the neutral molecule,
+whereas the first benchmark had used the supplied idealized geometry. That
+was an avoidable benchmark-setup omission. Frozen-geometry vertical charging
+means holding the optimized reference geometry fixed for N and N±1; it does
+not imply skipping the initial neutral optimization. The earlier run remains
+a labelled control, now **Pentacene control · unoptimized geometry · CASCI and Dyson**. The scientific-safety reference now requires checking
+reference geometry preparation and the other method details before submission.
+
+**Corrected app run.** Geometry WorkChain
+`848c4a2d-1af1-4e7e-a8fc-04e5eedec6e6`, app label **Pentacene benchmark ·
+optimized PBE0/def2-SVP · CASCI and Dyson**, used the same neutral singlet PBE0
+model and local code, TightSCF/RIJCOSX and TightOpt, 8 processes and a 16384 MB
+budget. It converged in seven cycles and 225.758 seconds of ORCA time. Energy
+changed from -845.189358392250 to -845.208261388016 Ha (about -0.514 eV).
+Aligned atomic RMS displacement is 0.05426 Å; initially idealized C–C bonds
+relaxed to 1.36460–1.45270 Å. This is ORCA PBE0/def2-SVP without TS; the paper's
+FHI-AIMS PBE0+Tkatchenko–Scheffler geometry method is still an explicit mismatch,
+as are the unconfirmed ORCA basis and complete active-orbital selection.
+
+New common orbitals `0dfdb62c-4c61-4344-8d9b-e73c1e3b4562` were inspected via
+catalogue `de183698-156e-439a-b202-536c5f1a7645` and full/reduced cube WorkChain
+`94c4b6d9-695e-4139-81f1-9b83a10dca7d`. The 12-orbital window 67–78 still
+passes full-grid pi parity/nodal checks. All downstream sectors were recomputed
+at that new, fixed geometry: neutral singlet
+`5e72a608-3f90-4c53-8c8b-ed4b0bc39dde`, cation doublet
+`fe36dce0-b1ba-4284-898b-371f4437bdaf`, anion doublet
+`84c5cc4f-5fde-4d6a-bf0f-5a6771acf260`. Root counts, basis, RI transform and
+CI printing threshold remain those of the control. Every retained CI norm
+exceeds 0.99999989, passing the unchanged 1e-5 missing-norm gate.
+
+**Measured geometry effect.** Diagonalizing each neutral CASCI's printed
+12×12 spin-summed density matrix gives natural occupations, not merely its
+diagonal entries. HONO/LUNO change from **1.69344/0.30716** to
+**1.78864/0.21269**, substantially closer to the paper's 1.77/0.24.
+The matrices are printed to six decimals; avoid reporting those derived
+occupations as independently converged to all displayed digits.
+Dyson WorkChain `0fe568ec-a00a-46c6-8f83-c2b1ad5fe22d` gives lowest removal
+and addition component strengths **0.83126/0.83626**, versus **0.78570/0.78946**
+before optimization. Lowest poles change to **-5.76047/+0.80029 eV**. The paper
+plots strengths 0.95/0.92; its exact normalization and numerical inputs remain
+to be matched. Do not present the improved occupations as proof that all
+spectral energies or strengths now reproduce the paper.
+
+Dyson cube WorkChain `b2b8e489-589d-4695-9698-978202bac8e6`, map CalcJob
+`03e31aa7-4cec-41b2-889c-0548c8861b0d` and figure CalcJob
+`6b79ea9f-0dd0-454b-bed0-4dfe3026512e` preserve the new full/reduced cubes,
+5/7 Å maps and PNG/PDF. Maximum full-grid norm error is 6.48e-4 relative
+(under 0.065%); maps are finite/nonnegative. Window-blend CalcJob
+`fc40fb65-0baa-4fba-a9b1-df1c18e5b34a` and figure
+`911b267e-3b5a-4b08-bc96-d5406bc097b2` again match the weighted sum of
+individual maps at stored precision. Actual browser Search/Results reopens
+all of them. No app implementation or dependency pin changed.
+
+The previously inaccessible paper SI was recovered through the Europe PMC
+`supplementaryFiles` ZIP API (about 8.34 MB downloaded; only the relevant
+assets retained). It confirms the optimized-geometry method and shows frontier
+orbital character, but its text does not specify the pentacene ORCA basis or
+all 12 active indices. Assets and comparison records are under the control
+benchmark's `paper-comparison/`. Corrected inputs, UUIDs, geometry/numerical
+comparisons and figures are under
+`opt/orca-local-setup/tests/pentacene-optimized-20261018/`, with a local README.
+The control README points to this corrected benchmark. Jobs were serialized,
+the 15 GiB disk reserve remained enforced, and about 51 GiB free remained.
+
 ## Configuration-schema startup incident (October 5, 2026)
 
 **Verified failure and recovery:** after a previously usable AiiDAlab container
