@@ -8,6 +8,53 @@ For Daint, use `aiidalab-empa-setup` and `aiidalab-alps-files`; see
 HRSTM is deliberately out of scope here. Add it only after its local runtime,
 wrapper, architecture requirements, and smoke test have been reviewed.
 
+## ORCA and Open MPI numeric-type support
+
+For licensed ORCA binaries, match the Open MPI version named by the
+distribution. The local Linux ARM64 ORCA 6.1.1 package uses Open MPI 4.1.8.
+**Do not configure MPI with `--disable-mpi-fortran`.** Build with native C,
+C++ and Fortran compilers and explicit `--enable-mpi-fortran`, even though
+ORCA itself is supplied as an executable and the affected caller may be C++.
+
+ORCA calls `MPI_Type_match_size`, which Open MPI resolves through Fortran
+numeric datatypes. Missing support can raise `MPI_ERR_ARG` during parallel
+integral startup. A small HF water test passed with the original inadequate
+build; 8-process PBE0/def2-SVP pentacene exposed the failure before SCF.
+See the [Open MPI reference](https://docs.open-mpi.org/en/main/man-openmpi/man3/MPI_Type_match_size.3.html).
+
+Before accepting an installation:
+
+1. Check the native architecture and compiler targets. Keep Conda build flags
+   out of a system-toolchain build; do not replace the AiiDA/Python environment.
+2. Inspect `ompi_info` for enabled Fortran support. Compile and run a C probe
+   for integer4/integer8, real4/real8 and complex8/complex16 type matching on
+   every intended rank. A version string or a C `MPI_DOUBLE` check alone is
+   insufficient.
+3. Use `ldd` to confirm that `orca_startup_mpi` and `mpirun` resolve the same
+   matching runtime. Set BLAS/OpenMP threads explicitly and let ORCA launch
+   workers via `%pal`; AiiDA's calculation uses `withmpi=False`.
+4. Submit serial and parallel PBE0/def2-SVP RIJCOSX water checks through the
+   app's submission service and daemon, with caching disabled. Require normal
+   termination, actual process counts, raw/parsed energy agreement, preserved
+   wavefunctions and serial/parallel energies within 1e-7 Hartree. This tests
+   the installation, not convergence of a scientific protocol.
+5. For multireference work, also validate a representative parallel CASCI job.
+   Docker's default 64 MiB `/dev/shm` can fail even with ample RAM and disk;
+   numeric-type and SCF probes do not exercise shared CI windows. Configure
+   sufficient container shared memory or set Open MPI 4.1's
+   `OMPI_MCA_osc_sm_backing_directory` to a writable local filesystem with
+   adequate capacity. The tested localhost code uses its local CalcJob work
+   directory. Do not apply that choice blindly to network-mounted HPC scratch.
+6. Validate a new runtime/code identity before promoting it. Preserve the old
+   code, its environment and failed AiiDA nodes; hide/label it as retired
+   rather than overwriting its executable or changing scientific attributes.
+
+The app repository provides a
+[build and validation guide](https://github.com/nanotech-empa/aiidalab-orca/blob/275d2c21bafb3ed467e73c0337d62c42e3040b1d/docs/local-orca-mpi.md),
+`scripts/check_orca_mpi.c` and `scripts/validate_orca_installation.py`.
+The [October 18 evidence](../memory/topics/aiida-aiidalab-platform.md#october-18-repaired-local-mpi-and-first-pentacene-scf)
+records the initial correction. The [pentacene continuation](../memory/topics/aiida-aiidalab-platform.md#october-18-pentacene-casci-dyson-and-maps) records the later shared-memory repair, current code identity and successful spectroscopy pipeline.
+
 ## Compatibility Gate
 
 The empty-image bootstrap below was validated on 2026-08-14/15 with Python

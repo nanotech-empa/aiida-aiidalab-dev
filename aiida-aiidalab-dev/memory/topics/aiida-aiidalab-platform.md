@@ -1,7 +1,8 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-10-14
+- **Last updated:** 2026-10-18
+- **ORCA verification:** 2026-10-18 for the optimized pentacene geometry/CASCI/Dyson/maps benchmark, corrected local MPI, real H2CO/CO IR/Raman calculations, independent results navigation, 193 passing app tests and browser checks. Publication matching, broader spin-sector/convergence testing and tigu deployment remain open. The October 16 stack below is historical; see the October 18 continuation and merge record for current Git state.
 - **EMPA release verification:** 2026-10-14 for 39 selected component PRs, canonical/preview heads, CP2K #230 correction and CI, legacy tag identities, and installed runtime metadata. October 13 numerical validation retains its exact source and limits in the CP2K topics. No production deployment or new release/tag was performed by this memory update.
 - **CDXML verification:** 2026-10-12 for the current PR heads/CI and installed source commits; chemistry, periodicity, provenance and integrated notebook tests were performed on 2026-10-11. Earlier validation below retains its dated scope.
 - **Release audit:** 2026-10-11/12 for the CP2K/backend/Surface/Nanoribbons component topology, stale CI, missing parent-test propagation and preview-only changes; the cleanup/release sequence is a proposal, not executed merges or a release.
@@ -12,6 +13,496 @@
 - **QE review verification:** 2026-10-12 for merged QE #1598 and companion verifiers, XSpec v0.4.1, deferred UI issues and core #7419 draft state. Local QE tests apply to `babda77`, not the later merged head; no deployment or live process repair was performed by this memory update.
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 - **Upload/retrieval verification:** 2026-10-12 for aiida-core #7726/#7730/#7731/#7732 heads, draft/review state, CI and the Fiza/Edan discussion on #7729; October 11 branch-update and CI-investigation evidence is recorded below. Implementation and local test evidence retain their original scope and limits.
+
+## ORCA electronic structure and Dyson prototype (October 16, 2026)
+
+**Design and scope.** The new
+[aiidalab-orca app](https://github.com/nanotech-empa/aiidalab-orca) follows the
+[design discussion](https://github.com/nanotech-empa/aiidalab-orca/issues/1).
+The user wants small composable workflows, with an AiiDAlab-QE-like interface,
+shared importers/editors (including CDXML), editable YAML starting protocols,
+search and provenance-aware reuse. The priority is the Dyson spectroscopy
+pipeline. Local NO, neutral doublet, PBE/def2-SVP is the quick development case;
+pentacene is the intended scientific benchmark. ORCA is intended for tigu;
+generic high-quality cube rendering must also serve apps executing on Daint.
+The experimental aiida-orca common-workflows approach was not adopted.
+
+Geometry optimization and fixed-geometry SCF, Cartesian/distance/angle/dihedral
+constraints, energy levels, orbital/spin-density cubes and storage controls are
+implemented locally. The UI starts without a preloaded molecule, chooses the
+lowest parity-compatible multiplicity as a starting suggestion, and displays
+the computed starting values of geometric constraints. The orbital energy
+window defaults to HOMO minus 1 eV through LUMO plus 1 eV. These conveniences
+are not a claim that the proposed spin state is the physical ground state.
+
+**Reuse and storage decisions.** Reuse is explicit through provenance and
+artifact checks in retrieved, stash or remote storage, independent of whether
+AiiDA caching is enabled. Missing scratch artifacts must trigger the necessary
+recomputation with official cache disabling; do not add timestamp strings to
+scientific inputs. Distinguish unavailable transport from a confirmed missing
+file. Large wavefunctions and full cubes stay remote or are stashed to a
+user-configurable path; reduced cubehandler previews are retrieved. Full cubes
+can instead be retained in the work directory or deleted after preview
+validation. Heavy processing/rendering must use CalcJobs, without a generic
+PythonJob or user-facing Python-code selector.
+
+**Historical app stack, verified open on October 16.** The local checkout is
+`/home/jovyan/opt/aiidalab-orca`, exposed as `/home/jovyan/apps/orca`. Main is
+`9f5435e28dd9985bbe4a5e108015d2722b7efc93`. The five current draft PRs form a
+chain, in this order; each child's base is the preceding branch:
+
+| PR | Maintained branch | Exact head | Main behavior |
+| --- | --- | --- | --- |
+| [10](https://github.com/nanotech-empa/aiidalab-orca/pull/10) | `feature/casci-state-energies` | `3cf0fe0236433f53ac51abc3d2f7833dd90c5b0a` | Fixed-geometry common spatial orbitals, independent CASCI charge/spin sectors and common energy diagram; base main |
+| [11](https://github.com/nanotech-empa/aiidalab-orca/pull/11) | `feature/inspect-common-orbitals` | `d2f2f96f29fb2e3fa85c7073a4cb550e1a4e0a3a` | QRO/UNO tables and reduced-cube inspection with full-cube stashing |
+| [12](https://github.com/nanotech-empa/aiidalab-orca/pull/12) | `feature/dyson-spectra` | `3570536e745a244e0e928da983086a7c95310657` | Fixed-orbital Dyson transitions, spin conventions, spectra and blend cubes |
+| [13](https://github.com/nanotech-empa/aiidalab-orca/pull/13) | `feature/dyson-maps` | `3f6407c9ff0c57c18741b6caa052beb9bfc68d46` | Constant-height maps and provenance-linked PNG/PDF figures |
+| [14](https://github.com/nanotech-empa/aiidalab-orca/pull/14) | `feature/linked-dyson-transitions` | `b261a1ee85e9678f5a293db063373d84ee753c98` | Linked spectrum/state connections and orbital/map selections |
+
+Earlier ORCA PRs were merged and their obsolete branches deleted with user
+authorization. At that handoff, the new drafts were not authorized for merge;
+the user explicitly authorized merging the completed work on October 18. No alpha
+assembly branch is involved. The app backend is independently installable
+from `backend/`; inspect its packaging before assuming the upstream plugin
+owns this app's scientific workflows.
+
+Companion sources, clean and pushed at handoff:
+
+- [aiidalab-widgets-empa#14](https://github.com/nanotech-empa/aiidalab-widgets-empa/pull/14),
+  draft `feature/shared-cube-viewer`, head
+  `8fe3b96577170efe2710ae58798bc97b9d4c39ae`, based on
+  `fix/cdxml-graph-validation`.
+- [cubehandler#14](https://github.com/nanotech-empa/cubehandler/pull/14),
+  open `feature/render-images`, head
+  `926372d5480a9fec1de021dcf7149e5a2a022290`, based on main.
+- The app pins those exact two heads. The shared viewer preserves cube origins,
+  uses isolated-molecule boundaries with empty out-of-grid areas, keeps plane
+  controls beside the 3D view, and saves rendering views. Slicing planes carry
+  their colored data into rendering; plane colors are unlit, with saved
+  lighting controls for the scene. These coordinate/boundary changes were
+  explicitly approved. Nested scrolling was corrected.
+
+**Maps and persistent figures.** `empa_orca.dyson_maps` and
+`empa_orca.map_figure` are separate CalcJobs. They produce arrays/metadata and
+PNG/PDF SinglefileData respectively, with source cube manifest, transitions,
+full-cube storage and parameters in provenance. The source plane defaults to
+1.5 angstrom above the topmost atom along +z; the viewer can override its
+center, normal, offset and footprint. Observation heights default to 5 and
+7 angstrom relative to the same molecular top. The Fourier vacuum propagation
+was adapted from meqpy with retained license/attribution; kappa defaults to
+1.15 inverse angstrom, padding to zero. Extrapolate amplitudes before squaring
+and summing their weights. All combined panels use a single intensity range;
+do not apply independent automatic brightness. Reuse of an existing map is
+checked before requiring access to its original full cubes. The previously
+blank figure on reopening the same selection was fixed by explicit refresh.
+This is an STM-like intensity model, not a quantitative tunnelling-current claim.
+
+**Linked Dyson explorer.** The optional connected-state view uses exact source
+state UUID/root pairs, including historical sectors after a later CASCI rerun.
+Its energy zero is the selected initial state. Removal is left, the initial
+sector central, and addition right. Connections encode the selected convention's
+pole weight on one fixed black-to-blue scale; zero remains opaque black and
+gold independently marks selection. Selected-only is the default to avoid
+clutter. Peak, state-bar and connector clicks share selection; dragging the
+spectrum selects an energy window with outward rounding to 0.01 eV. Nearby
+roots remain individually selectable. Explicit transfer to cube/map controls
+prepares a request and never submits computation. An existing single-orbital
+preview follows selection. Raw strengths and CG-derived spin-multiplet
+conversion factors are shown separately; see the
+[spin conventions](spin-polarized-systems.md#orca-casci-and-dyson-spin-factors).
+
+The new SVG event bridge uses packaged anywidget JavaScript with DOM event
+delegation, no React/CDN/build toolchain. Python widgets retain UUIDs/plain
+data rather than long-lived ORM nodes. Installed/tested environment was Python
+3.12.11, AiiDA 2.9.2, AiiDAlab 26.9.0, ipywidgets 8.1.8 and anywidget 0.9.13.
+
+**Validation and its limits.** At the final PR14 head, the complete local suite
+passed 178 tests; GitHub's two test checks passed. Actual Appmode/browser
+interaction verified both charts, peak-to-state-to-orbital selection,
+clickable dark states, unresolved peak selection, state-to-spectrum selection,
+drag-window selection and explicit transfer without job submission. Package
+inspection confirmed the JS asset is included; `pip check` passed. These are
+software/integration checks, not completed deeper scientific benchmarking.
+NO map and figure CalcJobs completed using full stashed cubes; the propagation
+kernel matched unmodified meqpy on tested padded/unpadded random grids to
+about 1e-18 absolute error, and a point-energy blend matched independent
+weighted individual maps. Source-height/grid/footprint convergence remains open.
+
+Representative local provenance, UUIDs only: SCF
+`d68f1f4c-dab4-4340-a007-534a1ec1517b`; initial neutral-doublet state Dict
+`86af8d92-3aae-49f7-9e76-cbfd0aed515c`; Dyson workflow
+`53601f53-bba4-46c4-aa97-fa6c3a0a9c39`; cube workflow
+`d1b02275-1a4e-4b05-9a3a-4da07470d599`; individual-map job
+`05313d05-e4c8-4e75-9b61-f444c0d440a2`; blend-map job
+`83df6d8c-d0ba-4b05-8d90-6588abffefcd`.
+
+**Handoff.** The user stopped implementation on October 16 and requested that
+everything be pushed; next work is deeper scientific and end-to-end testing.
+Reverify the stack before starting. Compare pentacene with the paper/notebook,
+audit active-space/root/spin weights and spectral sum rules, test missing-file
+recovery/storage policies and tigu execution, and converge cube/map parameters.
+CASSCF remains future work. No production deployment or current-draft merge
+was done. All app feature heads and both companions match GitHub. The only
+uncommitted app change is Jupyter-generated language metadata in `orca.ipynb`,
+preserved locally and deliberately excluded from source commits. Do not upload
+licensed ORCA executables or the local scientific database as source code.
+
+### October 18: repaired local MPI and first pentacene SCF
+
+**Failure and correction.** The first app-submitted frozen-geometry pentacene
+PBE0/def2-SVP run on 8 processes,
+`8b9d58f6-c092-4902-a6aa-4c5c3e10c6c8`, failed in RI-J integral startup before
+SCF with `MPI_Type_match_size` / `MPI_ERR_ARG`. The earlier Open MPI 4.1.8
+build used `--disable-mpi-fortran`. A C diagnostic independently failed to
+match several integer, real and complex datatypes. The prior HF water smoke
+test did not cover this path; its success was insufficient installation
+validation. The user explicitly authorized the repair and asked to preserve
+this lesson for future installations.
+
+Open MPI 4.1.8 was rebuilt with `--enable-mpi-fortran` in the separate prefix
+`/home/jovyan/opt/openmpi-4.1.8-orca-fortran`. Native Ubuntu GCC/G++ 13.3.0 and
+matching gfortran-13 packages were used. Because passwordless sudo was not
+available, three matching Ubuntu compiler packages were downloaded from the
+official ports archive and extracted into a private compiler directory;
+no system packages, Python, AiiDA, profile, broker or daemon were replaced.
+The build record retains package/source hashes and the exact configure
+command. All six numeric-type probes passed on 8 ranks; the reusable probe
+correctly rejects the original runtime. `ldd` confirmed consistent new MPI
+libraries for `orca_startup_mpi`.
+
+**Code identity and real calculations.** The corrected InstalledCode UUID is
+`fcbd8d11-a1d0-4dee-a9c1-780b4d33f951`, initially labelled `orca@localhost`, sourcing
+`/home/jovyan/opt/orca-local-setup/env-mpi-fortran.sh`. The old code
+`a60629fd-17bc-4866-855d-9be51da7358b` and runtime remain intact; its metadata
+label is `retired-orca-mpi418-no-fortran` and it is marked hidden. The current
+app code list does not yet filter hidden codes, but the corrected `orca` entry
+sorts first and the retired entry is explicitly labelled. Respecting hidden
+code status in that selector is a small remaining UI improvement.
+
+Serial and 8-process PBE0/def2-SVP RIJCOSX water runs were submitted through
+`aiidalab_orca.services.submit_plan` and the existing daemon. Both finished
+normally, executed uncached CalcJobs, preserved electronic bundles in the
+repository, and produced raw energy -76.275307512612 Hartree, identical at
+printed precision; parsed/raw differences were about 2e-12 Hartree. Their
+workflow UUIDs are `5e692e08-8e2d-4f25-8714-eacc858d4e9b` and
+`e54eb797-76e3-4d92-94e4-3f19749bec89`.
+
+The pentacene retry `14cb1608-28e5-4eb7-9b51-d02918731749` used the identical
+StructureData and resolved scientific settings as the failed run, with a new
+code identity and forced real execution. It converged normally on 8 processes:
+378 basis functions, energy -845.189358392250 Hartree, ORCA runtime 22.661
+seconds. The label is **Pentacene benchmark · PBE0/def2-SVP · frozen geometry ·
+repaired MPI**. It is discoverable through normal app search and Results;
+this is a supplied idealized geometry, not yet a matched publication geometry.
+At this stage CASCI and spectroscopy remained untested; the continuation
+below records their later validation and a second runtime limitation.
+
+**Installation gate and environment limit.** The operating rule and reusable
+probes are now recorded in the
+[local ORCA instructions](../../references/local-development-codes.md#orca-and-open-mpi-numeric-type-support)
+and app installation guide. Always test the RI/PBE0 startup path as well as
+serial/parallel energy agreement. Current runtime inspection found AiiDAlab
+26.6.0, below the app's declared 26.9.0 floor; `pip check` reports that mismatch.
+It was not introduced or repaired by the MPI work. Preserve the dated October
+16 observations rather than claiming the platform version stayed unchanged;
+the cause of the intervening version change was not investigated.
+
+### October 18: pentacene CASCI, Dyson and maps
+
+**Scope and source.** The user authorized continuation through the app services,
+with 8 local ORCA processes and careful disk monitoring. The supplied C22H14
+geometry has 36 atoms, 146 electrons and all z coordinates zero. It is an
+idealized frozen geometry, not yet the optimized geometry of Kumar et al.,
+[JACS 2025, 147, 24993](https://pmc.ncbi.nlm.nih.gov/articles/PMC12272701/).
+The paper uses pentacene CASCI(12,12) on a PBE0 reference; exact geometry/basis
+matching, the supporting information and quantitative reproduction remain open.
+Its PP-STM tip model also differs from our Fourier vacuum propagation.
+
+**Active orbitals inspected.** Restricted common orbitals
+`78a50670-20d5-4648-8725-5e09b2a47bed` were prepared without SCF iterations.
+The 12-orbital contiguous window, ORCA indices 67–78 (zero-based), was inspected
+via catalogue `958eaf48-0274-4d03-87d2-967fd649a24b` and orbital-cube WorkChain
+`eb587667-3621-4a41-9a9d-a3cf91f41d35`. All twelve have pi character. Full-grid
+reflection parity and their z=0 node were checked, rather than relying on
+coarse preview interpolation. Full 80³-grid squared norms were about
+0.99923–1.00108; the 12 full cubes total 83.08 MiB and previews 2.70 MiB.
+
+**Second runtime failure and correction.** Neutral CASCI WorkChain
+`01c72c69-b857-4e27-9540-289b0905eaee` failed while building shared CI data.
+There was about 53 GiB free disk, ample RAM, and no recorded cgroup OOM kill.
+The local container had only 64 MiB `/dev/shm`. The MPI launcher obscured its
+original message with `show_help.c` unpacking errors; disabling aggregation
+in diagnostic `f7da261c-5bce-45e0-a062-71dabfe4c798` did not expose it.
+Changing only `OMPI_MCA_osc_sm_backing_directory` to the larger local filesystem
+made the identical 8-process CASCI input finish normally in 25.728 seconds
+(CalcJob `1bbe2506-fa9b-492e-b5f7-1aebaaa5c5da`). This tests the backing-location
+explanation independently of changing the active space or process count.
+
+A new InstalledCode `d4b650b4-4f6c-4726-b48a-0fef71f00530` is now
+`orca@localhost`, sourcing `env-mpi-fortran-shmem.sh`; it keeps the repaired
+Fortran-enabled MPI and puts shared windows in the local CalcJob work directory.
+The preceding code `fcbd8d11-a1d0-4dee-a9c1-780b4d33f951` is preserved/hidden
+as `retired-orca-mpi418-small-shm`; neither earlier runtime was overwritten.
+This localhost workaround assumes a local filesystem; HPC network scratch
+requires its own shared-memory configuration. The installation guide in
+[nanotech-empa/aiidalab-orca#15](https://github.com/nanotech-empa/aiidalab-orca/pull/15)
+was extended at `275d2c21bafb3ed467e73c0337d62c42e3040b1d`.
+
+**App-compatible benchmark.** New reference WorkChain
+`78d4556d-9c83-4615-9f5d-297b29c3ae4d` reproduced the SCF energy
+-845.189358392250 Ha. Its app-search label is **Pentacene benchmark · CAS(12,12)
+and Dyson · frozen geometry**. Shared orbitals
+`f1f66d58-baf3-4895-821a-119dfe578b90` feed all three CASCI sectors:
+
+| Sector | Active space and roots | WorkChain UUID |
+| --- | --- | --- |
+| Neutral singlet | CAS(12,12), root 0 | `c1883aa3-2525-4642-bbd2-2f5b4d3615da` |
+| Cation doublet | CAS(11,12), roots 0–3 | `22f59ecb-9871-468a-b7bd-1bc4ca902bbd` |
+| Anion doublet | CAS(13,12), roots 0–3 | `e4aec9f7-229d-4541-b40e-54dad2193368` |
+
+All used 8 processes, a 16 GiB input budget, def2-SVP/C RI integrals, identical
+frozen spatial orbitals and no geometry optimization. Default `TPrintWF=1e-6`
+retained only 0.99908297 of the neutral CI norm. Before production sectors,
+it was lowered to 1e-10; all nine printed norms then exceeded 0.99999990,
+passing the unchanged Dyson maximum-missing-norm gate of 1e-5. Do not loosen
+the gate or silently renormalize the truncated wavefunctions.
+
+Dyson WorkChain `4e3e0328-d8d3-4eb3-aaff-2ba98f1fa1ed` exported/reused the
+preserved CASCI wavefunctions and computed eight allowed singlet-to-doublet
+transitions. Signed removal poles (eV) are -8.21718, -7.34199, -6.86385 and
+-5.61187; addition poles are +0.81260, +2.03370, +2.64296 and +3.46696. Each
+was checked against its source CASCI energy difference. These are gas-phase
+model transition energies, with no fitted Fermi-level shift. Raw component
+strengths are retained; the unpolarized singlet-to-doublet weight is twice
+the component strength, applied once.
+
+Dyson cubes `31abe82d-5fc9-4ed5-99b4-fde9d173003c` contain all eight 80³
+amplitudes: 51.48 MiB full and 1.80 MiB reduced. Full cubes are stashed and
+previews retrieved; full-grid squared integrals agree with AO pole strengths
+to at most 8.64e-5 relative error. Map CalcJob
+`e2fb241d-d1bf-41c2-960b-ed6b9dff1222` stores a 2×8×128×128 intensity array:
+source plane 1.5 Å above the topmost atom in +z, observation heights 5 and 7 Å,
+10×20 Å plane in the viewer's u=+y/v=-x frame, kappa 1.15 Å^-1, padding zero.
+Shared-scale PNG/PDF figure CalcJob is
+`52e88c3a-0567-4cea-842b-4729e961e855`. All values are finite/nonnegative;
+the 7 Å maximum is about 0.00373 times the 5 Å maximum and is very faint on
+the same absolute scale. No panel was independently brightened.
+
+An all-eight-transition spectral blend over [-7.5,-6.7] eV (eta 0.04 eV,
+unpolarized convention) is stored by map CalcJob
+`8e86f7aa-0370-440b-aad5-940ac3f99608` and figure CalcJob
+`24cb9a77-53df-4330-baf5-6ca2ac238995`. The result equals the analytically
+window-weighted sum of individual maps exactly at stored precision (relative
+L2 error 0); this also checks that pole strength was not counted twice.
+
+**UI, disk and limits.** Actual browser Search/Results reopened the reference,
+CASCI states, Dyson spectrum, cube viewer, numerical maps and stored PNG/PDF.
+App-discovery audits passed before/after; only owned generated notebook copies
+and kernels were closed/removed. The pre-existing `orca.ipynb` metadata change
+was preserved. No implementation/pin changes or broad app test reruns occurred.
+Heavy charge sectors were serialized and submissions required a 15 GiB disk
+reserve; about 52 GiB remained. Native copy-mode stashing currently retains
+both workdir and stash copies, which were both counted (no user data deleted).
+Re-review of all three CASCI sectors, Dyson results and numerical maps selected
+the same existing UUIDs through provenance, with no new submissions or cache
+hits needed. Local JSON records, numerical checks and figure copies are under
+`opt/orca-local-setup/tests/pentacene-20261018/`. This validates the prototype
+pipeline; publication matching, basis/grid/model convergence and broader spin
+sectors are separate scientific tests. The previously recorded AiiDAlab
+26.6.0 versus declared 26.9.0 mismatch remains unresolved.
+
+### October 18: optimized neutral reference correction
+
+The user correctly objected that the paper optimized the neutral molecule,
+whereas the first benchmark had used the supplied idealized geometry. That
+was an avoidable benchmark-setup omission. Frozen-geometry vertical charging
+means holding the optimized reference geometry fixed for N and N±1; it does
+not imply skipping the initial neutral optimization. The earlier run remains
+a labelled control, now **Pentacene control · unoptimized geometry · CASCI and Dyson**. The scientific-safety reference now requires checking
+reference geometry preparation and the other method details before submission.
+
+**Corrected app run.** Geometry WorkChain
+`848c4a2d-1af1-4e7e-a8fc-04e5eedec6e6`, app label **Pentacene benchmark ·
+optimized PBE0/def2-SVP · CASCI and Dyson**, used the same neutral singlet PBE0
+model and local code, TightSCF/RIJCOSX and TightOpt, 8 processes and a 16384 MB
+budget. It converged in seven cycles and 225.758 seconds of ORCA time. Energy
+changed from -845.189358392250 to -845.208261388016 Ha (about -0.514 eV).
+Aligned atomic RMS displacement is 0.05426 Å; initially idealized C–C bonds
+relaxed to 1.36460–1.45270 Å. This is ORCA PBE0/def2-SVP without TS; the paper's
+FHI-AIMS PBE0+Tkatchenko–Scheffler geometry method is still an explicit mismatch,
+as are the unconfirmed ORCA basis and complete active-orbital selection.
+
+New common orbitals `0dfdb62c-4c61-4344-8d9b-e73c1e3b4562` were inspected via
+catalogue `de183698-156e-439a-b202-536c5f1a7645` and full/reduced cube WorkChain
+`94c4b6d9-695e-4139-81f1-9b83a10dca7d`. The 12-orbital window 67–78 still
+passes full-grid pi parity/nodal checks. All downstream sectors were recomputed
+at that new, fixed geometry: neutral singlet
+`5e72a608-3f90-4c53-8c8b-ed4b0bc39dde`, cation doublet
+`fe36dce0-b1ba-4284-898b-371f4437bdaf`, anion doublet
+`84c5cc4f-5fde-4d6a-bf0f-5a6771acf260`. Root counts, basis, RI transform and
+CI printing threshold remain those of the control. Every retained CI norm
+exceeds 0.99999989, passing the unchanged 1e-5 missing-norm gate.
+
+**Measured geometry effect.** Diagonalizing each neutral CASCI's printed
+12×12 spin-summed density matrix gives natural occupations, not merely its
+diagonal entries. HONO/LUNO change from **1.69344/0.30716** to
+**1.78864/0.21269**, substantially closer to the paper's 1.77/0.24.
+The matrices are printed to six decimals; avoid reporting those derived
+occupations as independently converged to all displayed digits.
+Dyson WorkChain `0fe568ec-a00a-46c6-8f83-c2b1ad5fe22d` gives lowest removal
+and addition component strengths **0.83126/0.83626**, versus **0.78570/0.78946**
+before optimization. Lowest poles change to **-5.76047/+0.80029 eV**. The paper
+plots strengths 0.95/0.92; its exact normalization and numerical inputs remain
+to be matched. Do not present the improved occupations as proof that all
+spectral energies or strengths now reproduce the paper.
+
+Dyson cube WorkChain `b2b8e489-589d-4695-9698-978202bac8e6`, map CalcJob
+`03e31aa7-4cec-41b2-889c-0548c8861b0d` and figure CalcJob
+`6b79ea9f-0dd0-454b-bed0-4dfe3026512e` preserve the new full/reduced cubes,
+5/7 Å maps and PNG/PDF. Maximum full-grid norm error is 6.48e-4 relative
+(under 0.065%); maps are finite/nonnegative. Window-blend CalcJob
+`fc40fb65-0baa-4fba-a9b1-df1c18e5b34a` and figure
+`911b267e-3b5a-4b08-bc96-d5406bc097b2` again match the weighted sum of
+individual maps at stored precision. Actual browser Search/Results reopens
+all of them. No app implementation or dependency pin changed.
+
+The previously inaccessible paper SI was recovered through the Europe PMC
+`supplementaryFiles` ZIP API (about 8.34 MB downloaded; only the relevant
+assets retained). It confirms the optimized-geometry method and shows frontier
+orbital character, but its text does not specify the pentacene ORCA basis or
+all 12 active indices. Assets and comparison records are under the control
+benchmark's `paper-comparison/`. Corrected inputs, UUIDs, geometry/numerical
+comparisons and figures are under
+`opt/orca-local-setup/tests/pentacene-optimized-20261018/`, with a local README.
+The control README points to this corrected benchmark. Jobs were serialized,
+the 15 GiB disk reserve remained enforced, and about 51 GiB free remained.
+
+### October 18: independent IR/Raman and results navigation
+
+The user added molecular IR/Raman as an independent analysis, with resonance
+Raman planned separately. [ORCA PR16](https://github.com/nanotech-empa/aiidalab-orca/pull/16)
+adds the `empa_orca.vibrations` WorkChain: one ORCA CalcJob inheriting the
+optimized reference's method/basis/charge/spin and requesting `AnFreq`, with
+optional `%elprop Polar 1` for analytical Raman derivatives. It performs its
+own SCF and does not require the earlier scratch wavefunction. The original
+Hessian is retained as SinglefileData and numerical arrays include Cartesian
+modes, masses, frequencies, IR intensities/dipoles and optional Raman tensors,
+activities and depolarization ratios. Parsed invariants are checked against
+ORCA; coordinate differences must be translation-only. No empirical frequency
+scaling or invented periodic/phonopy model is applied.
+
+Reuse verifies geometry, code, effective scientific inputs and retained
+Hessian/arrays against ORCA output; IR+Raman can satisfy IR-only. This works
+without AiiDA caching and after scratch loss. The draft requires a converged
+ORCA optimization; constrained references warn about free-molecule minimum
+validity. Imported optimized references and partial Hessians need later
+preparation/validation interfaces. Resonance Raman, excited-state selection
+and derivative workflows are not implemented. Do not confuse ordinary Raman's
+laser/temperature controls with a resonance-Raman calculation.
+
+The UI reuses the actual QE vibroscopy RamanWidget/RamanModel through a
+molecular adapter. The companion
+[vibroscopy PR189](https://github.com/aiidalab/aiidalab-qe-vibroscopy/pull/189)
+removes the optical model's eager QE-host dependency while preserving the QE
+property entry point. The tested exact pin is
+`8d5d9c51192dbd2bf8dcf585c6ae1a8ca23ab6b4`; a released shared-widget API is
+still future work. Atom selection shows mass-weighted mechanical mode
+participation, not additive atomic optical intensities.
+
+Real H2CO PBE0/def2-SVP/TightOpt optimization
+`80d95f0c-4ee0-4fec-aad4-193cd8b10aab` and IR/Raman workflow
+`e2f01781-8a3c-4d22-8a81-fead1c0c2263` produced six positive modes at
+1199.86, 1269.26, 1533.00, 1896.72, 2901.73 and 2967.29 cm^-1. CO optimization
+`40c05ce1-0d7f-4079-b455-f68718cee2b5` and frequency workflow
+`9714682c-4972-49d1-a40d-3728fd021735` check the linear-molecule case, with
+one mode at 2274.49 cm^-1. These are implementation checks against ORCA, not
+experimental accuracy or anharmonic validation. The animation uses 20 WEAS
+frames, starts with amplitude 1 and replaces old arrows on mode/amplitude
+changes. Native canvas sizing was repaired and actual browser animation checked.
+
+[ORCA PR17](https://github.com/nanotech-empa/aiidalab-orca/pull/17), tested head
+`a0d05cc048dc45507c8deae3cdf408db8eb67cdc`, organizes Results into Overview,
+Orbitals & density, States & Dyson, Vibrations and Calculation details. These
+are optional workspaces, not a required sequence: DFT orbitals alone,
+IR/Raman alone and CASCI with or without Dyson must remain practical. Saved
+results precede expandable calculation forms. QRO/UNO inspection connects its
+active window to CASCI; the linked state diagram/spectrum connects selection
+to maps. Provenance, settings and electronic-file status have their own details
+tab. Heavy work remains in the existing independent CalcJobs/WorkChains.
+
+Panels load on first use and retain viewer/selection state across navigation.
+Hidden IR/Raman animations pause and resume only if previously playing; manual
+pause is preserved. A delayed WEAS frame message could restart a hidden view
+and keep sending messages after its comm closed: an explicit active-state
+guard fixes this. Owned widget trees close once on reference replacement.
+Opening the nested 3D cube view explicitly resizes its NGL canvas. No scientific
+semantics, storage policy or dependency pin changed in this refactor.
+
+Validation at PR17: all **193 tests** pass locally and in both GitHub checks;
+the clean CI environment passes `pip check` with AiiDAlab 26.9.0. Real Appmode
+checks cover H2CO IR/Raman without CASCI construction, CO DFT-only levels,
+pentacene CASCI without Dyson construction, active-window handoff, linked
+spectra/maps, saved figures, 3D cubes, tab/manual-pause retention, reference
+replacement and the SCF-only vibration prerequisite. No additional ORCA jobs
+were submitted for navigation testing. App-discovery audits pass. The local
+26.6.0-versus-declared-26.9.0 mismatch and known portal startup
+`addEventListener` error remain explicit; they were not repaired by this UI work.
+
+### October 18: merge and Git cleanup
+
+The user explicitly requested committing, pushing and merging the completed
+work, followed by the skills/live-memory update. This supersedes the earlier
+hold on the draft ORCA stack; it does not authorize unrelated ecosystem PRs.
+All eight ORCA PRs **10–17** were merged into main using merge commits, in
+dependency order (the independent MPI guide PR15 first). Each exact feature
+head was verified in main before its obsolete local/remote branch was removed.
+The clean MPI-guide worktree was removed. The app checkout is on main;
+Jupyter-added `orca.ipynb` language metadata and numbered search notebooks
+remain preserved locally and excluded from source commits.
+
+The directly connected shared components and their prerequisites also merged:
+EMPA widgets PRs **10–14** (runtime/CDXML prerequisites, cube viewer and credit
+guide), cubehandler PRs **14/32** (renderer and credits), and QE vibroscopy
+**189** (mode participation and reusable optical widgets). README conflicts in
+the two credit PRs were resolved by preserving the complete current feature
+documentation and original credit text; their final diffs contain README
+additions only and refreshed CI passes. Cubehandler's code-owner rule required
+an administrator merge despite green CI/existing approvals; this was performed
+under the user's explicit merge instruction, without changing protection rules.
+
+Verified merged main revisions:
+
+| Repository | Main commit |
+| --- | --- |
+| [ORCA](https://github.com/nanotech-empa/aiidalab-orca) | `afab9f935bc52e205d9e5fb8171f90217ed1cf03` |
+| [EMPA widgets](https://github.com/nanotech-empa/aiidalab-widgets-empa) | `bf6b3ee302dc7777e2f14697fa0c8451030f3d24` |
+| [cubehandler](https://github.com/nanotech-empa/cubehandler) | `fd293b73d95b552cc8a2b7a8718cd0866e5c2fce` |
+| [QE vibroscopy](https://github.com/aiidalab/aiidalab-qe-vibroscopy) | `992b5a2a31f2317d04e06b6f12108f04c0fd893e` |
+
+The shared-source checkouts were moved to main. Their executable sources match
+the exact pinned/tested heads; only the two credit READMEs differ. ORCA's main
+additionally contains the separately merged MPI guide/probe scripts. Existing
+exact dependency pins remain valid and unchanged; no release or alpha tag was
+created. Unrelated historical QE worktrees were not removed.
+
+Fresh component checks passed **156 widget tests**, **62 focused spectroscopy
+tests** and **21 cubehandler tests**; the last emits an existing PyVista
+interpreter-shutdown warning after successful tests. Generated cube fixtures
+from this test run were preserved outside the source checkout before cleanup.
+The app-discovery audit passes and about 51 GiB free remains. Do not sum these
+counts with the ORCA suite as if they were one scientific-validation run.
+The final merged ORCA main also passes **193 tests** and `pip check` in
+[GitHub Actions](https://github.com/nanotech-empa/aiidalab-orca/actions/runs/39144607689).
+
+The skills repository already had the MPI-installation and benchmark-safety
+instructions committed in the pending memory PR58. The installed development
+skill was two files behind Git: its main instructions and GitHub guide lacked
+the already version-controlled licensing/credit guidance. Those instructions
+and the updated memory were synchronized from Git, with previous installed
+copies preserved before replacement. Both packaged skills and the installed
+development skill validate; all 77 local Markdown links resolve. The
+user-support skill is present in Git but was not installed on this instance.
+No new memory topic is needed.
 
 ## Configuration-schema startup incident (October 5, 2026)
 
@@ -2762,6 +3253,26 @@ acceptance or human-review gates have automatically passed.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-10-18:** Added independent molecular IR/Raman workflows and real H2CO/CO
+  validation; recorded amplitude/arrow and canvas fixes, five optional results
+  workspaces, retained cross-view selections, hidden-animation lifetime fixes
+  and 193-test/browser validation. Recorded the explicitly authorized ORCA and
+  companion merges, main revisions, branch cleanup, unchanged dependency pins
+  and installed-skill drift. Earlier draft-stack state is historical.
+
+- **2026-10-18:** Corrected the inadequate ORCA MPI build, recorded numeric-type
+  regression probes and matching serial/8-process PBE0 energies, preserved old
+  runtime/code provenance, and recorded successful app-visible pentacene SCF.
+  Added future-installation gates and the observed AiiDAlab version mismatch.
+  Continued through pentacene CASCI/Dyson/cubes/maps and a verified spectral
+  blend, recording the separate shared-memory repair, CI print precision,
+  app reload evidence and disk reserve.
+
+- **2026-10-16:** Imported the ORCA geometry-to-Dyson prototype, exact app and
+  companion PR topology, explicit reuse/storage policy, shared viewer and
+  constant-height map conventions, linked-transition implementation, final
+  178-test/browser validation and paused handoff for deeper scientific tests.
 
 - **2026-10-14:** Reconciled the selected 39 component PRs and existing preview
   pins with GitHub; recorded propagated SCF/AutoRep fixes, ready-state changes,
