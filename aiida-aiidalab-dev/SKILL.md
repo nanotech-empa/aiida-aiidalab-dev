@@ -65,6 +65,7 @@ Read only the reference needed for the current task:
 - Ubuntu Docker on Apple Silicon/ARM64, native-extension builds, and Conda cross-compilation traps: `references/ubuntu-arm64-builds.md`.
 - Repository topology, cross-repository checks, and compatibility targets: `references/repository-ecosystem.md`.
 - Scientific code, physical validity, reference reproducibility and numerical benchmarking: `references/scientific-code-safety.md`.
+- ORCA fixed-orbital CASCI, Dyson/Kondo checks, bounded recovery and agent-guided automation: `references/orca-kondo-validation.md`.
 - CP2K STM/STS, skewed cells, cubes, and visualization assumptions: `references/cp2k-spm-tools.md`.
 - Quantum ESPRESSO `pp.x`, QE property-plugin integration, PythonJob, Critic2, and post-processing viewers: `references/aiidalab-qe-pp.md`.
 - Daint/ALPS codes, wrappers, uenvs, checkpoint/deadline checks, scratch migration and scheduler cleanup: `references/daint-alps.md`.
