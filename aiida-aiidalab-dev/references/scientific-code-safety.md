@@ -55,3 +55,46 @@ startup/load, checkpoint/collection, scheduler-allocation and workflow elapsed
 times. Ensure timers cover equivalent operations; one implementation may
 accumulate moments inside a recurrence while another times them separately.
 A common CPU architecture is not the same as the same CPU model or machine.
+
+## Graph spin models and fermionic Hubbard solvers
+
+Keep graph drawing coordinates, physical site labels, interaction supports and
+MPS ordering separate. Layout changes must not modify S/J/t/U/V or site identity.
+Text and sketch input should compile to the same validated model; complete-model
+exports must retain the Hamiltonian, coefficients, solver controls and ordering.
+Use a restricted operator parser with Hermiticity and bounded-expansion checks,
+not arbitrary Python or Julia evaluation.
+
+- A spin site's physical dimension is `2S+1`, independent of its graph degree.
+  Across an MPS cut, the absolute bond-dimension ceiling is
+  `min(product(d_left), product(d_right))`; the actual Schmidt rank depends on
+  the state and ordering. Four spin-1/2 sites have the same absolute maximum 4
+  in every ordering, although a particular state's required ranks can differ.
+  Counting crossing interactions is an ordering heuristic, not a rank formula.
+- A bond cap bounds the variational representation; it does not guarantee that
+  enough states were kept. Sweeps are a maximum optimization budget. Check
+  energy/observable stability, truncation, cap saturation, residual/variance,
+  and additional starts or larger caps where appropriate. A small residual
+  identifies an eigenstate, not necessarily the ground state. ED ground-manifold
+  averaging and one DMRG candidate are different result conventions.
+- For Hubbard models, state the hopping sign and whether density interactions
+  are shifted; count each undirected density pair once. Use native fermionic
+  operators/Jordan-Wigner signs, including non-neighbor hopping. Spin matrices
+  alone are not an interchangeable backend. Check dimer analytics, independent
+  occupation-bit/full-fermion ED, and permutation invariance of energies and
+  label-mapped correlations before claiming arbitrary-connectivity support.
+- A lowest-Sz=1 minus lowest-Sz=0 energy difference is not automatically a
+  triplet-singlet gap. Check convergence and total-spin expectations before
+  assigning those states, and preserve a failed pilot as failed validation.
+  Do not claim a paper reproduction from an unconverged low-cap calculation.
+- Weighted span/cut scores from bounded BFS/DFS/local-swap searches are useful
+  proposals. Validate practical benefit with converged DMRG timings and
+  observables under matched settings; an improved graph score is not a proven
+  entanglement reduction, exact optimal ordering, or runtime speedup.
+
+While long production calculations are active, develop local model solvers with
+an exact-version, checksum-verified Julia environment/source snapshot and owned,
+bounded subprocesses. Julia's first-call compilation is separate from installing
+Julia. Do not replace the installed AiiDA backend, upgrade shared packages or
+restart the daemon merely to enable a local preview. A local ED/DMRG GUI test is
+not qualification of a general-Hamiltonian production submission adapter.

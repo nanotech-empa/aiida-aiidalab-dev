@@ -131,6 +131,6 @@ explicitly requested publication.
 
 - `scripts/aiidalab_env_report.py`: report the active Python/package environment and run `pip check`.
 - `scripts/audit_aiidalab_apps_root.py`: instantiate every directory visible to the AiiDAlab home page and fail on malformed or accidental apps such as a top-level `logs/` directory. Run it immediately before and after tests in a deployed app checkout.
-- `scripts/aiida_node_summary.py`: summarize user-supplied AiiDA UUIDs or local PKs without changing nodes. Prefer UUIDs; the script contains no default identifiers and is optional for an empty database.
+- `scripts/aiida_node_summary.py`: summarize supplied UUIDs/local PKs, or inventory all unfinished processes with `--unfinished`, without changing nodes. Reports pause flags, caller UUIDs and checkpoint presence; an unfinished process is not automatically a repair target. Prefer UUIDs; the script has no default identifiers.
 
 Run scripts with the same Python/environment that the user wants to test. If a script fails because the active environment is not loaded, inspect the failure before changing packages.

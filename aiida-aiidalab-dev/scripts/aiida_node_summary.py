@@ -8,7 +8,7 @@ import sys
 
 from aiida import load_profile
 from aiida.common.exceptions import NotExistent
-from aiida.orm import load_node
+from aiida.orm import ProcessNode, QueryBuilder, load_node
 
 
 def parse_identifier(identifier: str) -> int | str:
@@ -34,6 +34,12 @@ def summarize(identifier: str) -> bool:
         print(f"State: {node.process_state}")
     if hasattr(node, "exit_status"):
         print(f"Exit status: {node.exit_status}")
+    if isinstance(node, ProcessNode):
+        print(f"Paused: {bool(node.base.attributes.get('paused', False))}")
+        print(f"Process status: {node.process_status}")
+        print(f"Checkpoint present: {bool(node.base.attributes.get('checkpoints', ''))}")
+        caller = node.caller
+        print(f"Caller UUID: {caller.uuid if caller is not None else 'none'}")
     computer = getattr(node, "computer", None)
     if computer is not None:
         print(f"Computer: {computer.label}")
@@ -47,13 +53,28 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "nodes",
-        nargs="+",
+        nargs="*",
         help="AiiDA UUIDs (preferred) or local PKs from the active profile",
     )
+    parser.add_argument(
+        "--unfinished",
+        action="store_true",
+        help="Read all created/running/waiting processes, including intentional pauses",
+    )
     args = parser.parse_args()
+    if bool(args.nodes) == args.unfinished:
+        parser.error("provide node identifiers or --unfinished")
     load_profile()
+    identifiers = args.nodes
+    if args.unfinished:
+        identifiers = QueryBuilder().append(
+            ProcessNode,
+            filters={"attributes.process_state": {"in": ["created", "running", "waiting"]}},
+            project="uuid",
+        ).all(flat=True)
+        print(f"Unfinished processes: {len(identifiers)} (read-only; no recovery requested)")
     success = True
-    for identifier in args.nodes:
+    for identifier in identifiers:
         success = summarize(identifier) and success
     return 0 if success else 1
 

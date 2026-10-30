@@ -42,6 +42,16 @@
   restart defect; inspect saved iteration numbers and explicit resume messages
   before scaling or claiming successful continuation. Batch checks at a
   reasonable cadence rather than repeatedly polling the scheduler.
+- Read small atomic status/summary files and worker-log tails for routine
+  progress; avoid loading large live JLD2/MPS checkpoints just to count steps.
+  Distinguish checkpointed steps from newer progress logged in memory. A count
+  reported as aggregate work must not be multiplied by the worker count again.
+- For parallel unfinished tasks, estimate remaining compute time from the
+  slowest `remaining_steps * recent_seconds_per_step`, rather than the sum
+  across simultaneous workers or the overall completed percentage. Report
+  queue delays, compilation/startup, bounded segments, collection and retrieval
+  separately. Confirm automatic repacking as tasks finish; fewer remaining
+  tasks can reduce the next allocation's node count.
 - Before a known shutdown, budget for the slowest task, initialization,
   checkpointing, collection and AiiDA retrieval. A shorter partition walltime
   is not evidence that a run fits. Check the workflow's segment/node-hour
