@@ -66,6 +66,13 @@ Push still requires the user's publication authorization.
 - Do not include `codex` anywhere in a branch name, regardless of capitalization. Avoid other tool-centered branch names such as `agent/...`.
 - Do not mix unrelated fixes just because they were discovered in the same debugging session.
 
+## Merge Method
+
+The user's default is **squash and merge** for authorized GitHub PR merges,
+unless they explicitly request another method. Select it explicitly, for
+example `gh pr merge --squash --match-head-commit <verified-head-sha>`; do not
+rely on repository defaults. This preference does not itself authorize a merge.
+
 ## Post-Merge Cleanup
 
 A merged PR proves only that committed content reached the target branch. It
