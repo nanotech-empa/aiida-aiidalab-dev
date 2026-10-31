@@ -37,7 +37,7 @@ evidence, failed approaches, known limitations, and open follow-ups.
 | [CP2K unfolding and sparse overlap](topics/cp2k-unfolding-sparse-overlap.md) | Sparse CP2K overlap parsing, localized-basis unfolding, workflow provenance, CLI migration, validation, and production scaling |
 | [CP2K SPM tools and skewed cells](topics/cp2k-spm-skew-cells.md) | STM/STS and orbital post-processing, non-orthogonal cells, FFT extrapolation, visualization geometry, and Daint codes |
 | [Spin-polarized systems](topics/spin-polarized-systems.md) | Cross-cutting spin behavior and validation for QE, BandUPpy, CP2K, SPM tools, and viewers |
-| [ITensor spin chains and adaptive spectra](topics/itensor-spin-chains.md) | Julia/ITensor spin-chain physics, CPU scaling, checkpointed spectral tasks, adaptive Daint allocation, and AiiDA provenance |
+| [ITensor spin chains and model Hamiltonians](topics/itensor-spin-chains.md) | Spin/Hubbard graph input, ED/DMRG validation, CPU scaling, checkpointed spectra, adaptive Daint allocation, and AiiDA provenance |
 
 Categories are navigation aids, not ownership boundaries. A session may update
 several topics. Put the detailed fact in its primary topic and add concise

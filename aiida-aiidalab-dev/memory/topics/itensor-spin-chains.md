@@ -1,13 +1,13 @@
-# ITensor Spin Chains and Adaptive Spectra
+# ITensor Spin Chains, Model Hamiltonians and Adaptive Spectra
 
-- **Status:** Current L101 production explicitly terminated with preserved checkpoints and provisional broader spectra pending Gonçalo review; L50 strict-cutoff/bond-cap run active; latest workflow/app and diagnostic snapshots published on feature branches
-- **Last updated:** 2026-10-11
-- **Last verified:** 2026-10-11 for L50 OOM/retry and completed repeated/concurrent kernel confirmation; October 10 for cumulative L101 site timers; earlier audits and reconstructions retain their dated scope
+- **Status:** L50 BLAS8 continuation completed successfully with all results retrieved; L101 remains explicitly terminated; integrated spin-graph/Hubbard ED/DMRG work and BLAS source are pushed on separate unmerged feature branches, pending scientific review and an integration decision
+- **Last updated:** 2026-10-30
+- **Last verified:** 2026-10-30 for L50 completion, retrieved files, Recovered history state, intentionally paused predecessors, installed runtime versions and exact GitHub branch heads; October 23 for independent Hubbard ED/DMRG and browser validation; October 26 for selective parent recovery and history regression tests. Earlier benchmarks retain their dated scope.
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md), [spin-polarized systems](spin-polarized-systems.md)
 
-This topic covers Julia/ITensor quantum spin-chain simulations, their Daint CPU
-optimization, and their AiiDA orchestration. It is distinct from the
-electronic-structure spin-channel behavior indexed in
+This topic covers Julia/ITensor spin and Hubbard model Hamiltonians, graph input,
+DMRG/ED validation, Daint CPU optimization, and AiiDA orchestration. It is distinct
+from the electronic-structure spin-channel behavior indexed in
 [spin-polarized systems](spin-polarized-systems.md).
 
 ## Verified Current State
@@ -41,6 +41,312 @@ electronic-structure spin-channel behavior indexed in
   RemoteData passed from one CalcJob to the next. A continuation never edits
   or discards the preceding remote folder.
 
+## L50 completion and BLAS continuation (October 16–30, 2026)
+
+**Supersedes the active-run status and block-2 production baseline in the dated
+October 11 entries below.** WorkChain
+`b6e8d8c5-d409-423e-a88a-dc625214e15d` completed on **October 30 at
+07:17:41 UTC / 08:17:41 Europe/Zurich**, exit 0. All **300/300 spectral tasks**
+(two ground states × 50 sites × three channels) and **216000/216000 recurrence
+units** are complete. Each task stores 720 vectors under the corrected
+`chebyshev-2n-minus-1-v2` convention. Spectrum, collection report and 300-row
+task-timing table were verified as nonempty retrieved SinglefileData; final
+failure diagnostics report no worker-step failure or OOM. This establishes
+successful execution/collection, not convergence of the final spectrum against
+an independent reference. Some tasks reached the 8000 bond cap and exceeded the
+requested compression cutoff; scientific review remains necessary.
+
+| Retrieved result | AiiDA UUID | SHA-256 |
+| --- | --- | --- |
+| `spectrum.tsv` | `c049b0ea-61ef-4bb5-9a09-c2409cb44eec` | `a9472aaae3c001239f2f458b717e2545d24b2152959198de973d624dbab3d4c2` |
+| `collection_report.txt` | `3349d33f-9778-43b4-8649-55719d254c75` | `1fe6fc722a94c595deeed185b9b567da0e3c0a544d54d66643c6d8c74cbc246a` |
+| `task_timings.tsv` | `a241f4b2-259c-4bbf-a93c-e7fd6c34aeea` | `069257014408ab72296a2e80af6bbc3a35e62cf3cddc212401bab6abd9d31545` |
+
+The supported continuation was submitted October 16 from segment
+`6f03d490-427f-497a-8428-9bd861dd2631`, reusing **288 completed tasks** and
+**212239/216000** saved units. A separately registered Code
+`cfc0094b-eeef-4766-9fe8-5c8e67ec1336`
+(`itensor-spin-segment-0.4.3-bondcap-blas8-20261016`) uses source
+[c269a15](https://github.com/nanotech-empa/aiida-itensor-spin/commit/c269a154165b674160e99fdb0f3677ec2b8a160b)
+and runtime-manifest SHA-256
+`12307e521d8e412c07cacc09ddeb93fcedd32842062d7ab87e34a3f1478bed02`.
+The advancing-checkpoint physical preflight passed **24/24** checks, including
+dense and QN-conserving MPS, before production submission.
+
+The execution policy is **one Julia thread, eight BLAS threads, one Strided
+thread, unthreaded BlockSparse contraction kernels**. The historical
+`threading_mode=blocksparse` remains part of the checkpoint identity;
+`kernel_threading_mode=blas` and recorded actual thread counts describe the
+new execution. Existing completed files retain their original metadata.
+Scientific inputs, recurrence identity, moments, cutoff `1e-8`, cap 8000 and
+parent checkpoint files were preserved; thread-policy roundoff can differ.
+
+The 12 expensive remaining tasks initially used **four nodes × three workers
+per node × eight cores/worker, 256 GiB/node**. This reduced actual worker
+density compared with the earlier six-worker/node OOM layout. It is a
+validated continuation configuration, not a claim that the generic OOM-backoff
+defect below was fixed. The workflow automatically repacked its tail from four
+nodes to three, two, then one node. The final spectral CalcJob UUID is
+`6fa9d8d9-590c-4092-8fd8-96ed67be4874`; the continuation completed in 15 segments.
+Completed task counts alone remained at 288 for many batches while the central
+recurrences advanced. Status estimates must use per-task remaining steps and
+the slowest recent rate, with queue/startup/collection delays reported separately.
+
+### Missing parent task and successful targeted recovery (October 26)
+
+After a container/daemon restart at 07:39 UTC, the completed ninth batch was
+retrieved at 07:43 UTC, following transient CSCS authentication/banner errors.
+The parent still showed Waiting for that already finished child, but a read-only
+status RPC returned `NO_ROUTE`; the broker had no ready process tasks. The
+parent checkpoint and inputs were present, all its previous children had finished
+successfully, and no new allocation had been submitted. **Observed failure:**
+the parent was not loaded by the daemon. **Unproven cause:** a RabbitMQ
+consumer/acknowledgment timeout; no such evidence was found in the available
+AiiDA logs, and broker-side logs were unavailable.
+
+Under explicit user authorization, only the existing continuation parent was
+reloaded through the installed process-controller API:
+`continue_process(parent_pk, nowait=False, no_reply=True)`. The durable parent
+UUID stayed `b6e8d8c5-d409-423e-a88a-dc625214e15d`; this was not a new scientific
+parent. It consumed batch 9 once, created batch 10, and resumed automatic
+continuation through successful completion. Parent input UUIDs and all 206
+protected backend source files were verified unchanged. No daemon restart,
+whole-profile repair, stored-input modification or package upgrade was used.
+The version-specific procedure and its stopping conditions are in
+[the selective-recovery guide](../../references/aiida-aiidalab-workflow.md#selective-recovery-of-a-missing-parent-task).
+
+The only unfinished processes verified on October 30 were the intentionally
+paused superseded chain:
+
+- Original full parent `5137eda4-09ef-4c0c-a1e6-b3a92f01f4a3`.
+- Its adaptive child `db9ae06e-6246-4b65-a611-d58d7a42e264`.
+- Its superseded queued CalcJob `04f16b15-95c7-4b95-8beb-44c6185cb8cf`.
+
+They were left untouched; **no repair target remained**. Do not revive them
+because `verdi process list` displays them as unfinished. A direct scheduler
+check on October 30 was blocked by renewed CSCS public-key authentication
+failure. The user was asked to renew CSCS authentication; no SSH-agent/key/config
+workaround was attempted. Completion and retrieved results were verified locally.
+
+### History now follows the existing continuation
+
+App commit
+[37de279](https://github.com/nanotech-empa/aiidalab-itensor-spectra/commit/37de27986db5b59340cb2ce27b0d864d7344a3d0)
+adds `AdaptiveSpinSpectraWorkChain` to active/completed recovery lookup. A single
+mutable `restart_source_uuid` extra links the existing BLAS continuation to the
+original full parent. Matching requires the same ground-state UUID and spectral
+settings, excluding only execution keys `kernel_threading_mode` and `blas_threads`;
+cutoff, cap and frequency-grid differences still reject a match.
+
+The original history row showed **Continuing** during execution, suppressing
+an extra Continue action. On October 30 it was verified as **Recovered,
+300/300 tasks, Open results**. The viewer resolves the continuation spectrum and
+the original ground-state data without rewriting provenance or falsely marking
+the old paused process finished. A fresh Search page/kernel is needed to load
+updated Python code in an already-open notebook. The focused suite passed
+**12 tests** with app-discovery audits before/after, including the transition
+from active adaptive continuation to completed recovered results, missing
+spectra and mismatched numerical settings. Existing L24 recovered display was
+also verified unchanged.
+
+## Integrated spin graphs and Hubbard models (October 21–23)
+
+**Decision:** one model-Hamiltonian app with a Model selector, shared drawing,
+import/export, text and solver concepts, and separate spin/fermion compilers.
+The original chain GUI remains available. General graph and Hubbard work now
+lives in the original app; the separate graph notebook is a retained development
+entry, not the sole interface. The user required protection of the weeks-long
+L50 calculation and deferred merge/integration decisions until its completion.
+Completion is not itself authorization to merge or upgrade the platform.
+
+### Spin graph input, operator language and solvers
+
+The graph editor supports arbitrary connections, mixed site spins, editable
+couplings, Undo, CDXML import with explicit review, graph text, and complete-model
+JSON. A single initial `chain`/`sites` declaration defines topology; individual
+`site N S=...` changes set mixed spins rather than appending another declaration.
+The chain-plus-defect example and `graph_cli` validate/export a complete model
+without starting calculations. Text and sketch use the same model; complete
+exports retain H, named coefficients, solver, order and convergence controls.
+Chemical bond orders/distances do not infer J. Arrange/automatic layout after a
+new bond changes coordinates only, with coupling-label collision handling.
+
+A restricted AST operator language with a built-in guide compiles expressions
+such as `sum_edges(J*dot(i,j) + K*dot(i,j)**2)`, XXZ and anisotropy/field terms.
+It preserves same-site operator order and checks Hermiticity without assuming
+Sz conservation. Biquadratic coupling is independent for spin 1 or higher.
+No arbitrary Python/Julia evaluation is used.
+
+Spin ED includes the full Hilbert space, zero-temperature equal weighting of
+degenerate ground states, energy levels, pair correlations and local isotropic
+transition weights, including elastic weight. Selecting a site changes its local
+spectrum. Its **256 basis-state** limit produces an explicit size message and
+DMRG suggestion; it does not silently change solvers.
+
+General spin DMRG compiles the same AST to single-site products and an MPO,
+without constructing the full matrix. Expansion is bounded at 20000 terms and
+local dimension 33. The first scope is one ground-state candidate, magnetization,
+correlations, entanglement and convergence diagnostics; local excitation spectra
+and degenerate-manifold averaging remain deferred. Starting controls include
+maximum sweeps, staged bond caps/noise, truncation cutoff, energy-change and
+residual tolerances, initial bond, Krylov size, seed and time budget. A residual
+checks an eigenstate, not necessarily the ground state. Real-Julia validation
+includes small ED comparisons, site-label permutation checks, a 12-site spin-1
+AKLT case and a 40-site transverse-field model beyond the ED preview limit.
+
+The ordering button uses compiled interaction supports, including interactions
+not represented by drawn edges. Normalized local Frobenius norms weight the spin
+terms; multi-start BFS/DFS and bounded local swaps minimize weighted interaction
+span and report cut scores. Applying a proposal preserves original physical site
+labels and maps observables back. Drawing layout and MPS order are independent.
+The absolute possible bond ceiling at a cut is the smaller left/right Hilbert
+dimension; actual rank depends on the state and order. A four-spin-1/2 model has
+absolute maximum 4 for every ordering. Crossing counts/ordering scores are
+heuristics, not a formula for its actual rank or a guarantee of DMRG speed.
+
+### Isolated local runtime and UI safeguards
+
+The app exports four exact committed Julia source/environment files from backend
+`f937824292a918867ed653aebc9ba900d458c765` into a checksummed
+`itensor-model-runtime-v1` snapshot; `model_runtime` resolves explicit config or
+`ITENSOR_MODEL_RUNTIME` without replacing the installed L50 backend. The configured
+runtime was `f937824-general-spin-v1`, using Julia 1.12.6, ITensors 0.9.30 and
+ITensorMPS 0.4.1. A private depot/cache precedes the existing depot as read fallback;
+no package installation was used to enable the preview.
+
+The local preview permits one owned DMRG process at a time across spin/Hubbard,
+one Julia/BLAS thread, at most 128 sites, bond cap 512, 40 sweeps and 30 minutes,
+with a conservative 1024 MiB tensor-storage guard. That guard excludes Julia/runtime
+overhead and is not a measured RSS guarantee. Stop terminates only the owned
+preview subprocess. Per-run model, order, settings, logs and source checksums are
+saved outside repositories. First-run Julia compilation is warmup, not Julia
+installation. Hubbard additionally copies its Julia driver into the run directory
+and checkpoints after each complete sweep; a GUI resume action is not implemented.
+
+Integrated frontend changes preserve the existing chain submission path and
+hide chain-transfer actions for Hubbard. Frontend guards keep unsupported model
+Codes blocked. No general-Hamiltonian production Code was registered. Expanded
+notebook output hooks cover classic/Lab, and ED plots render explicitly as PNGs;
+no nested result-output scroll is intended. Production backend/runtime files,
+Codes, scientific inputs and daemon were unchanged during model development.
+
+### Fermionic Hubbard / extended Hubbard implementation
+
+The integrated Model selector offers **Hubbard / extended Hubbard** with drawing,
+its own text/CLI grammar, complete-model JSON and constrained carbon-only CDXML
+import. Imported chemical bond orders do not define t; U/t/V defaults are explicit,
+and ambiguous/unsupported fragments require review. Real, spin-independent
+hopping and arbitrary undirected density-interaction pairs are supported.
+The convention is **eV**:
+
+```text
+H = -sum_(i<j,sigma) t_ij (c†_i,sigma c_j,sigma + c†_j,sigma c_i,sigma)
+    +sum_i [U_i n_i,up n_i,down + epsilon_i n_i]
+    +sum_(i<j) V_ij n_i n_j
+```
+
+Densities are unshifted; every undirected V pair occurs once. Electron sites have
+four local states. Fixed particle number and Sz are explicit. Spin-graph matrices
+are not reused as fermionic operators. Independent occupation-bit ED, including
+Jordan-Wigner signs, has a **1024 sector-basis-state** guard. DMRG uses native
+ITensor `Electron` operators with conserved particle number and Sz. Outputs include
+energy, S², densities, double occupancy, spin/charge correlations, one-particle
+density matrix and natural occupations. The CLI validates/exports only.
+
+Hubbard starting controls are 16 maximum sweeps, bond cap 128, cutoff `1e-8`,
+energy-change tolerance `1e-6` eV, S²-change tolerance `1e-3`, residual tolerance
+`1e-4` eV and 600 s budget. Staged growth/noise and two consecutive stability
+checks are starting settings, not convergence guarantees. The optional Sz=0/Sz=1
+comparison is identified as a singlet-triplet gap only when both convergence and
+S² assignment checks pass. No broken-symmetry mean-field factor of two is applied.
+
+**Independent validation at app commit `9de64de`:** 146 full app tests passed;
+13 Hubbard tests also passed after final fixture adjustments (not an additive
+suite total). Real Julia/ED checks on a four-orbital model with non-neighbor
+hopping and V passed for natural, crossed and proposed orders; natural order also
+checked Sz=1. Maximum energy error was `3.44e-15` eV, spin-correlation error
+`3.14e-9`, charge-correlation error `7.57e-9`, and one-particle-density error
+`1.09e-8`. Analytic dimers, independent full Jordan-Wigner matrices and
+noninteracting-chain filling were checked separately. Live browser tests covered
+ED/DMRG, text/drawing/Undo, ED size guard, ordering, complete export, owned-process
+stop/restart, two-sector results and expanded output. These tests validate the
+bounded implementation, not arbitrary large-system ground-state convergence.
+
+### Phenalenyl paper reference: implemented fixture, uncompleted benchmark
+
+Reference: Catarina et al.,
+[Conformational Tuning of Magnetic Interactions in Coupled Nanographenes](https://doi.org/10.1021/acs.nanolett.4c03518),
+[SI](https://doi.org/10.1021/acs.nanolett.4c03518.s001),
+[Materials Cloud dataset](https://archive.materialscloud.org/record/2024.187)
+(DOI `10.24435/materialscloud:ze-41`). The user supplied `phena.pdf`; paper, SI and
+relevant public author Julia helpers were examined before defining the fixture.
+The author source confirms V once per undirected pair: its `0.5*V` sums both
+neighbor directions. Avoid applying another factor of two.
+
+The planar 26-carbon/26-electron preset follows the SI graph and ordering:
+`t1=2.7 eV`, `U=2.7*t1=7.29 eV`, `V1=0.4*U=2.916 eV`, with angle-dependent
+central hoppings from SI S10–S18 (`q=1.646`, `t_sigma0≈7.28 eV`). Author code
+rounds the latter to 7.276 eV; this does not change the planar first target.
+Approximate paper gaps are 47, 33 and 17 meV at 0°, 19° and 32°. The reference
+uses energy/S² stability criteria and bond dimensions up to about 5000. Its
+optional total-spin penalty was not silently added to our Hamiltonian.
+
+**Failed bounded pilot, not a reproduction:** cap 64, eight sweeps at 0° gave
+Sz=0/Sz=1 energies 17.76925717692989 / 17.790009901628828 eV, S² about 1.056 /
+2.057 and residuals about 4.06 eV. The raw **20.7527 meV sector difference is
+not a converged singlet-triplet gap**; spin assignment, residual and truncation
+checks failed. The published 47 meV result has not been reproduced. The local
+512 cap/storage guard cannot simply be presented as supporting the paper's
+roughly-5000-dimensional protocol.
+
+Static ordering metrics improved weighted span from 854.249 (drawing-row order)
+to 536.472 (paper order) and 456.977 (heuristic proposal); conservative tensor
+estimates at default cap 128 were about 867/545/525 MiB. These are heuristic/
+storage estimates, not measured speedups or converged entanglement comparisons.
+A matched, converged 26-site comparison remains open.
+
+## Publication audit and merge boundaries (October 30)
+
+Exact branch heads were compared against GitHub; no relevant open PR existed
+for these new branches at this audit. Source is pushed, **not merged**:
+
+| Repository | Branch | Exact head / ownership |
+| --- | --- | --- |
+| [aiidalab-itensor-spectra](https://github.com/nanotech-empa/aiidalab-itensor-spectra/tree/feature/general-spin-graph-ui) | `feature/general-spin-graph-ui` | `37de27986db5b59340cb2ce27b0d864d7344a3d0`; integrated spin/Hubbard frontend and recovery history |
+| [aiida-itensor-spin](https://github.com/nanotech-empa/aiida-itensor-spin/tree/feature/general-spin-graph) | `feature/general-spin-graph` | `f937824292a918867ed653aebc9ba900d458c765`; graph schema and general spin MPO/DMRG engine |
+| [aiida-itensor-spin](https://github.com/nanotech-empa/aiida-itensor-spin/tree/perf/l50-blas-continuation) | `perf/l50-blas-continuation` | `c269a154165b674160e99fdb0f3677ec2b8a160b`; completed L50 execution policy; missing remote branch published during this audit |
+| [aiida-itensor-spin](https://github.com/nanotech-empa/aiida-itensor-spin/tree/perf/single-task-kernels) | `perf/single-task-kernels` | `6d9867dec5f45b5d94cc66a4622117eaf71f32b6`; prior benchmark evidence, already synchronized |
+| [aiida-itensor-spin](https://github.com/nanotech-empa/aiida-itensor-spin/tree/fix/scalable-segment-recovery) | `fix/scalable-segment-recovery` | `8642051a9bfa5d2352caed1c79a967e84cb17018`; earlier recovery implementation plus newly archived historical launchers |
+
+Graph and BLAS backend branches are parallel descendants of the spectral-bond-cap
+base `6ba7099`, not one already-integrated implementation. Do not replace the
+installed BLAS backend with the graph branch or assume a feature push updated main.
+The app includes legacy-backend compatibility guards; production graph/Hubbard
+submission adapters and modern-platform qualification remain separate work.
+
+Verified installed versions: Python 3.12.11, AiiDA 2.8.0, AiiDAlab 26.5.2,
+ipywidgets 8.1.8, backend 0.4.3.dev0 and app 0.3.1. The named frontend branch
+retained this old environment to protect L50; that does not lower the general
+modern support floor. Decide qualification, runtime upgrade and merge order
+explicitly now that L50 has finished. No package upgrade or app/backend merge
+was performed in this chat.
+
+The 11-worktree audit also found two untracked September L101 v5 launchers.
+Byte-identical copies were committed as `.py.txt` in
+[the historical archive](https://github.com/nanotech-empa/aiida-itensor-spin/tree/8642051a9bfa5d2352caed1c79a967e84cb17018/docs/historical-launchers),
+with content hashes and a warning that they refer to the earlier v5 ground state.
+Only AST syntax was checked; neither launcher was imported or executed. Original
+working files remain local and untouched. This archive is not authorization to
+resume the terminated L101 campaign.
+
+Tracked app/backend working trees were clean after publication. Numbered user
+notebooks/checkpoints and one executed prototype notebook differ through outputs,
+execution metadata and an empty cell; they remain local and were not committed
+as source. Raw articles, run caches and large calculation artifacts were not
+published to Git. Reproduction scripts are in the feature branches' `validation/`
+directories. Julia environments, Code registrations and checkpoint paths remain
+instance/deployment state, not guaranteed by a source push.
+
 ## Scientific Correction
 
 The corrected Chebyshev convention is chebyshev-2n-minus-1-v2: N stored vectors
@@ -64,9 +370,10 @@ maximum absolute difference of about 9.05e-14.
 - The task count and tasks per process are derived after the GS; they are not
   user inputs. The CalcFunction also consumes the previous parsed status on a
   continuation and reports why it selected the next layout.
-- The current CPU policy caps the actual selection at two Julia threads per
-  process, even when the user permits more, based on the validated L=23 CPU
-  scaling tests. Revisit this only with new benchmark evidence.
+- The legacy block-sparse CPU policy caps selection at two Julia threads per
+  process. The separately registered October 16 BLAS policy above explicitly
+  allocates eight CPU cores/worker with one Julia thread; it must not inherit
+  the old cap or be confused with eight Julia threads.
 - If tasks outnumber available workers, every task is assigned immediately and
   workers receive static sequential lists. For example, 1000 tasks with a
   900-worker ceiling gives 100 workers two tasks and 800 workers one task. This
@@ -656,7 +963,9 @@ summing individual peaks is not simultaneous node memory. The benchmark used
 Compact evidence, logs, source/fixture manifests and Slurm accounting are in
 workflow branch `perf/single-task-kernels`,
 `results/kernel-benchmarks/2026-10-11-daint-l50-confirmation/`.
-Production remains block-2; no stored scientific inputs were modified.
+At that October 11 checkpoint production remained block-2; no stored scientific
+inputs were modified. This production status is superseded by the October 16–30
+BLAS continuation above, while the benchmark results retain their original scope.
 
 L50 adaptive UUID `db9ae06e-6246-4b65-a611-d58d7a42e264` retained 288/300
 completed tasks and 211707/216000 aggregate vectors after segment UUID
@@ -786,14 +1095,13 @@ special-casing one benchmark.
   same-GS corrected-moment reference.
 - Carry out the planned controlled same-Mac/shared-GS comparison. Do not claim
   matching seeds alone will guarantee identical spectra.
-- Both large-bond grid and full-warmup/six-worker confirmation are complete.
-  BLAS 8 is about 3.61x faster in the repeated saved-step test; validate the
-  production case mix and memory budget before changing thread policy through
-  supported continuation inputs.
-- Fix the ineffective first L50 OOM backoff: lowering nominal capacity from
-  10 to 7 left the same six active workers/node and 256 GiB RAM. Preserve the
-  288 completed tasks and checkpoints; reduce actual density in a supported
-  continuation rather than treating the current retry as memory-safe.
+- The large-bond grid, repeated/six-worker confirmation and advancing L50 BLAS
+  continuation are complete. Keep the 3.61x saved-step speedup separate from
+  whole-production throughput and scheduler elapsed time. Broader workloads and
+  worker densities need their own validation.
+- Fix the generic OOM-backoff defect: lowering nominal capacity from 10 to 7
+  left six actual workers/node. Completed L50 used a separately validated
+  three-worker/node continuation; that mitigation is not a general policy fix.
 - Keep current L101 terminated pending Gonçalo review of the full-bandwidth cost,
   provisional 3 meV reconstruction, position-dependent kernel width and
   negative intensities. Preserve its distinct current GS and immutable
@@ -804,8 +1112,16 @@ special-casing one benchmark.
   changes through focused PRs when requested. The diagnostic/core archives
   preserve work but are not merged into default branches. Refresh the core
   fix against upstream before proposing its PR.
-- Continue monitoring the independent L50 strict-cutoff/cap-8000 run; a cap
-  hit or a small discarded weight is not a guarantee of final spectral accuracy.
+- Review the completed L50 spectrum, cap-limited truncation and scientific
+  acceptance with Gonçalo. Preserve its retrieved results and immutable remote
+  checkpoints; task completion is not proof of final spectral accuracy.
+- Decide integration of the parallel BLAS/general-graph backend branches and the
+  app feature branch; complete modern-runtime and real production-submission
+  qualification before advertising general graph/Hubbard production support.
+- Converge the 26-orbital Hubbard paper case under an explicitly approved resource
+  plan, verify S² assignments and then compare paper/proposed MPS orderings at
+  matched accuracy. Local excitation spectra, Hubbard GUI checkpoint resume and
+  production submission remain open.
 - For large cases, choose user ceilings and let the CalcFunction derive actual
   workers and subsequent reduced allocations; select generous internal segment
   lengths so startup and checkpoint overhead are negligible.
@@ -835,6 +1151,12 @@ special-casing one benchmark.
 
 ## Update History
 
+- **2026-10-30:** Verified L50 completion/results and Recovered display; retained
+  all intentionally paused predecessors; recorded the targeted parent recovery
+  with unproven broker-loss cause, spin/Hubbard integration and its independent
+  small-system validation, failed 26-site pilot, exact published branch heads,
+  remaining compatibility/merge decisions, newly pushed BLAS source and safe
+  archival copies of previously unpublished historical launchers.
 - **2026-10-11:** Retrieved complete full-warmup and six-worker confirmation
   (BLAS 8 about 3.61x), archived compact evidence and accounting, confirmed
   L50 Slurm OOM with retained checkpoints and an active retry, and diagnosed

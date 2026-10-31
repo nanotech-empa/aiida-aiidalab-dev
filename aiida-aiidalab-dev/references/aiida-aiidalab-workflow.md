@@ -104,6 +104,72 @@ that the play request was processed, verify the process state and daemon health
 before diagnosing a failed resume. Treat this as client cleanup/logging noise,
 not as evidence that RabbitMQ, the daemon, or the resumed workflow failed.
 
+### Selective recovery of a missing parent task
+
+An unfinished database process is not automatically a repair target. Inventory
+explicit `created`/`running`/`waiting` states, pause flags, caller/child UUIDs,
+checkpoint availability and the actual remote job first. Intentionally paused,
+superseded parents and their children must remain paused. The read-only
+`scripts/aiida_node_summary.py --unfinished` helper exposes this inventory.
+Do not combine `verdi process list --all` with state flags expecting the latter
+to narrow the output; use explicit QueryBuilder filters when needed.
+
+For an authorized recovery of one known workflow:
+
+1. Check the installed AiiDA version, daemon and broker health. Distinguish a
+   finished child awaiting parent handling from an active/queued CalcJob, a
+   deliberate pause, exhausted budget, or a genuinely missing daemon task.
+2. A read-only process-controller `get_status(pk)` RPC can establish whether
+   the parent is reachable. Resolve nested futures with
+   `plumpy.futures.unwrap_kiwi_future(...).result(timeout=...)`. `NO_ROUTE`
+   alone is insufficient: a task might still be queued. Check the queue and
+   recent daemon reports before creating another task. Passive AMQP queue
+   inspection can read ready-task counts without enabling a management plugin;
+   ready counts do not include tasks already held by workers.
+3. Preserve a local snapshot of the parent's checkpoint, input UUIDs and the
+   relevant pause states; keep secrets out of logs/publication. Recheck the
+   parent immediately before mutation. Select one existing parent UUID and
+   confirm there is no new active child or duplicate scheduler job.
+4. In the inspected AiiDA 2.8 installation, the same operation used by
+   `verdi process repair` can be targeted through the existing manager's
+   process controller: `continue_process(pk, nowait=False, no_reply=True)`.
+   This reloads the saved process rather than submitting a new parent or
+   editing its stored state. `nowait=False` keeps the broker task pending
+   until the process ends; `no_reply=True` avoids waiting in the CLI for the
+   whole scientific workflow. Inspect the installed implementation before
+   applying this version-specific mechanism elsewhere. Send it once, then
+   inspect the parent and its reports before considering any retry.
+5. Verify that the same parent UUID becomes reachable, consumes the finished
+   child exactly once, and produces only the intended next batch. Compare
+   input UUIDs, latest restart-folder identity, execution settings and protected
+   runtime files. Confirm scheduler acceptance separately from CalcJob creation.
+
+`verdi process repair` remains the standard whole-profile database/queue repair
+when that scope is intended. In the inspected version it requires a stopped
+daemon; it also contains database-connection cleanup. Inspect its current
+implementation and dry-run behavior before using it on a shared instance.
+When unrelated work must remain undisturbed, prefer a verified single-parent
+recovery to whole-profile repair. A correctly reconciled existing task should be skipped;
+running repair does not inherently imply a duplicate scientific parent.
+
+A finished local workflow with retrieved results needs no revival. When only
+intentionally paused predecessors remain, report that finding and leave them
+alone. A missing task after restart does not prove a RabbitMQ consumer or
+acknowledgment timeout; distinguish the observed failure from its unproven cause.
+
+### Recovery in history and result viewers
+
+An original paused parent and a successful standalone continuation are different
+provenance nodes. Keep their actual states intact. Follow an explicit source
+UUID or a validated result identity in the application view; show **Continuing**
+while the intended continuation is active and **Recovered / Open results** only
+after successful completion with a real spectrum. Suppress an extra Continue
+action while a linked continuation is active. Test the completed adaptive
+workflow type as well as legacy recovery wrappers. Execution-only thread-policy
+changes may be excluded from result matching, but ground-state identity,
+Hamiltonian, cutoff, bond cap and spectral grid must still match. Never fix the
+display by rewriting stored process labels, outputs, inputs or terminal states.
+
 ## Restart and Pause Policy
 
 AiiDA 2.8 adds `BaseRestartWorkChain.on_unhandled_failure` and

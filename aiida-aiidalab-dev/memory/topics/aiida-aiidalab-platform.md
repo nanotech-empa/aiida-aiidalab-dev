@@ -1,18 +1,57 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-10-18
+- **Last updated:** 2026-10-30
+- **ITensor verification:** 2026-10-30 for completed L50 results, Recovered app history, intentionally paused superseded processes and exact feature-branch publication; October 23 for integrated spin/Hubbard ED/DMRG validation. Detailed scientific evidence and remaining limitations are in [the ITensor topic](itensor-spin-chains.md#l50-completion-and-blas-continuation-october-1630-2026).
 - **ORCA verification:** 2026-10-18 for the optimized pentacene geometry/CASCI/Dyson/maps benchmark, corrected local MPI, real H2CO/CO IR/Raman calculations, independent results navigation, 193 passing app tests and browser checks. Publication matching, broader spin-sector/convergence testing and tigu deployment remain open. The October 16 stack below is historical; see the October 18 continuation and merge record for current Git state.
 - **EMPA release verification:** 2026-10-14 for 39 selected component PRs, canonical/preview heads, CP2K #230 correction and CI, legacy tag identities, and installed runtime metadata. October 13 numerical validation retains its exact source and limits in the CP2K topics. No production deployment or new release/tag was performed by this memory update.
 - **CDXML verification:** 2026-10-12 for the current PR heads/CI and installed source commits; chemistry, periodicity, provenance and integrated notebook tests were performed on 2026-10-11. Earlier validation below retains its dated scope.
 - **Release audit:** 2026-10-11/12 for the CP2K/backend/Surface/Nanoribbons component topology, stale CI, missing parent-test propagation and preview-only changes; the cleanup/release sequence is a proposal, not executed merges or a release.
 - **October 8 amendment:** Cross-linked the distinct current L101 production termination and published diagnostic/code snapshots; no broader platform configuration or runtime migration was performed.
 - **Latest verification scope:** 2026-10-14 for the EMPA release preparation described below; 2026-10-12 for QE/plugin review outcomes, merges, release and deferral decisions; 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-30 additionally for the private PythTB app branch heads, MFH/Wannier UI and storage-design discussion; 2026-09-30 for Vibroscopy #187/#188 and released v1.2.9, the imported-archive Raman/result-summary validation, QE app #1596/#1454, Hubbard plugin #16, and reinstall #537/#542/Home #250 discussion state. Installed package revisions were checked separately from releases. Older environment/test observations below retain their dates; this memory update did not upgrade the runtime or perform a production deployment or memory soak.
-- **Last verified:** 2026-10-14 for the EMPA/CP2K/SPM selected release set and runtime metadata; 2026-10-12 for QE #1598, companion verifiers, XSpec v0.4.1 and core #7419 draft state; 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-30 for PythTB app GitHub heads/runtime and snapshot-reload feasibility; 2026-09-30 for Raman/plugin releases, imported-result fixes, local runtime revisions and related GitHub discussions; 2026-09-29 for XPS/AQE 5 runtime and GitHub state and full QeApp/result-model validation; 2026-09-28 for merged Home threading and QE progress-bar changes; 2026-09-25 for the short-lived/thread-confined AiiDA ORM rule, merged aiida-aiidalab-dev#43/#44 and synchronized validated installed skill; 2026-09-23 for the AQE 5 QE-app/EMPA migration, localhost support codes, integrated openBIS Python-3.12 branch, PRs nanotech-empa/aiidalab-openbis#128 and nanotech-empa/aiidalab-openbis#132, export-UI order and startup-performance validation; 2026-09-17 for Ritom configuration/isolated AiiDA registrations; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
+- **Last verified:** 2026-10-30 for the ITensor instance, completed/retrieved L50 and scoped GitHub audit (not a re-verification of the other ecosystems below); 2026-10-14 for the EMPA/CP2K/SPM selected release set and runtime metadata; 2026-10-12 for QE #1598, companion verifiers, XSpec v0.4.1 and core #7419 draft state; 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-30 for PythTB app GitHub heads/runtime and snapshot-reload feasibility; 2026-09-30 for Raman/plugin releases, imported-result fixes, local runtime revisions and related GitHub discussions; 2026-09-29 for XPS/AQE 5 runtime and GitHub state and full QeApp/result-model validation; 2026-09-28 for merged Home threading and QE progress-bar changes; 2026-09-25 for the short-lived/thread-confined AiiDA ORM rule, merged aiida-aiidalab-dev#43/#44 and synchronized validated installed skill; 2026-09-23 for the AQE 5 QE-app/EMPA migration, localhost support codes, integrated openBIS Python-3.12 branch, PRs nanotech-empa/aiidalab-openbis#128 and nanotech-empa/aiidalab-openbis#132, export-UI order and startup-performance validation; 2026-09-17 for Ritom configuration/isolated AiiDA registrations; 2026-09-16 for published Surfaces/nanoribbons release lists and command-scoped GitHub credential-helper recovery; earlier details retain their dated scope
 - **Configuration incident verification:** 2026-10-05 for production AiiDA 2.9.2, config schema 10, successful container startup and storage/broker/daemon access; imported into the current baseline on 2026-10-12 without replaying the incident.
 - **QE review verification:** 2026-10-12 for merged QE #1598 and companion verifiers, XSpec v0.4.1, deferred UI issues and core #7419 draft state. Local QE tests apply to `babda77`, not the later merged head; no deployment or live process repair was performed by this memory update.
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 - **Upload/retrieval verification:** 2026-10-12 for aiida-core #7726/#7730/#7731/#7732 heads, draft/review state, CI and the Fiza/Edan discussion on #7729; October 11 branch-update and CI-investigation evidence is recorded below. Implementation and local test evidence retain their original scope and limits.
+
+## ITensor instance and recovery history (October 30, 2026)
+
+The ITensor development instance still reported Python 3.12.11, AiiDA 2.8.0,
+AiiDAlab 26.5.2 and ipywidgets 8.1.8. This is a separately observed instance;
+do not overwrite the dated AiiDA-2.9.2 configuration/ORCA migration evidence
+elsewhere in this topic. The named `feature/general-spin-graph-ui` branch retained
+its existing backend/runtime to protect L50. Completion does not authorize a
+platform upgrade or silently extend that historical compatibility window.
+Modern-platform qualification and merge decisions remain explicit follow-ups.
+
+The app now contains one Model selector for the original chain workflow,
+general spin graphs and Hubbard/extended Hubbard local solvers. Their local
+Julia environment is an exact-commit, checksum-verified snapshot independent of
+the installed production backend; owned subprocesses and bounded resources
+keep preview work separate from daemon/scheduler production. No package upgrade,
+new production Code registration or daemon restart was used for those features.
+Scientific validation, local limits and the failed 26-orbital paper pilot are
+recorded in [the model-Hamiltonian sections](itensor-spin-chains.md#integrated-spin-graphs-and-hubbard-models-october-2123).
+
+L50 continuation `b6e8d8c5-d409-423e-a88a-dc625214e15d` completed successfully
+October 30 with all 300 tasks and retrieved spectrum/timing/report outputs.
+Its missing daemon task was selectively recreated on October 26 under user
+authorization, preserving the parent UUID and inputs. The exact broker-loss
+cause remains unknown; no long-job acknowledgment timeout was established.
+On October 30 the only unfinished processes were intentionally paused,
+superseded predecessors, so no repair or reactivation was performed.
+See [selective recovery](../../references/aiida-aiidalab-workflow.md#selective-recovery-of-a-missing-parent-task).
+
+Frontend `37de279` follows the linked adaptive continuation: **Continuing**
+while active, then **Recovered / Open results** after successful completion.
+The source link is a supported mutable extra; immutable process states and
+provenance were not rewritten. Numerical recovery matching remains strict
+apart from explicit execution-thread policy. Twelve focused tests and live
+history rendering verified the change. The app, graph backend, BLAS backend and
+kernel-benchmark source branches are published but unmerged; exact heads are in
+[the publication audit](itensor-spin-chains.md#publication-audit-and-merge-boundaries-october-30).
+The local solver preview is not a model-Hamiltonian production deployment.
 
 ## ORCA electronic structure and Dyson prototype (October 16, 2026)
 
@@ -3254,6 +3293,10 @@ acceptance or human-review gates have automatically passed.
 
 ## Update History
 
+- **2026-10-30:** Imported the separately verified ITensor runtime/compatibility
+  window, completed L50 and selective-recovery evidence, read-only unfinished
+  process audit and provenance-preserving history behavior; cross-linked the
+  integrated spin/Hubbard source, validation limits and unmerged branch audit.
 - **2026-10-18:** Added independent molecular IR/Raman workflows and real H2CO/CO
   validation; recorded amplitude/arrow and canvas fixes, five optional results
   workspaces, retained cross-view selections, hidden-animation lifetime fixes
