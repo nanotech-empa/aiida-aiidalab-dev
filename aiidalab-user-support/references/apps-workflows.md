@@ -25,8 +25,8 @@ Use the application-owned guides in
 for actual GUI steps. The GitHub entry point is `docs/agents/README.md`; its
 Markdown sources are shipped under `src/aiidalab_orca/knowledge/`. Inspect the
 installed/release or preview revision if the default branch has older content.
-The [published preview guide](https://github.com/nanotech-empa/aiidalab-orca/blob/465e9ae47ba38451b2084a04d9097d8339ac4203/docs/agents/README.md)
-is a durable snapshot; prefer the installed guide for current capabilities.
+The [GitHub agent guide](https://github.com/nanotech-empa/aiidalab-orca/blob/main/docs/agents/README.md)
+is the public entry point; prefer the installed guide for current capabilities.
 
 In the AiiDAlab chat, the guides are delivered before the model is called,
 independently of whether the provider is OpenAI, Claude or Gemini. Consult
