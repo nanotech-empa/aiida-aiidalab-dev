@@ -18,6 +18,39 @@
 - Do not decode an exit integer without process class and report.
 - Do not copy nodes, tasks, walltime, or k-pool settings from unrelated systems.
 
+## ORCA app: geometry, orbitals, CASCI, Dyson, Kondo, IR and Raman
+
+Use the application-owned guides in
+[nanotech-empa/aiidalab-orca](https://github.com/nanotech-empa/aiidalab-orca)
+for actual GUI steps. The GitHub entry point is `docs/agents/README.md`; its
+Markdown sources are shipped under `src/aiidalab_orca/knowledge/`. Inspect the
+installed/release or preview revision if the default branch has older content.
+The [GitHub agent guide](https://github.com/nanotech-empa/aiidalab-orca/blob/main/docs/agents/README.md)
+is the public entry point; prefer the installed guide for current capabilities.
+
+In the AiiDAlab chat, the guides are delivered before the model is called,
+independently of whether the provider is OpenAI, Claude or Gemini. Consult
+`read_workflow_guide` with `orca.app` first, then `orca.casci-kondo` for common
+orbitals/CASCI/Dyson/Kondo or `orca.vibrations` for harmonic IR/Raman. Content
+hashes identify the instructions actually consulted. The Git checkout and an
+old memory excerpt do not override the installed app's current tools or guide.
+
+The general guide covers molecule import, geometry/SCF settings and resources,
+goal-first navigation, QRO/UNO inspection, reviewed active spaces and charge/spin
+batches, complete Dyson peak maps, Kondo channel maps and the separate image
+rendering step. It links to official ORCA documentation for native methods.
+Use the manual version matching the real executable; native ORCA capabilities
+do not prove that the GUI exposes them. The embedded chat currently has no web
+search/browser tool and must not claim it fetched those links or searched literature.
+
+For IR/Raman, prefer a matching stored optimization. Opening a stored converged
+SCF result submits nothing and does not establish geometry convergence. The
+advanced fixed-geometry route requires explicit acknowledgement and records
+unverified stationarity; there is no gradient-check option. Changing functional
+or basis excludes an incompatible optimization match. New-draft settings never
+modify the displayed stored reference. XPS is a work-in-progress placeholder;
+QPU/DMRG research and recovery jobs are outside this standard app-help route.
+
 ## Scientific guardrail
 
 Explain options and prepare inputs, but require expert confirmation before changing spin, charge, periodicity, k points, smearing, convergence, gas/substrate models, energy-comparison methodology, reuse of partial workflows, or expensive submission.
