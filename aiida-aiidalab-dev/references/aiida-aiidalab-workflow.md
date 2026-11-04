@@ -1,5 +1,22 @@
 # AiiDA and AiiDAlab Workflow
 
+## Multiple Docker instances
+
+When continuing work across the user's parallel instances, identify the current
+runtime/profile and canonical component heads before interpreting a memory entry
+as local state. Another instance's compatibility window or active preview does
+not establish this instance's configuration. Read the latest shared memory and
+compare installed skill files before synchronization: unpublished local additions
+and newer remote records must both survive. Do not copy a live AiiDA config as a
+source-transfer shortcut. Container/volume deletion or scientific-data migration
+needs its own concrete plan and authorization.
+
+For ORCA help, read the installed app-owned workflow guides and current tool
+capabilities; the public index is `nanotech-empa/aiidalab-orca/docs/agents/README.md`.
+Do not infer installed capabilities from an unmerged component's documentation.
+Preserve versioned worker prefixes/Codes and active DMRG/QPU jobs. A source/docs change alone does
+not justify restarting workers or replacing the shared research checkout.
+
 ## Environment Checks
 
 For real-instance testing, first collect:

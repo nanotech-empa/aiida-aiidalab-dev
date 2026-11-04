@@ -1,7 +1,9 @@
 # CP2K SPM Tools and Skewed Cells
 
-- **Status:** Skewed STM and unfolding feature PRs are merged; threshold #36, the official SPM release, and app acceptance remain. aiida-cp2k #230 is corrected/green and awaits review/release with #231/#234.
-- **Last updated:** 2026-10-14
+- **Status:** Skewed/unfolding, threshold, p-tip memory and multi-file basis changes are merged; official SPM feature release and final combined scientific/ALPS acceptance remain.
+- **Last updated:** 2026-11-04
+- **Current verification:** 2026-11-04 for the scoped source/PR/release continuation below; numerical and browser evidence retain their own dated source and limits.
+- **October 31 verification:** read-only release/PR/branch inspection and current continuation plan; no new runtime installation, numerical tests or deployment.
 - **October 14 verification:** five SPM feature PRs merged, threshold #36/issue #31 and memory issue #10 still open, latest published SPM v1.6.0, and the corrected aiida-cp2k #230/#231/#234 heads/CI. Numerical validation below retains its October 13 source and limits.
 - **Last verified:** 2026-10-14 for current PR/release/preview state and the gap-parser correction; 2026-10-11/12 for CP2K #230/#231/#232 and the skewed-tools/viewer PR state; mathematical and real-run evidence below retains its original dates.
 - **Related topics:** [platform](aiida-aiidalab-platform.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [spin systems](spin-polarized-systems.md)
@@ -396,7 +398,116 @@ review/release/pin replacement remain the established next steps.
 - Replace skew development wrappers with released codes, then update Daint setup
   repositories.
 
+## October 27 multi-file orbital bases and merge
+
+The user chose full multi-file support while reviewing backend #204.
+[cp2k-spm-tools #41](https://github.com/nanotech-empa/cp2k-spm-tools/pull/41)
+merged first as `ff820779ea6ce29c1066a4a3ca04af0ca825699a`, followed by
+[backend #204](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/204).
+The reviewed SPM head was `e8008f38d7b1743b0ea9b10d4d6defbd9b54bebe`.
+
+`cp2k-overlap-from-wfns --basis_set_file1/--basis_set_file2` accepts one or
+several ordered filenames; `read_basis_functions` accepts a filename,
+PathLike or ordered sequence. First matching definitions win, including header
+aliases, matching CP2K's search order. Missing definitions report affected kinds
+and searched files. Coefficient normalization and overlap/grid mathematics
+were preserved. The backend independently selects the contributing files for
+the slab and molecule and checks missing definitions before SCF submission;
+one-file builder inputs retain their previous scalar form.
+
+[Native CI](https://github.com/nanotech-empa/cp2k-spm-tools/actions/runs/40539117801)
+passed all **207 tests** with real OpenMPI, including WFN/skewed-cell and MPI
+redistribution checks; lint/format checks passed. Locally, 12 new reader/CLI
+regressions passed with only the unavailable MPI import replaced. A separate
+before/after audit found **2,130 exponent/coefficient arrays exactly equal**
+across 71 defined PBE and 71 PBE0 element sets, including equivalent split files
+and ADMM-first PBE0 input. This is existing-data equivalence, not a fresh SCF.
+
+Multi-file overlap needs an SPM executable containing #41; merging did not
+install it or create an official release. Do not invent a minimum release
+version. No dependency constraints, parameter data or scientific defaults were
+changed by #41. The separate old PBE missing-basis mismatch and the pause until
+Monday, 2 November, are recorded in the
+[platform handoff](aiida-aiidalab-platform.md#october-27-backend-merges-and-paused-handoff).
+
+## October 31 PBE0 extraction and parser follow-up
+
+Sasha created `split/pr-a10a-pbe0-scf-settings` on October 30 at
+[e9e040be27c30157c4aa8e6372e53b06b5f791ff](https://github.com/nanotech-empa/aiida-nanotech-empa/commit/e9e040be27c30157c4aa8e6372e53b06b5f791ff).
+It changes four files, has no PR/check runs yet and remains unmerged. The main
+numerical defaults match the user's existing #205: EPS_PGF_ORB 1e-32, inner/outer
+MAX_SCF 20/100, FULL_KINETIC, ADMM NONE/PBEX, PBE0 D3 reference and MAX_ITER_LUMO
+5000. It retains removal of ASPC and conditional D3 preservation in the
+diagonalization WorkChain. This is a source comparison, not new SCF validation.
+
+His smaller implementation updates the existing SCF block rather than replacing
+it. Several #205 convenience/override keys (`ot_diis`, `eps_scf`,
+`outer_scf_eps_scf`, `scf_guess`) and the filename-quoting helper are absent in
+this extracted branch. Check their intended ownership when recombining the
+components; do not blindly replace the maintained implementation. No orbital
+basis/potential data were changed by this extraction.
+
+Backend [#206](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/206)
+merged October 30 after Sasha extended the original four-line correction.
+`common_utils.read_retrieved` returns supported missing/read exit codes for GW
+stdout, NEB stdout and NEB restart files. Incomplete GW output now returns
+ERROR_OUTPUT_INCOMPLETE instead of raising a custom exception. Tests cover six
+missing/unreadable combinations plus one incomplete-output case. This supersedes
+the earlier pending four-case version; the PBE0 extraction was not part of that
+merge.
+
+Attribution matters: #206's October 27 16:51 UTC force-push is attributed to
+`yakutovicha` in the PR timeline, with unchanged parser/test contents at that
+refresh. GitHub being the commit committer alone did not establish who triggered
+it. October 30 was substantive follow-up work. Further review remains paused
+until the [Monday handoff](aiida-aiidalab-platform.md#october-31-dependency-refresh-and-monday-handoff).
+
+## November 4: memory and basis support status
+
+**Current source verification, not a new numerical rerun.** SPM #36/#37/#38/#41/#42
+are merged; #38 closed memory issue #10 and #36 closed threshold issue #31.
+The user chose a clear error for negative thresholds, with nonnegative GUI
+validation, rather than silently taking the absolute value. The release remains
+v1.6.0, predating these fixes. Retain a verified source worker until a release
+contains them; merging source does not update existing HPC executables.
+
+[SPM #38](https://github.com/nanotech-empa/cp2k-spm-tools/pull/38) distributes spatial
+slabs with one x-plane halo on either side, then evaluates gradients one orbital
+at a time. It avoids full gradient stacks and their second redistribution while
+preserving centered internal/one-sided physical-edge differences and the skewed
+Cartesian transformation. Native orthogonal/skewed benzene STM/STS and orbital
+archives were bitwise identical before/after on the same WFN inputs with 1/2
+MPI ranks. The recorded suite passed 191 tests, including real 2/4-rank cases.
+For a fixed 24-orbital 160×96×64 float64 problem, largest-rank peak RSS changed
+1523.9→661.3 MiB (one rank), 848.9→371.6 (two), 459.3→226.2 (four). These are
+workload-specific measurements, not a guarantee or a new cell-convergence study.
+No downstream AiiDA/app interface changes were required for the memory fix.
+
+#41's ordered basis reader is extended by
+[SPM #42](https://github.com/nanotech-empa/cp2k-spm-tools/pull/42) to actual STM/HRSTM
+CLI argument parsers. One-file invocations remain valid; multiple contributing
+orbital files reach the reader in CP2K search order. #42 passed 211 native-CI
+checks. Backend #204/#205 consume these contracts, and ALPS #11 uses source
+`a0e486a12ad0102c6af5f9a9572c2449ec26e81e`. Preserve the 2,130-array equality
+and 207-test #41 evidence above as its separate dated validation.
+
+The October pause is historical: backend #205/#206/#207 and Sasha's PBE0 #234
+are merged. Published aiida-cp2k 2.2.1 satisfies the parser/dependency release
+gate; app dependencies were updated through backend #237, Surfaces #333 and
+Nanoribbons #92. Missing-LUMO versus zero/overlapping-gap semantics and the
+shared DFT Poisson changes are summarized in the
+[current platform handoff](aiida-aiidalab-platform.md#november-4-empa-merge-and-release-continuation).
+Dedicated GW/image-charge review and the final combined scientific/ALPS
+acceptance remain open. The prior pending #36/#10/#31 and upstream CP2K release
+claims are superseded, not reasons to recreate PRs.
+
 ## Update History
+
+- **2026-11-04:** Preserved unpublished multi-file/PBE0 reviews; superseded memory/threshold and CP2K release gates with verified merges, exact memory evidence and remaining deployment/scientific limits.
+
+- **2026-10-31:** Recorded Sasha’s unmerged PBE0 extraction, matching numerical defaults and missing optional controls, extended merged #206 and corrected refresh attribution.
+
+- **2026-10-27:** Recorded merged multi-file basis reader/CLI #41, backend #204 coupling, exact coefficient equivalence, native 207-test CI and the release/deployment distinction.
 
 - **2026-10-14:** Rechecked the five SPM merges and pending #36/#31/#10;
   imported native SCF/cube/STM validation with cell-convergence limits and

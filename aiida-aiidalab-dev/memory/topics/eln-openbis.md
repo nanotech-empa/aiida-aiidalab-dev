@@ -1,7 +1,8 @@
 # ELN and openBIS Integration
 
-- **Status:** Legacy production source remains preserved as v0.1.0; the maintained modern #128 -> #132 -> #133 series remains open draft. The shared CDXML graph/renderer/search consumer is installed for testing at the October 11 source below. Production pin/schema/round-trip and browser-rollout gates remain separate.
-- **Last updated:** 2026-10-12
+- **Status:** Existing openBIS legacy v0.1.0/v0.1.1 and ELN v0.1.4 remain available; final legacy snapshots and modern merges are held for Fabio. Modern openBIS #128 -> #132 -> #133 remains draft; source publication is separate from schema/browser/round-trip acceptance.
+- **Last updated:** 2026-11-04
+- **Current verification:** 2026-11-04 for the scoped source/PR/release continuation below; numerical and browser evidence retain their own dated source and limits.
 - **CDXML verification:** 2026-10-12 for current PR/pin and installed-source state; the affected consumer and integrated notebook tests were performed October 11. Earlier live-openBIS/browser evidence retains its dated scope.
 - **Latest verification scope:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-26 for the stable legacy release, exact refreshed PR heads/bases/draft state, merge regressions and dependency-test limitations. September 25 dev205/browser evidence below applies to its dated head, not automatically to the refreshed stack.
 - **Last verified:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-25 for draft nanotech-empa/aiidalab-openbis#133 and the installed app at `ded3d24`, its focused/full tests, dev205 end-to-end molecular creation test, preview scaling and live-manifest cache synchronization; 2026-09-23 for nanotech-empa/aiidalab-openbis#128 AQE 4/AQE 5 compatibility at `a923dd46`, nanotech-empa/aiidalab-openbis#132 divergence, export-UI order and startup profiling/validation, and the original CDXML reconstruction/search inventory; 2026-09-16/17 for live multi-root/large-upload evidence and dev cleanup receipts; earlier dated records below retain their original validation scope
@@ -1417,7 +1418,42 @@ it must preserve the live authoritative-manifest check.
   credentials and authenticated payloads must never enter repositories,
   comments, logs, or living memory.
 
+## November 4: Fabio hold and importer history
+
+**User decision remains active:** Fabio has further changes for Python 3.9 /
+AiiDA 2.6.3; wait before final ELN/openBIS legacy snapshots and modern merges.
+Do not assume the September openBIS v0.1.0 snapshot contains his later work.
+openBIS v0.1.1 was published October 27 with #139/#140/#141/#143; later
+legacy work is not covered by that snapshot. ELN #95 (head
+`6136eb2328de2752c8067ac582f3c1c9053c602d`) prepares v0.1.5 but explicitly
+awaits Fabio and remains untagged. ELN v0.1.4 is still the published selection.
+The current held openBIS chain is #128 `baa05fef604b8862c75f839a24415f94f9fcc044`
+→ #132 `46ed357c8c48d101318096bba16a890695f41eaf`
+→ #133 `209a81615f002f72238bd7d2a5c8f7bc44fb5065`, all draft. ELN shared
+importer #93 is open; #94's sklearn requirement is merged. widgets-base #820
+remains open at `f2773b82017d503c40751f9c082f941eef83ee33`. This source/status
+refresh does not establish browser/schema/round-trip acceptance on new heads.
+
+Surfaces #318 and Nanoribbons #87 remain held consumers. At Sasha's request,
+#318 was rebuilt as **one focused commit** on current master, removing hundreds
+of inherited/propagation commits while preserving the existing PR/discussion.
+Its current head is `2afb10b898994fdffeca960a30e87d1254e9d19a`: optional importer
+wiring in 12 canonical notebooks plus regressions (13 files / 191 added lines).
+All other notebook source/metadata/output and current Poisson/layout/dependency
+behavior were compared against master. Eighty focused checks and both core-range
+CI jobs passed. Cleanup did not merge, install or perform openBIS writes.
+
+Prefer batching parent refreshes and reviewing focused final diffs; squash at
+final merge does not itself clean an open feature branch. Rebase descendants
+after squash-merging a parent and use a preserved old head plus exact
+force-with-lease for an authorized rewrite. The canonical shared rule is
+[PR62](https://github.com/nanotech-empa/aiida-aiidalab-dev/pull/62), still draft
+when this consolidation was prepared. The [platform handoff](aiida-aiidalab-platform.md#november-4-empa-merge-and-release-continuation)
+owns the completed non-ELN app merges and the separate legacy-version policy.
+
 ## Update History
+
+- **2026-11-04:** Reaffirmed Fabio’s old-runtime/final-snapshot hold, refreshed exact modern/importer heads, and recorded focused Surfaces #318 history cleanup without merge or browser/schema acceptance.
 
 - **2026-10-12:** Recorded the shared typed graph/periodic reader, CDXML/CXSMILES
   identity and v3 index invalidation, updated #12/#133 exact pins and installed

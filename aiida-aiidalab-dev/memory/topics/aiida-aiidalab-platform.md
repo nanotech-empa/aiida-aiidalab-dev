@@ -4,7 +4,8 @@
 - **Last updated:** 2026-11-04
 - **Consolidation verification:** 2026-11-04 for source-instance repository/publication inventory, source preservation and the one-workspace handoff; earlier scientific tests retain their dated scope.
 - **ITensor verification:** 2026-10-30 for completed L50 results, Recovered app history, intentionally paused superseded processes and exact feature-branch publication; October 23 for integrated spin/Hubbard ED/DMRG validation. Detailed scientific evidence and remaining limitations are in [the ITensor topic](itensor-spin-chains.md#l50-completion-and-blas-continuation-october-1630-2026).
-- **ORCA verification:** 2026-10-18 for the optimized pentacene geometry/CASCI/Dyson/maps benchmark, corrected local MPI, real H2CO/CO IR/Raman calculations, independent results navigation, 193 passing app tests and browser checks. Publication matching, broader spin-sector/convergence testing and tigu deployment remain open. The October 16 stack below is historical; see the October 18 continuation and merge record for current Git state.
+- **ORCA/current Empa verification:** 2026-11-04 for current PR/release state, active preview/worker, agent discovery, 299 app + 28 worker CI checks and the CH2/phenalenyl exercises below. Older prototype/release lists are historical; see the November 4 handoff.
+- **Historical ORCA verification:** 2026-10-18 for the optimized pentacene geometry/CASCI/Dyson/maps benchmark, corrected local MPI, real H2CO/CO IR/Raman calculations, independent results navigation, 193 passing app tests and browser checks. Publication matching, broader spin-sector/convergence testing and tigu deployment remain open. The October 16 stack below is historical; see the October 18 continuation and merge record for current Git state.
 - **EMPA release verification:** 2026-10-14 for 39 selected component PRs, canonical/preview heads, CP2K #230 correction and CI, legacy tag identities, and installed runtime metadata. October 13 numerical validation retains its exact source and limits in the CP2K topics. No production deployment or new release/tag was performed by this memory update.
 - **CDXML verification:** 2026-10-12 for the current PR heads/CI and installed source commits; chemistry, periodicity, provenance and integrated notebook tests were performed on 2026-10-11. Earlier validation below retains its dated scope.
 - **Release audit:** 2026-10-11/12 for the CP2K/backend/Surface/Nanoribbons component topology, stale CI, missing parent-test propagation and preview-only changes; the cleanup/release sequence is a proposal, not executed merges or a release.
@@ -16,7 +17,320 @@
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 - **Upload/retrieval verification:** 2026-10-12 for aiida-core #7726/#7730/#7731/#7732 heads, draft/review state, CI and the Fiza/Edan discussion on #7729; October 11 branch-update and CI-investigation evidence is recorded below. Implementation and local test evidence retain their original scope and limits.
 
+## November 4: Empa merge and release continuation
+
+**Verified November 4, 2026.** The October 27/31 pause was lifted by the user's
+subsequent request to continue. The earlier pending/conflict/CI lists are dated
+history, superseded by this record. This is source/release verification, not a
+new execution of the complete scientific acceptance suite.
+
+- Backend #200 was closed as obsolete; #201–208, #228, Sasha's PBE0 extraction
+  #234, combined-stack CI #235, explicit electrostatics #236 and released-package
+  dependencies #237 are merged into `master`. #205 preserves #234's PBE0
+  implementation and optional SCF overrides, resolves ordered orbital-basis
+  files for microscopy, and requires explicit unfolding basis indices.
+- SPM #36 rejects negative thresholds (issue #31 closed); #38 fixes p-tip memory
+  (issue #10 closed); #41/#42 add ordered multi-file basis support to overlap
+  and STM/HRSTM respectively. All are merged. Official SPM v1.6.0 still predates
+  these changes: retain a verified immutable source deployment until a suitable
+  release exists. Details and before/after numerical/memory evidence are in
+  [SPM](cp2k-spm-skew-cells.md#november-4-memory-and-basis-support-status).
+- Surfaces #281–290, #292–298, #300/#309/#317/#322/#326/#327 and later
+  #330–333 are merged into `master`. #280/#291 are superseded closures.
+  Nanoribbons #85/#86/#92, Setup #8/#10/#13 and ALPS #11 are merged into their
+  default branches. These source merges do not make a new stable app release or
+  prove a fresh-image/ALPS deployment. Existing alpha tags remain immutable.
+- The independent Empa QE post-processing app is required and remains separate
+  from Edan's QE app. Its #2/#3/#5 and backend #208/#228 are merged; explicit
+  primitive-reference magnetism is required for spin-polarized source systems.
+  Do not interpret authorization here as permission to modify other upstream
+  repositories beyond specifically approved contributions.
+- Core #7730/#7731/#7732 merged October 18 and are included in released
+  [AiiDA v2.9.4](https://github.com/aiidateam/aiida-core/releases/tag/v2.9.4)
+  (October 23). The earlier retry-test/review blockers are superseded. This
+  ORCA instance still runs core 2.9.2; no core upgrade was made here.
+- [aiida-cp2k v2.2.1](https://github.com/aiidateam/aiida-cp2k/releases/tag/v2.2.1)
+  is published on PyPI. It contains the corrected OT frontier/gap parser,
+  removal of the output-tools dependency and #241's `aiida-pseudo~=1.11`
+  requirement. Version 2.2.0 was tagged but not published. Backend #237,
+  Surfaces #333 and Nanoribbons #92 replace the temporary CP2K/pseudo snapshots
+  with published requirements while retaining the approved Python >=3.12 /
+  core >=2.8,<3 migration window. The resolver/parser checks cover input-tools
+  0.9.3, Pint 0.26.2, pseudo 1.11.0 and NumPy 2; this is not a live install.
+- The user-approved legacy tags remain the old-runtime route; the October 27
+  README/compatibility-guide PRs now make them discoverable. Do not invent
+  `release/legacy` branches or claim a source tag freezes dependencies, storage
+  or the complete Python-3.9/core-2.6.3 environment. ELN/openBIS final legacy
+  snapshots still await Fabio's remaining old-runtime work.
+
+The [shared legacy guide](https://github.com/nanotech-empa/aiida-nanotech-empa/blob/master/docs/legacy-python39-aiida263.md)
+currently selects seven existing sources: backend **v1.0.0**, Surfaces **v1.1.0**,
+SPM **v1.5.0**, Setup **v2025.0214**, ELN **v0.1.4**, openBIS **v0.1.1** and
+Nanoribbons **v2.2.0**. openBIS v0.1.1 was published October 27 and contains
+#139/#140/#141/#143; it does not represent Fabio's final remaining legacy work.
+ELN #95 prepares v0.1.5 but is explicitly held and untagged; its current head is
+`6136eb2328de2752c8067ac582f3c1c9053c602d`. Do not install an unpublished ELN
+version or move either existing legacy tag when the hold is lifted. The guide's
+constraints select primary packages; they are not a complete dependency lock.
+
+Surfaces #288 now uses the full-system OT frontiers across both spins. Complete,
+nonoverlapping frontiers use the global HOMO/LUMO midpoint; overlap is flagged
+and uses the highest HOMO without discarding a lower LUMO. Missing LUMO data
+remains unavailable rather than a computed zero gap. #289 consumes the final
+gap/Löwdin outputs. Per-step geometry quantities remain arrays; MO eigenvalues
+were already final-group-only, with channels no longer mixed across steps.
+
+Backend #236 / Surfaces #330 remove silent molecular cell resizing from shared
+DFT workflows. The GUI shows active XYZ/PERIODIC settings separately from
+unapplied suggestions. **Apply selected settings** explicitly prepares geometry
+and solver; Undo restores the original cell, positions and PBC. Solvers/axes and
+additional POISSON JSON remain editable. MT supports 0D/2D and is unavailable
+for 1D; ANALYTIC has its slow-convergence guidance. Preparation preserves periodic
+vectors/angles, never shrinks a larger cell and translates rigidly; the MT
+starting rule is twice the atomic span plus 15 Å in isolated directions. The
+backend validates supplied geometry and undersized MT cells, including common
+NEB geometry, rather than silently repairing them. Density-tail/vacuum convergence
+is still a scientific check. Dedicated GW/image-charge preparation is separate.
+The existing LowDimFinder SlabXY/XZ/YZ classification supplies the axis hint.
+
+Surfaces #331 reused the supercell symbol list once per extracted group: the
+same 1,876-atom slab details analysis fell from 5.57 to 0.72 seconds, with every
+returned detail unchanged (database/browser time excluded). The user manually
+accepted it. #332 places Structure details immediately below Edit structure.
+
+**Still held/deferred:** ELN/openBIS modernization and Surfaces #318 / Nanoribbons
+#87 await Fabio. #318 was cleaned to one importer-only commit
+`2afb10b898994fdffeca960a30e87d1254e9d19a` on current master, retaining the
+hold and current scientific/notebook behavior; 80 focused checks passed.
+Cleanup is distinct from merge permission. GW reuse (Surfaces #228/backend
+#167), general PDOS (Surfaces #190/backend #146), the dedicated GW Poisson review,
+the final combined CP2K scientific suite and real ALPS acceptance remain open.
+The user deferred GW-reuse/general-PDOS work to 2027. Remaining credit PRs and
+metadata-only alpha preparation are not automatically included in completed
+functional merges. Preserve original licences/authorship; use **Empa** in prose.
+
+The core fixes remain three focused changes: #7730 preserves collided upload
+backups, #7731 restores permanent retrieved-output recovery across checkpoints,
+and #7732 stages each temporary retrieval attempt freshly, cleans failed staging
+and repeats lost temporary downloads without discarding permanent outputs.
+No manifest/checksum protocol or new retry policy was added. Temporary recovery
+can require re-downloading remote data; upload backups are not automatically
+pruned. Giovanni's broader transactional/design suggestions remain separate
+from these fixes. #7732's final test correction configures the **currently loaded
+profile**, restores previous options, and preserves the 20-failure cases; stale
+fixture profile objects had caused ineffective overrides/order-dependent CI.
+Its 29 recovery checks passed on SQLite/PostgreSQL and the broader 189-case
+transport/recovery set on SQLite/RabbitMQ, using local/AsyncSSH/OpenSSH.
+Checkpoint replay is not an interrupted HPC/CP2K download experiment.
+
+## November 4: ORCA preview and quantum-assisted energy handoff
+
+### Verified scope and instance identity
+
+The user wants a general molecular app, with goal-first guidance from geometry
+and SCF through orbital preparation, active-space review and either ORCA CASCI
+or quantum-assisted energies. Dyson/Kondo and IR/Raman are optional goals.
+XPS is labelled **Work in progress** and does not open submission controls.
+Do not turn the A2/CH2/phenalenyl examples into molecule-specific app logic.
+
+This Docker instance reports Python 3.12.11, AiiDA 2.9.2, AiiDAlab 26.6.0 and
+ipywidgets 8.1.8; `pip check` passes. AiiDAlab 26.9.0 is the declared/CI target,
+not the installed platform. The other instance's ITensor core-2.8/runtime record
+remains separate. The user now plans a **third instance**; its runtime, profiles,
+branches and data have not been inspected. This does not authorize deleting the
+other containers/volumes, copying their live configurations, or upgrading them.
+
+The active ORCA app is an editable preview at
+`/home/jovyan/opt/aiidalab-orca-assistant` (`/home/jovyan/apps/orca` points there),
+branch `feature/assistant-panel`, HEAD `50eaf3c9d907d8d1f0506552eb8559a67e776e99`.
+It contains substantial unrelated QPU/DMRG/XPS source and generated notebooks.
+Never reset it or replace its research `quantum-tools` tree with the standard
+worker package. Implementation belongs to the canonical component PRs below;
+selective live copies are deployment state, not a replacement canonical branch.
+
+### Canonical publication topology
+
+All numbers in this table refer to
+[nanotech-empa/aiidalab-orca](https://github.com/nanotech-empa/aiidalab-orca/pulls).
+Main is `e18f9a9cb70c9c6c22a75540c8cb6a45cc22c9e8` after merged #35; the other
+listed functional components remain **open drafts**, even when active locally.
+Recheck ancestry and authoritative diffs before any merge/restack; a base name
+alone is not proof of current parent-fix propagation.
+
+| PR | Canonical branch | Target / role |
+| --- | --- | --- |
+| #21 | `feature/kondo-orbitals` | main; Kondo exchange/channels/maps |
+| #23 / #24 | `fix/stored-results-availability` / `fix/stream-casci-exports` | main; saved-result access and bounded native exports |
+| #25 → #26 → #27 | `fix/reject-unconverged-casci` → `fix/stream-casci-state-parsing` → `feature/casci-ci-controls` | independent CI-convergence/parser/control chain |
+| #28 | `feature/dyson-reference-maps` | #21; complete sums, mixtures, spectral maxima and peak-to-map guidance |
+| #29 | `fix/searchable-model-fields` | main; method/basis accept typed ORCA names, beyond suggestions |
+| #30 | `fix/analysis-entry-points` | #21; goal-first navigation, orbital inspection and confirmed CAS |
+| #31 | `feature/casci-sector-batches` | #30; reviewed multi-charge/multiplicity requests |
+| #32 | `feature/explicit-spin-and-memory-units` | #31; editable spin and GiB controls |
+| #33 | `docs/kondo-chemical-potential-guidance` | #21; μ interval and substrate example |
+| #34 | `feature/guided-vibrations` | #30; matching optimization or acknowledged supplied geometry |
+| #35 | `docs/orca-agent-workflows` | merged to main; guides/resource loader, not functional feature merges |
+| #36 | `feature/cas-energy-workflow` | #32; native export → circuits → sampling → classical projected energies |
+
+Key verified heads: #21 `8d4549e6177586b60a18dbd68a5a63759d9a6cf4`,
+#28 `fe98678c87bf89f3913352e8d510245dd181e00c`,
+#30 `2afb5357649aeb5251f5ae9cb07a433ba84e75a1`,
+#31 `317ca846cdbe8035c3f37ab072de4ffe03ef60bf`,
+#32 `f45c09ea39dab60e84380b177af027632ae3b27a`,
+#34 `c46139dc5cbecf0ebf06bee297c5be2cd5573a69`,
+#36 **`3d4f91903fe50ed1b48c6c9d29370a6bc893c7d9`**.
+XPS #18/#19 and site preparation/import #20/#22 are separate research components;
+do not merge an XPS dependency chain merely to expose standard CAS workflows.
+
+### Guided preparation, spectra and vibrations
+
+The path is geometry/SCF → common spatial orbitals → inspect/confirm active space
+→ independent charge/spin sectors → optional Dyson → optional Kondo. Restricted
+orbitals are retained; an unrestricted reference supplies QROs for the current
+CAS path and spin-summed UNOs (occupations 0–2) for inspection. UNOs can be CAS
+inputs in principle, but this GUI does not yet switch CAS input to them, prepare
+correlated natural orbitals or perform CASSCF. The text/row selection accepts
+space/comma indices and inclusive `3..10` / `3 .. 10`; arbitrary preview selections
+work, while the general CAS preparation still requires a contiguous window.
+Noncontiguous A2 research/import paths are distinct and must not be overwritten.
+
+Charge/spin batches review the requested Cartesian product, electron counts,
+allowed multiplicities, available roots, reuse/running actions and per-job
+resources before submission. Root count includes each sector's lowest state.
+Requested counts above the available spin-adapted space are reduced explicitly
+in review. Each new sector is a separate WorkChain. Failed execution is not a
+forbidden spin combination. Partial submission keeps accepted UUIDs visible.
+CASCI uses the reference's ORCA computer/files, with independently editable
+resources; root/history selectors no longer obscure the combined energy plot.
+The automatic-multiplicity checkbox is removed; editable defaults start at the
+lowest allowed multiplicity and retain explicit choices. Memory is displayed
+in GiB, while saved/backend `memory_mb` remains integer MiB.
+
+Dyson peak preparation selects the complete computed transition set, reuses
+complete cubes, then guides explicit cube/map review. Lorentzian tails count
+even far from a pole. Numerical maps and rendered figures are separate results;
+an existing ArrayData is not itself a displayed image. The spin/intensity
+conventions, Gonçalo comparison and exposed peak thresholds are recorded in
+[spin systems](spin-polarized-systems.md#november-4-dyson-populations-and-quantum-solver-spin).
+
+Gonçalo's reference material is on tigu under `/scratch/scgo/1_Feifei_A2_Dysons`;
+inspect its actual current notebooks/PDF before extending that comparison.
+Kondo uses one initial spin multiplet, signed Dyson amplitudes and explicit μ;
+Gonçalo did **not** compute Kondo. Follow the linked model paper rather than
+attributing its μ choices to him. With ε=E+(N−N0)μ, vacuum-referenced clean Au(111)
+E_F≈−5.3 eV suggests μ≈+5.3 eV only as an initial reservoir estimate; 3/4/5 eV
+comparisons are exploratory and must lie inside the supplied-root charging
+interval. Positive charging costs alone do not validate perturbation theory.
+Individual normalized channel maps are not a summed experimental Kondo image;
+exchange eigenvalues are not spectral-intensity weights. Adaptive CI retries,
+the unified scientific dashboard and quantitative A2 map comparison remain open.
+
+IR/Raman now offers a matching recorded optimization first, a reviewed new
+optimization, or explicit advanced use of supplied coordinates with stationarity
+unverified. Matching checks coordinates, method/basis/settings and ORCA Code,
+not identical process counts. The advanced route records its warning through
+reuse and never silently optimizes. A stored **Converged** SCF badge is historical
+SCF convergence, not a new calculation or geometry-convergence certificate.
+The user explicitly postponed a separate gradient-check calculation option.
+
+### Energy workflow, deployed worker and evidence
+
+The user's goal is CAS energy levels from the chosen fixed orbitals. ORCA CASCI
+needs no Hamiltonian export. Only the quantum/simulator route exports it; export
+uses one diagnostic configuration and does not first solve the full CASCI.
+Keep the raw ORCA FCIDUMP and produce a separately validated portable copy:
+ORCA's raw MS2=0 header was incorrect for tested open-shell references, so the
+portable spin header comes from verified charge/multiplicity while integral
+records remain unchanged. The inactive/nuclear scalar is included once.
+
+Distinguish three labelled operations: **ORCA CASCI**, **PySCF diagonalization of
+the full exported Hamiltonian** (optional reference), and **PySCF diagonalization
+of the QPU/simulator-selected product subspace**. Quantum sampling selects
+configurations, not CI coefficients; alpha/beta strings form a Cartesian product,
+including unobserved combinations. Fixed M_S allows higher total spins: inspect S².
+An ideal statevector simulator is neither noisy hardware nor quantum advantage.
+Each export/generate/sample/solve stage requires its own review and submission;
+nearby refresh controls reload stored status/results. Saved ORCA overlay is
+read-only and requires matching orbitals, geometry, active space, charge, Code
+and integral model; total-energy differences use no fitted alignment shifts.
+
+The standard worker package is **0.2.0.dev1**, deployed separately from research
+at `/home/jovyan/opt/quantum-energy-0.2.0-dev1-43c77c2b` with Code
+`quantum-energy-0.2.0-dev1-43c77c2b@localhost`, UUID
+`c8b57c06-51c1-4420-9a20-6a5c45f45dde`; source SHA-256
+`43c77c2badba6db0eeb6678e8037f340ccf5e83f823e0524a795f7ac8b740a36`.
+The worker reuses the separate SDK prefix
+`/home/jovyan/opt/sqdrift-runtime-fermions-0.3.1-qiskit-2.5/python-packages`:
+Qiskit 2.5.2, Fermions 0.3.1, IBM Runtime 0.51.0, PySCF 2.14.0, NumPy 2.5.2
+and SciPy 1.18.0. Its prepend sets these paths and a command-local isolated
+`AIIDA_PATH`; do not globally replace dependencies used by research workers.
+The older `quantum-energy-f2f98a0@localhost` Code remains immutable, with its
+own source prefix; an old hardware ledger must be retrieved through its owner.
+Its manifest matches the installed source and advertises resource-bounded roots,
+polarized sampled sectors and vacuum support. Four roots is now a default,
+not an arbitrary cap; available space and conservative memory checks bound the
+solve. Fully polarized sectors use a selected Slater–Condon matrix because
+mixed-spin PySCF SCI divides by both spin populations. Old immutable Codes
+remain usable for compatible historical jobs/hardware ledgers. More roots alone
+require no new Hamiltonian, circuits or quantum samples. A fresh app kernel
+loads the updated controls; no daemon restart was needed for this worker update.
+
+Validation at #36's head: **299 app tests and 28 worker tests pass in GitHub CI**;
+60 focused local checks include isolated AiiDA execution/retrieval/parser flow.
+Matrix elements were compared independently to full-CI contractions for alpha-
+and beta-only sectors; tests cover vacuum, one electron, noncontiguous determinant
+support, 8/36 roots and rejection before eigensolver allocation. This validates
+the projected solver, not full-CAS convergence for incomplete sampled support.
+
+The user's localhost GUI exercises passed for triplet CH2 CAS(2,2) and doublet
+phenalenyl CAS(7,7). CH2's initial four circuits × 1,000 shots sampled one
+configuration and gave an inadequate energy; 10,000 shots/circuit recovered
+the missing support. For phenalenyl, times 1/2/3, 50 circuits/time, 20 excitation
+groups, seed 42 and 5,000 shots/circuit gave **150 circuits / 750,000 valid shots**,
+covering all **1,225** M_S=1/2 determinants. Four doublet energies agreed with
+matching saved ORCA within 5e-11 Ha. Reusing those artifacts, 12 levels including
+doublets/quartets matched the full exported-Hamiltonian reference within
+6e-14 Ha. The polarized CH2 triplet matched within 8e-15 Ha and ORCA print
+precision. These are data-flow/numerical checks, not a universally validated π
+active space. Real IBM hardware and standard-route tigu deployment remain open.
+
+Durable sample/result examples: phenalenyl export
+`a0a5cc75-ff4d-4b84-93d3-52ee92679c72`, samples
+`6d4b10a4-562a-43c2-a589-ca61446bc493`, four-root solve
+`a8017554-1ac4-47b3-bee2-4d51d5e3477f`, compatible ORCA doublets
+`ea2f1f9d-4a67-4de1-b550-d0dec50ff64e`. Twelve-root/polarized extension checks
+used copied artifacts and isolated tests, not replacement scientific nodes.
+The two protected DMRG processes `ae10cbe8-5a2f-4827-9d0f-47e0aa406e66` and
+`6ac83908-7a74-403f-ab5a-fcba762593f3` remained waiting/unpaused at the last
+read-only audit. All 93 inventoried research source files and live AiiDA config
+checksum were unchanged. Their future status must be rechecked, not assumed.
+
+### Agent guidance and next safe continuation
+
+[The app agent index](https://github.com/nanotech-empa/aiidalab-orca/blob/main/docs/agents/README.md)
+is public on main through #35; shared support routing merged via
+`aiida-aiidalab-dev#63`. Installed app guides are `orca.app`, `orca.casci-kondo`,
+`orca.vibrations` and the #36 preview's `orca.quantum-energy`, read through
+`read_workflow_guide`. The provider-independent loader delivers their text and
+content hashes before answers; generic English/Italian ORCA questions were
+checked. Documentation on main can describe a preview: agents must verify the
+installed tools and revision before promising a feature. The shared assistant
+guide-delivery implementation is committed locally on `feature/shared-app-assistant`
+at `c4a892172c34eaf05dbac0de315e3068bce479d6`, but has no configured Git
+remote/public companion PR; preserve and publish it deliberately before retiring
+this instance. No embedded web tool or CASCI/Dyson/Kondo submission API is implied.
+
+Next: review/restack the canonical ORCA components and run the user's manual
+acceptance on fresh kernels, then squash-merge only with authorization. Keep
+XPS/research independent, retain immutable workers, and leave ELN/openBIS held.
+Circuit visualization, arbitrary-orbital CAS export, general UNO/correlated-NO
+CAS preparation, CASSCF, IBM's unreleased replacement workflows, tigu/real-device
+qualification and source/data migration remain separate follow-ups. IBM has no
+public project/API supplied by Teo yet; preserve replaceable stage contracts.
+
 ## Two-instance consolidation audit (November 4, 2026)
+
+**Later steering:** the user plans a third instance. Preserve this source audit; do not interpret its original one-surviving-instance objective as authorization to remove any container or persistent volume.
 
 **User objective:** continue finalization of work from two Docker instances in
 one surviving development instance. The priorities are QE/BandUPpy unfolding,
@@ -3257,7 +3571,111 @@ The native numerical evidence and its cell-convergence limits are in
 An upstream release is a dependency gate, not proof that all production
 acceptance or human-review gates have automatically passed.
 
+## October 27 backend merges and paused handoff
+
+**Historical pause, superseded by the user-authorized November 1 continuation below.**
+
+**User decision:** pause all further Empa merge/development work so Sasha can
+work, and resume together on **Monday, 2 November 2026**. Do not automatically
+resume or publish this memory update during the pause. Recheck Sasha's changes,
+current PR heads, bases and CI before continuing; the next candidate is backend
+#205, which still needs its own review against updated master. No reminder or
+automatic restart was requested.
+
+The October 14 statement that backend #200–204 are all open is superseded:
+
+| Backend PR | State verified October 27 | Merge commit |
+| --- | --- | --- |
+| [#200](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/200) | Closed as obsolete after checking the existing splitter fix | — |
+| [#201](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/201) | Merged | `74c657bcf1ee9163012eccdb481235055bc588c7` |
+| [#202](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/202) | Merged | `c727aa9e87762c74317a54181f1123dd8b2fdc8c` |
+| [#203](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/203) | Merged | `0c6537e633dee7b5c06b7dd8b77eb7c27b0c49be` |
+| [#204](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/204) | Merged after SPM companion #41 | `c1936a20a6f514fff86692c1d4a74e7ab087e9a7` |
+
+Review found invalid PBE0 basis defaults in #203. The user approved matched
+UZH Na q9, Mg q10 and Rh q17 orbital/ADMM/potential sets, including their
+additional semicore electrons. Unsupported lanthanide defaults now give clear
+errors unless explicitly overridden with matching files. Numerical parameter
+files were preserved; CP2K provenance and licence notices were retained.
+
+#204 keeps ADMM purification `NONE` for diagonalization and `MO_DIAG` for OT,
+with explicit overrides preserved. Its overlap resolver now selects all actual
+orbital-basis files for each parent in CP2K search order, rather than blindly
+using the first configured file. See the [SPM companion record](cp2k-spm-skew-cells.md#october-27-multi-file-orbital-bases-and-merge).
+
+**Validation and test policy:** #204 passed 229 local isolated unit tests and
+the GitHub Python 3.11/3.12/3.13 matrix, coverage and pre-commit checks at
+`08a90758dfb89376f99922888930c2e77754ee9a`. The 92-case default-PBE input
+comparison also passed. The user explicitly deferred the long CP2K scientific
+examples until the stack is combined: #202 makes those examples manual
+`workflow_dispatch` jobs while units remain automatic. Do not rerun the long
+suite separately for every component, or call final scientific acceptance
+complete before the combined run. No packages or live AiiDA state were changed.
+
+**Resume constraints:** #205/#206 remain open in native stack 233; #207 is
+outside that stack and needs its own freshness check. After #204 merged,
+#205 was retargeted to master, but its head was still
+`76817faa9a817c3f23befa5d67a5b423e6eebc62`; #206 remained
+`471ba8255fc27c1d1f25865878020cbf0d97794e`. Retargeting alone is not evidence
+that parent fixes/tests reached a child tip. Review and refresh only after the
+pause. Completed #203/#204/SPM #41 worktrees and branches were cleaned up.
+Keep ELN/openBIS and their Surfaces #318/Nanoribbons #87 integrations on hold
+for Fabio; GW-reuse and general-PDOS remain deferred until next year.
+
+A separate pre-existing issue was exposed: Mg and 14 lanthanide PBE defaults
+name orbital bases absent from bundled `BASIS_MOLOPT`. This precedes the overlap
+change and already affects SCF inputs. Record it for review rather than changing
+scientific defaults during the pause; all 71 matched PBE0 defaults resolve.
+
+## October 31 dependency refresh and Monday handoff
+
+**Historical read-only audit; current merge/release state is in the November 4 handoff above.**
+
+The user reaffirmed the pause until **Monday, 2 November 2026**, leaving Sasha
+free to continue over the weekend. Only read-only repository/release inspection
+and local handoff maintenance were authorized in this pass; recheck current
+heads before resuming. No automatic restart or reminder was requested. The user
+also explicitly chose **Squash and merge** for future PR merges, including
+stacked PRs; that rule is installed locally and has a separate unpublished
+source update on `docs/squash-pr-merges`.
+
+The old open/release gates are partly superseded:
+
+- [AiiDA core v2.9.4](https://github.com/aiidateam/aiida-core/releases/tag/v2.9.4)
+  contains the upload/retrieval fixes #7730, #7731 and #7732.
+- [cp2k-input-tools 0.9.3](https://pypi.org/pypi/cp2k-input-tools/json) was
+  uploaded October 26. Its metadata requires Python >=3.10 and Pint >=0.26,<0.27
+  on Python >=3.12, versus Pint <0.25 on older Python. The release PR #140 is
+  still open, but the wheel/source release is published. Surfaces #326 and
+  Nanoribbons #85 still pin upstream source `027cc072...` and Pint >=0.24.4,<0.25;
+  consuming 0.9.3 needs a coordinated pin change and new compatibility tests.
+- aiida-cp2k #230 and #231 merged October 21 and 23. #234 was closed in favour
+  of Sasha's separate CI/runtime #238/#239 changes. PyPI still publishes 2.1.1;
+  a release containing the new parser/dependency fixes remains necessary.
+  SPM 1.6.0 likewise predates the October feature and multi-file changes.
+- Empa widgets #10/#11/#12 merged October 18; the latest GitHub release remains
+  v0.2.2. Do not confuse merged implementation with released artifacts.
+- Backend #206 was improved and squash-merged by Sasha October 30 as
+  `763616d834f9c259a127e93590904882d81632b1`. Its missing/unreadable/incomplete
+  output handling now uses a shared reader and seven test cases. The earlier
+  record that #206 is still pending is superseded.
+
+The next review starts with [Sasha's PBE0 extraction](cp2k-spm-skew-cells.md#october-31-pbe0-extraction-and-parser-follow-up),
+then the remaining #205 work, followed by refreshing the stale/conflicting #207.
+No components were modified in this read-only audit. The selected 25 Surfaces
+and three Nanoribbons PR heads have passing recorded check runs; these are not
+fresh integrated tests against a new release set. Setup #10 has passing checks,
+while Setup #8 and ALPS #11 have none. ELN/openBIS stay on hold for Fabio, whose
+openBIS #145–#150 fixes merged October 27–30 after the saved legacy snapshot.
+The final combined scientific suite and release/deployment acceptance remain.
+
+Home migration banner #251 was approved by Sasha October 30 and merged by
+Edan October 31; Sasha also merged Home control-page cleanup #275 October 30.
+These are separate from the backend/PBE0 work.
+
 ## Open Follow-Ups
+
+**Reading order:** the November 4 Empa/ORCA sections supersede completed merge, dependency and pause gates in the dated list below. ELN/openBIS, combined scientific acceptance and explicitly deferred work remain open. Other ecosystems in this list were not globally re-verified.
 
 - QE #1598 and its five companion verifier PRs are merged. The non-default
   activation guard is included; Bader/XSpec malformed-data checks and the
@@ -3267,15 +3685,10 @@ acceptance or human-review gates have automatically passed.
 - Core #7419 remains draft pending Edan's relevance decision. Preserve its
   tested copy contract and use fully isolated AiiDA state for any later work.
 
-- Investigate #7732's retry-test setup and resolve failed CI jobs before claiming
-  merge readiness; the effective-profile explanation is still a hypothesis.
-  Review/merge #7731 first, then
-  verify #7732's diff against current main. Await Ali's technical review of
-  #7730. Preserve #7726 for post-AiiDA-3.0 design work; its HPC evidence is
-  not validation of the small patches. Await Fiza's offered reproducer check
-  and review without implying implementation assignment. Recheck the dated
-  PR/CI state before any action and clean up worktrees only after verified
-  merge/closure.
+- Core #7730/#7731/#7732 are merged and released in v2.9.4; the earlier
+  CI/review gate is closed. A live upgrade and its effect on existing jobs
+  remain separate from release availability. #7726 remains a distinct design
+  proposal; do not infer its merge or test coverage from the three fixes.
 
 - Review the recovered CDXML components (EMPA widgets #10 -> #11 -> #12; Surface #326/#327)
   in their declared canonical order. Their inherited formatting and parent-test
@@ -3319,11 +3732,10 @@ acceptance or human-review gates have automatically passed.
 - aiidalab/aiidalab-qe#1581 is merged; verify whether its overlapping
   aiidalab/aiidalab-qe#1471 and aiidalab/aiidalab-qe#1484 discussions need
   closure rather than treating #1581 as pending approval.
-- Backend #216 is merged. BandUPpy #208 and unfolding-PDOS #228 are refreshed
-  and green as of October 14; complete review against their current heads.
-  Refresh only the derived alpha assembly and downstream
-  exact pins; do not target `integration/surfaces-v2.0.0a0` with
-  implementation PRs.
+- Backend #208/#228 and the modern Surface/Nanoribbons components are now
+  merged; retain the held openBIS consumers and the separate final scientific/
+  released-artifact/ALPS acceptance gates described in the November 4 section.
+
 - openBIS #128/#132/#133 conflicts and stacked refresh are completed as of
   September 26. Follow the exact heads, legacy-production safeguard and
   remaining browser/chatbot/merge gates in [ELN/openBIS](eln-openbis.md).
@@ -3343,12 +3755,10 @@ acceptance or human-review gates have automatically passed.
 - Review and merge `aiidalab-mfa-cscs#20`, then verify the first released app
   version containing the permission repair in a Kubernetes-backed instance.
 
-- `aiida-cp2k#232/#229` are merged. #234/#231/#230 are refreshed, green and
-  reviewable; #230 includes the multi-step gap correction. Await Sasha's review
-  and a release containing all three, then verify it in the EMPA dependency
-  graph and replace the old CP2K preview pin. Do not add a temporary
-  `cp2k-output-tools/develop` pin unless #231 is rejected and exact-commit
-  boundary testing is performed.
+- The CP2K release gate is satisfied by published aiida-cp2k 2.2.1 and the
+  merged backend/Surfaces/Nanoribbons dependency companions. Standard SPM still
+  needs a release containing its newer features and memory/basis fixes; do not
+  conflate released constraints with packages installed in this Docker instance.
 - Continue monitoring `cp2k-output-tools#58` for a release or maintenance
   revival, but it no longer blocks QE with `aiida-bader>=0.2.0` and will no
   longer block standard `aiida-cp2k` parsing if #231 is merged.
@@ -3374,6 +3784,9 @@ acceptance or human-review gates have automatically passed.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-11-04 (ORCA instance):** Consolidated the goal-first CAS/Dyson/Kondo and IR/Raman preview, canonical draft topology, immutable quantum worker, real GUI/numerical evidence, remaining research/publication boundaries, completed Empa merges and surviving Fabio hold. Preserved unpublished October 27/31 records and the other instance's November audit; recorded the planned third instance.
+- **2026-10-31 / 2026-10-27 (imported November 4):** Preserved the prior local dependency/parser/multi-file basis review and pause rationale; later continuation explicitly supersedes those pending-state lists.
 
 - **2026-11-04:** Audited the source container for consolidation into one surviving
   instance; separated owned feature work from review artifacts, verified remote

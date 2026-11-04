@@ -43,6 +43,30 @@ Categories are navigation aids, not ownership boundaries. A session may update
 several topics. Put the detailed fact in its primary topic and add concise
 cross-links from related topics.
 
+## Work and repository routing
+
+Use this map when a fresh instance resumes a task. These are repository and
+memory owners, not claims that every local checkout is current. The other
+instance's November 4 inventory is preserved in the platform topic; the ORCA
+instance's continuation is recorded separately there.
+
+| Work | Repositories | Memory to read |
+| --- | --- | --- |
+| QE / BandUPpy unfolding | [Empa QE postprocess](https://github.com/nanotech-empa/aiidalab-empa-qe-postprocess), [backend](https://github.com/nanotech-empa/aiida-nanotech-empa), [BandUPpy](https://github.com/band-unfolding/banduppy) | [QE/BandUPpy](topics/qe-banduppy-unfolding.md) |
+| CP2K unfolding and STM/SPM | [SPM](https://github.com/nanotech-empa/cp2k-spm-tools), backend, [Surfaces](https://github.com/nanotech-empa/aiidalab-empa-surfaces) | [Unfolding](topics/cp2k-unfolding-sparse-overlap.md), [SPM/skewed cells](topics/cp2k-spm-skew-cells.md) |
+| PythTB, MFH and Wannier | [aiidalab-tb](https://github.com/nanotech-empa/aiidalab-tb) | [Platform: PythTB](topics/aiida-aiidalab-platform.md#pythtb-tight-binding-aiidalab-app) |
+| Spin/Hubbard Hamiltonians and DMRG | [Model app](https://github.com/nanotech-empa/aiidalab-itensor-spectra), [ITensor backend](https://github.com/nanotech-empa/aiida-itensor-spin) | [ITensor/models](topics/itensor-spin-chains.md) |
+| CDXML, structure editing and cubes | [Empa widgets](https://github.com/nanotech-empa/aiidalab-widgets-empa), [widgets-base](https://github.com/aiidalab/aiidalab-widgets-base), [cubehandler](https://github.com/nanotech-empa/cubehandler) | [Platform: CDXML](topics/aiida-aiidalab-platform.md#cdxml-importer-editor-and-pr-recovery-2026-10-09), [ELN/openBIS](topics/eln-openbis.md) |
+| Surface/Nanoribbons finalization | Surfaces, [Nanoribbons](https://github.com/nanotech-empa/aiidalab-empa-nanoribbons) | [Current Empa handoff](topics/aiida-aiidalab-platform.md#november-4-empa-merge-and-release-continuation) |
+| openBIS/ELN | [openBIS](https://github.com/nanotech-empa/aiidalab-openbis), [ELN](https://github.com/aiidalab/aiidalab-eln) | [ELN/openBIS and Fabio hold](topics/eln-openbis.md#november-4-fabio-hold-and-importer-history) |
+| Deployment configuration | [Empa setup](https://github.com/nanotech-empa/aiidalab-empa-setup), [ALPS config](https://github.com/nanotech-empa/aiidalab-alps-files) | Platform and [development workflow](../references/aiida-aiidalab-workflow.md) |
+| ORCA, CASCI, Dyson/Kondo, IR/Raman and QPU/simulator energies | [ORCA app](https://github.com/nanotech-empa/aiidalab-orca), its [agent index](https://github.com/nanotech-empa/aiidalab-orca/blob/main/docs/agents/README.md), app-owned chat guides | [Current ORCA handoff](topics/aiida-aiidalab-platform.md#november-4-orca-preview-and-quantum-assisted-energy-handoff), [spin conventions](topics/spin-polarized-systems.md#november-4-dyson-populations-and-quantum-solver-spin) |
+
+The planned third instance has no verified runtime/profile/source identity yet.
+Before importing or replacing anything, compare its own versions and dirty
+sources with these dated records. A Git source handoff does not migrate AiiDA's
+database, binary repository, broker, authentication or external scratch files.
+
 ## Reading Memory Safely
 
 1. Read this index and only the topic files relevant to the task.
