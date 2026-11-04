@@ -49,7 +49,20 @@ advanced fixed-geometry route requires explicit acknowledgement and records
 unverified stationarity; there is no gradient-check option. Changing functional
 or basis excludes an incompatible optimization match. New-draft settings never
 modify the displayed stored reference. XPS is a work-in-progress placeholder;
-QPU/DMRG research and recovery jobs are outside this standard app-help route.
+Separate QPU/DMRG research and recovery jobs are outside this standard app-help route.
+
+For the quantum-assisted energy preview, read `orca.quantum-energy` when the
+installed catalog offers it; its canonical source is ORCA PR #36. Starting from
+confirmed fixed orbitals/active space, distinguish ORCA CASCI (no export), PySCF
+diagonalization of the full exported Hamiltonian (optional reference), and PySCF
+diagonalization in the QPU/simulator-selected subspace. Export does not first
+solve the full CASCI. Each export/circuit/sample/solve stage has separate
+review, submit and refresh actions; opening a workspace or saved ORCA comparison
+submits nothing. Requesting more energy levels alone can reuse the Hamiltonian
+and samples with a capable worker. Four is a default on current workers, while
+legacy Codes may retain the former limit. Inspect available-space/memory limits,
+coverage and S²; fixed M_S is not a pure-spin selection. Do not equate ideal
+simulator validation with hardware validation, tigu deployment or quantum advantage.
 
 ## Scientific guardrail
 

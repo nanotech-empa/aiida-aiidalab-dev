@@ -1,7 +1,8 @@
 # Spin-Polarized Systems
 
 - **Status:** Collinear spin validated in QE/CP2K unfolding and the audited PythTB MFH case; broader spin modes remain open
-- **Last updated:** 2026-10-18
+- **Last updated:** 2026-11-04
+- **Current verification:** 2026-11-04 for the scoped source/PR/release continuation below; numerical and browser evidence retain their own dated source and limits.
 - **Last verified:** 2026-10-18 for the frozen-geometry pentacene singlet/doublet pipeline and weighted-map checks; 2026-10-16 for the ORCA Dyson prototype conventions, local integration tests and published app heads; 2026-10-14 for the CP2K gap-parser spin channels and trajectory contract; 2026-09-30 for the PythTB app conventions and committed validation evidence; 2026-09-29 for the XPS builder regression; 2026-07-30 for the other electronic-structure paths
 - **Related topics:** [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [ITensor spin chains](itensor-spin-chains.md)
 
@@ -130,12 +131,13 @@ spin channels, not evidence that spin channels were equivalent. See
   independently.
 - Obtain automatic frontier values from the full-system OT step, even when the
   PDOS workflow also diagonalizes an isolated molecule or fragment.
-- Find the highest HOMO across both channels, then the first parsed LUMO from
-  either channel that lies above that HOMO. Use their midpoint as the automatic
-  reference.
-- A LUMO from one channel may lie below the other channel's HOMO and therefore
-  need not lie above the common reference. What must never occur is an occupied
-  frontier above the chosen reference.
+- **Corrected by the user's November 1 decision / merged Surfaces #288:** use
+  the highest HOMO and actual lowest LUMO across spins. With complete,
+  nonoverlapping frontiers use their midpoint. If they overlap, flag no positive
+  global frontier gap and use the highest HOMO. Do not skip a lower LUMO to
+  manufacture a positive gap; the former first-LUMO-above-HOMO policy is superseded.
+- Missing unoccupied states mean an unavailable gap, not a computed zero gap.
+  Keep signed frontier separation distinct from CP2K's printed channel gaps.
 - For legacy outputs without explicit unoccupied eigenvalues, warn and use the
   highest HOMO as the automatic fallback; retain a manual reference override.
 - Keep CP2K's printed gap separate from the electron-count frontier gap,
@@ -250,6 +252,39 @@ claim general variable-membership disentanglement or silently alter the library.
 - A calculation being collinear does not guarantee equal numbers of MOs in the
   two channels; array handling must not assume identical shapes.
 
+## ORCA UI follow-ups implemented, 2026-11-03
+
+The user explicitly brought both deferred UI requests forward during the
+phenalenyl exercise. [ORCA PR #32](https://github.com/nanotech-empa/aiidalab-orca/pull/32),
+head `f45c09ea39dab60e84380b177af027632ae3b27a`, removes the displayed automatic-
+multiplicity checkbox. The multiplicity is always editable; initial defaults
+use the lowest allowed value, explicit/copied choices survive edits, and help
+lists allowed values bounded by electron count (two electrons: 1 and 3 only).
+Parity/capacity checks and the distinction from physical ground-state spin remain.
+Minimal nonvisual default bookkeeping retains the existing assistant snapshot API.
+Geometry/SCF and CASCI memory controls now display GiB, preserving saved integer
+MiB backend budgets: 2048 MiB appears as 2 GiB. Other prototype resource controls
+were not migrated in this change.
+
+The same live activation brings in the existing peak finder from
+[ORCA PR #28](https://github.com/nanotech-empa/aiidalab-orca/pull/28), head
+`becaedb0a89ae274578c571582c2ea72bca03c65`. Editable prominence/height defaults
+are 5%/30%; selected sampled energies are retained exactly for map review.
+Spin options now use physical labels, with spin averaged/unpolarized the default.
+Gonçalo's current neutral/negative-charge notebooks on tigu were re-read: their
+spectra use population × spin factor × Dyson strength, while maps omit the extra
+strength because it is already in the unnormalized orbital. The separate A2
+numerical comparison remains postponed. The broader PR #28 mixture/complete-map
+rollout is separate from this narrow live peak-finder activation.
+
+Validation: 69 focused checks for #32, 45 for the spectrum changes, and 114 in the
+combined preview; both PR CI runs pass. Read-only installed-runtime widget checks
+confirm spin help, unit conversions, assistant snapshots and a saved 16-transition
+Dyson spectrum with two detected maxima. No scientific jobs were submitted,
+workers restarted or existing scientific nodes changed; live AiiDA configuration
+checksum is unchanged. Both PRs remain drafts, not merged; browser interaction
+and scientific submissions remain for the user's manual review.
+
 ## Open Follow-Ups
 
 - PythTB: resolve third-shell membership and explicit X-G-X path semantics;
@@ -257,13 +292,62 @@ claim general variable-membership disentanglement or silently alter the library.
   obtain digital reference data before claiming reproduction of the colleague.
 
 - Validate QE noncollinear and SOC workflows before adding UI claims.
-- Define pristine-reference charge and magnetic-state controls for defect
-  unfolding.
+- Pristine-reference magnetism is now explicit in merged backend #208 / QE
+  postprocess #5; broader noncollinear/SOC reference support remains unvalidated.
 - Extend production tests for spin-polarized skew-cell STM and mixed tips.
 - Add focused regression tests for unequal up/down MO counts and projection
   serialization.
 
+## November 4: Dyson populations and quantum solver spin
+
+The November 3 UI record above is a dated narrow activation. #28 has since
+advanced to `fe98678c87bf89f3913352e8d510245dd181e00c`; the user manually exercised
+phenalenyl CAS/Dyson peak maps and Kondo maps. Its complete-mixture component
+remains draft, and the separate quantitative A2 comparison remains postponed.
+Gonçalo confirmed that an earlier reference calculation applied Dyson strength
+one extra time; agreement about this convention does not establish a new
+numerical comparison or attribute Kondo calculations to him.
+
+Use one notation: raw Dyson orbital D_t, component strength
+`Z_t = integral |D_t(r)|² dr`, initial-state population p_i and spin-multiplet
+factor F_t. Spectra sum `p_i F_t Z_t L(omega-omega_t)`; maps sum
+`p_i F_t L(omega-omega_t) |P[D_t](r)|²`, where P is amplitude propagation.
+Never multiply the latter by Z again. Initial populations (e.g. explicit 50/50)
+are user assumptions, not values inferred from charge or Dyson norms. Preserve
+actual transition energies; equal populations do not imply equal state energies.
+Only computed transitions enter the complete sum, including Lorentzian tails;
+different final-state amplitudes are combined incoherently.
+
+Defaults agreed with Gonçalo's notebook: Lorentzian HWHM 0.1 eV, source plane
+1.5 Å above atomic centre of mass, observation heights 6/8 Å, kappa=1.15 Å^-1,
+zero padding and spin-averaged/unpolarized conversion. The editable plane
+controls and saved settings take precedence over an initial default. Shared
+absolute figure intensity remains the default; optional per-panel normalization
+is display-only. Peak detection uses `scipy.signal.find_peaks`, exposed minimum
+prominence 5% and height 30% of the visible total maximum. Preparing a peak
+selects every required cube, preserves the exact sampled energy, navigates to
+review and submits nothing. Kondo remains one initial multiplet with independent
+normalized channel maps, not a population-weighted Dyson spectral mixture.
+
+For [ORCA #36](https://github.com/nanotech-empa/aiidalab-orca/pull/36), charge and
+minimum multiplicity specify electron counts and M_S, not a unique total spin.
+Full and projected PySCF roots may include higher S; inspect S² and convergence.
+The four-root and empty-spin restrictions were implementation limits, superseded
+by resource-bounded roots and a selected Slater–Condon path for fully polarized
+sectors. Tests compare both spin directions, vacuum, one electron and selected
+matrix elements against independent full-CI contractions. The phenalenyl 12-root
+check includes doublets and quartets and matches the full reference within
+6e-14 Ha. The 299-app/28-worker CI and active immutable Code are recorded in the
+[ORCA handoff](aiida-aiidalab-platform.md#november-4-orca-preview-and-quantum-assisted-energy-handoff).
+These tests do not certify an incomplete projected space as full-CAS converged.
+
 ## Update History
+
+- **2026-11-04:** Recorded agreed population/strength conventions, complete peak-map sums and the fixed-M_S/resource-bounded quantum solver; superseded the older overlap-reference and four-root restrictions.
+
+- **2026-11-03:** Implemented and activated the two previously deferred ORCA UI
+  requests after explicit user approval, and activated the agreed Dyson peak finder;
+  recorded canonical draft PRs, unit/spin semantics and focused validation.
 
 - **2026-10-18:** Cross-linked optimized pentacene results and independent
   analysis navigation. The existing spin conventions are unchanged; broader

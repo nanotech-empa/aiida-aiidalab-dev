@@ -1,7 +1,8 @@
 # QE and BandUPpy Unfolding
 
 - **Status:** AQE 5 base merged; BandUPpy #208 needs refresh/conflict and coverage resolution. App-level AQE 5 unfolding and production scaling remain open.
-- **Last updated:** 2026-10-12
+- **Last updated:** 2026-11-04
+- **Current verification:** 2026-11-04 for the scoped source/PR/release continuation below; numerical and browser evidence retain their own dated source and limits.
 - **Last verified:** 2026-10-12 for #216 merge and #208 current head/base/conflict/CI; September 23 implementation and scientific evidence retains its dated scope.
 - **Related topics:** [platform](aiida-aiidalab-platform.md), [spin systems](spin-polarized-systems.md)
 
@@ -218,7 +219,28 @@ calculation or release was performed by that audit.
 - Update `aiidalab-empa-setup` and `aiidalab-alps-files` when Daint
   installation is made production-standard.
 
+## November 4: merged Empa post-processing route
+
+Backend #208/#228 and Empa QE post-processing #2/#3/#5 are merged. This is
+`nanotech-empa/aiidalab-empa-qe-postprocess`, a separate app connected to QE,
+not permission to alter Edan's main `aiidalab-qe` repository. Packaging and SVG
+export are included. For a spin-polarized source, primitive-reference bands
+require an explicit magnetic choice: confirmed nonmagnetic or specified
+collinear primitive-cell moments/total magnetization. Do not silently use a
+nonmagnetic reference or copy the defective supercell's charge/total moment.
+Folded calculations retain source spin settings; noncollinear/SOC reference
+support is not claimed. The selected primitive cell must admit its magnetic order.
+
+The other Docker instance's saved BandUPpy patch is a preservation artifact on
+an older implementation, not automatically a missing upstream change. Compare
+current API/heads before porting it. Preserve its dated numerical evidence and
+use the [cross-instance routing map](../README.md#work-and-repository-routing).
+No new QE submission or final production deployment was performed by this
+memory update.
+
 ## Update History
+
+- **2026-11-04:** Superseded the pending backend/app gates with merged explicit-reference-magnetism, packaging and SVG components; retained instance/API and scientific validation boundaries.
 
 - **2026-10-12:** Superseded the pending AQE5 #216 gate with its verified merge;
   recorded #208's master base, unchanged head, conflicts and coverage failures.

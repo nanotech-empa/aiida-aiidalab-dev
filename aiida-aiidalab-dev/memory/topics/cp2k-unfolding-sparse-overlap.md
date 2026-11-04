@@ -1,7 +1,9 @@
 # CP2K Unfolding and Sparse Overlap
 
-- **Status:** Sparse overlap, backend #199 and all four unfolding tools PRs are merged. Current backend/Surfaces components and SPM threshold #36 await review/release; preview pins are refreshed, with no production deployment implied.
-- **Last updated:** 2026-10-14
+- **Status:** Unfolding and shared DFT components are merged; source-pinned SPM deployment, official feature release and combined scientific/ALPS acceptance remain distinct.
+- **Last updated:** 2026-11-04
+- **Current verification:** 2026-11-04 for the scoped source/PR/release continuation below; numerical and browser evidence retain their own dated source and limits.
+- **October 31 verification:** read-only release/PR/branch inspection and current continuation plan; no new runtime installation, numerical tests or deployment.
 - **October 14 verification:** geometry/core/CLI/frontends merged, Surfaces #284 and ALPS #11 refreshed/green or locally validated, and exact current preview pins. October 13 native graphene validation retains its exact assembled source.
 - **Last verified:** 2026-10-14 for current PR/release/preview state; 2026-10-12 for the #199 merge, tools #24 review gate and backend #228 CI; October 11 audit checked all four tools PRs. September 26 numerical results and older real CP2K/Daint tests retain their original dates.
 - **Related topics:** [platform](aiida-aiidalab-platform.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md)
@@ -437,7 +439,69 @@ acceptance. Preserve explicit basis/MPI/path contracts and old immutable
 alpha tags. The [platform record](aiida-aiidalab-platform.md#october-14-empa-merge-preparation-and-legacy-versions)
 owns exact common dependency pins, legacy releases and the complete merge plan.
 
+## October 27 pause and next component
+
+Backend #204 and its SPM-tools #41 companion are merged; see the
+[platform handoff](aiida-aiidalab-platform.md#october-27-backend-merges-and-paused-handoff).
+The next candidate is backend #205 (flexible DFT settings/MPI unfolding), which
+still requires review against updated master and verification of parent-test
+propagation. The user paused further work so Sasha can work, with continuation
+planned for Monday, 2 November 2026. Do not refresh components, change pins,
+submit calculations or resume merges automatically during this pause. The long
+scientific suite is deferred to the combined stack.
+
+## October 31 next review after the pause
+
+The next step is to review Sasha's extracted PBE0 branch before reducing and
+refreshing #205. See the [PBE0 source comparison](cp2k-spm-skew-cells.md#october-31-pbe0-extraction-and-parser-follow-up)
+and [release handoff](aiida-aiidalab-platform.md#october-31-dependency-refresh-and-monday-handoff).
+#205 remains at `7d6e6be78f657590e28490f76e4a27d592acdf07`; its October 27 CI
+has two failed filename-quoting assertions (`"t_c_g.dat"` versus `t_c_g.dat`),
+with 228 other unit cases passing on Python 3.12. Its post-processing helper
+still assumes the first configured basis file is primary, so recheck it against
+the multi-file contract from merged #204/SPM #41.
+
+#207 remains at `7a1127d149cbf7d7f3bb998a32e6818e6eebb753`, is retargeted to
+master after #206 merged, conflicts and includes old parent changes in a
+23-file diff. Refresh it to the intended focused Lowdin output change while
+preserving current defaults/tests. Do not treat historical green checks as
+validation against today's master. No code, pins or processes were changed;
+work remains paused until the planned November 2 continuation, and the long
+scientific suite is deferred until the stack is combined.
+
+## November 4: merged workflow and explicit preparation
+
+The October pause/conflict lists are historical. Backend #205/#207/#228 and
+Surfaces #284–#287 are merged. #205 requires explicit primitive-basis atom
+indices before submitting the SCF/unfolding workflow. The form may compute a
+suggestion only when the atoms field is empty and the user presses **Check
+primitive cell**; expensive basis discovery must not run silently on loading.
+Serial post-processing remains the default; explicit Code/options MPI policy
+controls the launcher, not simply requesting more CPU cores. Empty band paths
+use the validated lattice-dependent backend default rather than forcing G-K-M-G.
+
+SPM #41/#42 and backend #204/#205 now carry ordered multi-file orbital bases
+through overlap, STM, HRSTM and orbital-image requests. An ADMM file appearing
+first is not mistaken for the orbital basis. Quoted Coulomb-data filenames and
+optional SCF overrides remain supported after Sasha's PBE0 extraction #234.
+The relevant later unit evidence is 287 backend tests for #205 and 211 SPM
+checks for #42; these do not replace the deferred combined scientific suite.
+
+Shared DFT cell preparation is now explicit and reversible through backend
+#236 / Surfaces #330, with backend guards instead of silent resizing. It is
+independent of the unfolding algorithm and of dedicated GW methods. Current
+release/deployment boundaries and held ELN consumers are in the
+[November platform handoff](aiida-aiidalab-platform.md#november-4-empa-merge-and-release-continuation).
+Official SPM v1.6.0 still predates the feature bundle; no new unfolding
+scientific calculation or ALPS acceptance was performed by this memory update.
+
 ## Update History
+
+- **2026-11-04:** Imported the unpublished October continuation, then superseded its pending state with merged explicit-basis/MPI/multi-file/form contracts; retained separate numerical and deployment gates.
+
+- **2026-10-31:** Recorded the PBE0-first review sequence, exact #205 unit failures/basis routing concern and #207 conflicts; kept the Monday pause and combined-suite deferral.
+
+- **2026-10-27:** Cross-linked the paused handoff and the still-unreviewed #205 continuation; no new unfolding validation or deployment.
 
 - **2026-10-14:** Superseded the open tools and #228 CI-failure gates with
   verified merges/green heads; imported physical graphene/equivalent-cell

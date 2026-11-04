@@ -66,12 +66,52 @@ Push still requires the user's publication authorization.
 - Do not include `codex` anywhere in a branch name, regardless of capitalization. Avoid other tool-centered branch names such as `agent/...`.
 - Do not mix unrelated fixes just because they were discovered in the same debugging session.
 
-## Merge Method
+## Merging PRs
 
-The user's default is **squash and merge** for authorized GitHub PR merges,
-unless they explicitly request another method. Select it explicitly, for
-example `gh pr merge --squash --match-head-commit <verified-head-sha>`; do not
-rely on repository defaults. This preference does not itself authorize a merge.
+Use **Squash and merge** for PRs merged for this user unless they explicitly
+request another method. This also applies to native stacked PRs.
+
+- Set `merge_method: "squash"` explicitly in GitHub tools/API requests rather
+  than relying on defaults. If the current tool or repository cannot squash,
+  report the constraint before merging; do not silently use merge or rebase.
+- Retain legitimate `Co-authored-by` credits in the squash commit. Keep Codex
+  acknowledgement in the accompanying PR text, following the commit guidance.
+- A squash commit has a different identity from the PR head. Verify preservation
+  using the merged diff and target-branch content; ancestry alone cannot prove
+  whether squashed changes were incorporated.
+
+## Review-branch cleanup
+
+Squashing at final PR merge and cleaning the open review branch are separate
+tasks. Before requesting review, inspect the commit list and authoritative diff
+against the current intended base. Consolidate fixups and repeated dependency-pin
+updates into a small set of logical feature commits; use one focused commit when
+the maintainer requests it. Batch parent refreshes instead of pushing repeated
+waves of merge commits through every descendant.
+
+After a parent is squash-merged, rebase the remaining feature changes onto the
+new target branch. Git ancestry alone can make already merged parent work appear
+unmerged: compare the actual code and tests. Remove inherited changes from the
+feature diff while preserving legitimate feature fixes and current target-branch
+behavior. Do not replace current notebooks or dependency metadata with an older
+feature snapshot merely to obtain a one-commit history.
+
+For an authorized rewrite of an open PR branch:
+
+1. Record the exact remote head and preserve it in a backup ref before rebuilding
+   or rebasing. Keep the existing PR and its discussion.
+2. Review the focused final diff, retain feature regressions, and verify that
+   unrelated scientific inputs/algorithms and current base fixes are unchanged.
+3. Publish to that same feature branch with `--force-with-lease` tied to the
+   recorded head. If another writer has advanced it, stop and reconcile; never
+   replace an unexpected head or use an unconditional force push.
+4. Verify the remote head, commit count, changed files and PR base/body after
+   publishing. Refresh only consumers of changed commit IDs; do not create another
+   propagation wave merely to distribute the cleanup.
+
+Do not rewrite `main`, `master` or immutable release tags to tidy historical
+merges. A hold on merging an integration does not prevent authorized review-branch
+cleanup; keep the hold explicit in the PR and do not merge it as part of cleanup.
 
 ## Post-Merge Cleanup
 
@@ -128,9 +168,11 @@ ambiguous, stop before editing and resolve the topology with the user.
 
 When consolidating a stacked feature line with current default-branch and
 packaging/runtime work, name the authoritative source for each behavior before
-resolving conflicts. Preserve merge parents when review history matters, add
-focused regressions for manual conflict resolutions, and compare critical
-source-of-truth files directly against their authoritative head. A green merge
+resolving conflicts. Preserve audit history in backup refs. Keep merge parents
+when intentionally inspecting an integration assembly; this is not a reason to
+accumulate merge commits in a feature PR. Add focused regressions for manual
+conflict resolutions, and compare critical source-of-truth files directly against
+their authoritative head. A green merge
 with no conflicts is not evidence that the intended implementation survived.
 Keep the original PRs available until the consolidated diff and live behavior
 are reviewed.
