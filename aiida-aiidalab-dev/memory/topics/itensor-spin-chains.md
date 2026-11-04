@@ -1,7 +1,8 @@
 # ITensor Spin Chains, Model Hamiltonians and Adaptive Spectra
 
 - **Status:** L50 BLAS8 continuation completed successfully with all results retrieved; L101 remains explicitly terminated; integrated spin-graph/Hubbard ED/DMRG work and BLAS source are pushed on separate unmerged feature branches, pending scientific review and an integration decision
-- **Last updated:** 2026-10-30
+- **Last updated:** 2026-11-04
+- **Handoff verification:** 2026-11-04 for published branch heads, November 2 squash merges and migration boundaries; no scientific calculation was rerun.
 - **Last verified:** 2026-10-30 for L50 completion, retrieved files, Recovered history state, intentionally paused predecessors, installed runtime versions and exact GitHub branch heads; October 23 for independent Hubbard ED/DMRG and browser validation; October 26 for selective parent recovery and history regression tests. Earlier benchmarks retain their dated scope.
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md), [spin-polarized systems](spin-polarized-systems.md)
 
@@ -304,6 +305,57 @@ to 536.472 (paper order) and 456.977 (heuristic proposal); conservative tensor
 estimates at default cap 128 were about 867/545/525 MiB. These are heuristic/
 storage estimates, not measured speedups or converged entanglement comparisons.
 A matched, converged 26-site comparison remains open.
+
+## Canonical notebook fix and consolidation handoff (November 1–4, 2026)
+
+The completed L50 viewer exposed the same nested-output scrollbar previously
+fixed only in the simulation editor. The fix now applies the shared front-end
+full-page style to submission, search, restart and results widgets, removes
+result-table/JSON height limits, and sets consistent no-scroll metadata in the
+canonical tracked entry notebooks. Generated numbered notebooks were left
+outside source changes. Thirty-one affected tests, changed-file Ruff and
+app-discovery checks passed. Browser validation loaded the recovered L50 from
+the tracked results entry point in Classic Notebook and JupyterLab, including
+selected-site plots, diagnostics, expanded inputs and heatmap transitions;
+submission, history and restart entry points also expanded without submission.
+
+[App PR 2](https://github.com/nanotech-empa/aiidalab-itensor-spectra/pull/2)
+was explicitly **squash-merged on November 2** into
+`feature/general-spin-graph-ui` as
+`d4f189f4ad9f9496758bfda8a4806716441e48c2`. Its tree exactly matches the tested
+head `c10fae875918614259b00ab92e5da87d4b1c1e77`; the canonical checkout is
+synchronized and the merged task branch was deleted locally and remotely.
+This supersedes the October 30 frontend head below. It does **not** merge the
+model-Hamiltonian feature branch into main or combine the parallel graph and
+BLAS backend branches.
+
+[Skill PR 61](https://github.com/nanotech-empa/aiida-aiidalab-dev/pull/61)
+was squash-merged into main as
+`bca10993e77fac7847ac3a88a6ac27533ce163cf`. The rule explicitly makes canonical
+Git-tracked notebooks/imported modules the development targets and requires
+page-flow layouts across app entry points, while allowing scrolling inside
+actual input controls. All 25 packaged development-skill files matched the
+merged source. The remaining local task branch was removed after the user
+explicitly confirmed that old merged branches should be deleted.
+
+On November 4, fresh remote inspection reconfirmed the frontend feature head
+above and backend heads `f937824` (general spin graph), `c269a15` (BLAS L50),
+`6d9867d` (kernel benchmark) and `8642051` (segment recovery). These sources
+are preserved on GitHub; production model adapters, modern-runtime
+qualification, backend integration, DMRG spectra and convergence of the
+26-orbital Hubbard paper benchmark remain open. The 47 meV paper gap is still
+not reproduced by the unconverged bounded pilot. The local Julia model runtime
+is rebuilt from `f937824` using the app's committed runtime exporter and the
+checksum manifest, independently of the AiiDA BLAS backend.
+
+The user intends to consolidate two Docker development instances into one
+finalization workspace. The source-instance handoff includes hash-verified
+L50 spectrum/report/timing text files and small validation/runtime manifests.
+It is not an AiiDA provenance/database backup. Preserve the profile database
+and repository separately before deleting data volumes, and never revive the
+superseded paused L50 chain or terminated L101 merely to reconstruct an app.
+The broader repository audit is recorded in
+[the platform consolidation record](aiida-aiidalab-platform.md#two-instance-consolidation-audit-november-4-2026).
 
 ## Publication audit and merge boundaries (October 30)
 
@@ -1151,6 +1203,9 @@ special-casing one benchmark.
 
 ## Update History
 
+- **2026-11-04:** Recorded the canonical full-page results fix, verified app/skill
+  squash merges and task-branch cleanup, rechecked published spin/Hubbard heads,
+  and prepared the one-instance consolidation boundary and L50 data handoff.
 - **2026-10-30:** Verified L50 completion/results and Recovered display; retained
   all intentionally paused predecessors; recorded the targeted parent recovery
   with unproven broker-loss cause, spin/Hubbard integration and its independent
