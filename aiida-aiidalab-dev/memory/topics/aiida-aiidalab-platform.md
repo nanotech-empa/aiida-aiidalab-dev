@@ -1,7 +1,8 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-10-30
+- **Last updated:** 2026-11-04
+- **Consolidation verification:** 2026-11-04 for source-instance repository/publication inventory, source preservation and the one-workspace handoff; earlier scientific tests retain their dated scope.
 - **ITensor verification:** 2026-10-30 for completed L50 results, Recovered app history, intentionally paused superseded processes and exact feature-branch publication; October 23 for integrated spin/Hubbard ED/DMRG validation. Detailed scientific evidence and remaining limitations are in [the ITensor topic](itensor-spin-chains.md#l50-completion-and-blas-continuation-october-1630-2026).
 - **ORCA verification:** 2026-10-18 for the optimized pentacene geometry/CASCI/Dyson/maps benchmark, corrected local MPI, real H2CO/CO IR/Raman calculations, independent results navigation, 193 passing app tests and browser checks. Publication matching, broader spin-sector/convergence testing and tigu deployment remain open. The October 16 stack below is historical; see the October 18 continuation and merge record for current Git state.
 - **EMPA release verification:** 2026-10-14 for 39 selected component PRs, canonical/preview heads, CP2K #230 correction and CI, legacy tag identities, and installed runtime metadata. October 13 numerical validation retains its exact source and limits in the CP2K topics. No production deployment or new release/tag was performed by this memory update.
@@ -14,6 +15,87 @@
 - **QE review verification:** 2026-10-12 for merged QE #1598 and companion verifiers, XSpec v0.4.1, deferred UI issues and core #7419 draft state. Local QE tests apply to `babda77`, not the later merged head; no deployment or live process repair was performed by this memory update.
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 - **Upload/retrieval verification:** 2026-10-12 for aiida-core #7726/#7730/#7731/#7732 heads, draft/review state, CI and the Fiza/Edan discussion on #7729; October 11 branch-update and CI-investigation evidence is recorded below. Implementation and local test evidence retain their original scope and limits.
+
+## Two-instance consolidation audit (November 4, 2026)
+
+**User objective:** continue finalization of work from two Docker instances in
+one surviving development instance. The priorities are QE/BandUPpy unfolding,
+CP2K unfolding/SPM, PythTB, spin/Hubbard model Hamiltonians, Surface/Nanoribbons,
+shared CDXML/cube widgets, and openBIS/ELN integration. The muon-app change in
+this container is review/test material, not an app project owned by the user.
+A source-instance inventory is not an audit of the second instance; compare
+both before choosing final maintained heads or importing runtime state.
+
+The read-only source audit found **93 checkout/worktree paths**, **44 Git
+object stores**, **205 local branches** and **43 distinct GitHub repository
+URLs including forks**. All 44 configured-store fetches and all 44 distinct
+remote-URL branch-head queries succeeded. Many installed checkouts lag newer
+remote heads. Neither a clean tree nor a source push means the complete
+container is current or safely backed up.
+
+Four central new repositories and their verified creation dates are
+[aiida-aiidalab-dev](https://github.com/nanotech-empa/aiida-aiidalab-dev)
+(July 14), [aiida-itensor-spin](https://github.com/nanotech-empa/aiida-itensor-spin)
+(August 15), [aiidalab-itensor-spectra](https://github.com/nanotech-empa/aiidalab-itensor-spectra)
+(September 18), and [aiidalab-tb](https://github.com/nanotech-empa/aiidalab-tb)
+(September 30), all 2026. Other principal repositories are existing projects
+that received feature work, not necessarily repositories created here:
+
+- QE unfolding: `nanotech-empa/aiidalab-empa-qe-postprocess`,
+  `nanotech-empa/aiida-nanotech-empa`, and `band-unfolding/banduppy`.
+- CP2K unfolding/SPM and its app: `nanotech-empa/cp2k-spm-tools`,
+  `nanotech-empa/aiida-nanotech-empa`, and
+  `nanotech-empa/aiidalab-empa-surfaces`.
+- Shared structures/CDXML and consumers: `nanotech-empa/aiidalab-widgets-empa`,
+  `nanotech-empa/aiidalab-empa-nanoribbons`, Surface, openBIS and ELN;
+  `nanotech-empa/cubehandler` supplies shared cube processing/rendering.
+- openBIS/ELN: `nanotech-empa/aiidalab-openbis` and `aiidalab/aiidalab-eln`.
+- Deployment configuration: `nanotech-empa/aiidalab-alps-files` and
+  `nanotech-empa/aiidalab-empa-setup`.
+
+PythTB main was clean and matched GitHub at
+`9cf3e4c106885e07e7f63277643017736edd215b`. Spin/Hubbard maintained heads,
+source isolation and limits are in the
+[November ITensor handoff](itensor-spin-chains.md#canonical-notebook-fix-and-consolidation-handoff-november-14-2026).
+The QE unfolding SVG branch had already merged through
+[postprocess PR 3](https://github.com/nanotech-empa/aiidalab-empa-qe-postprocess/pull/3)
+on November 1; the locally retained branch is an older snapshot. Likewise
+[SPM PR 23](https://github.com/nanotech-empa/cp2k-spm-tools/pull/23) is merged.
+Deleted/squashed branch ancestry must not be mistaken for unfinished features.
+
+Actual local source differences were a one-line `SBZ_kpts_list is None`
+BandUPpy fix in the older installed source and a 37-line muon parent-submission
+regression test. Current upstream BandUPpy has substantially refactored this
+code, so preserve the patch as evidence and test the relevant current API;
+do not blindly port it or upgrade the old integration. Four old Surface/QE
+stashes were preserved; 36 local branch snapshots were not reachable from
+currently advertised GitHub branch tips. Some are already merged, squashed or superseded;
+this is a preservation/review set, not 36 claims of unpublished features.
+Thirteen compact verified Git bundles plus six source/stash patches were
+written into the source-instance handoff. Incremental bundles record their
+prerequisite commits and require the corresponding remote base history before
+restoration. No old scientific patch was automatically published or applied.
+Generated numbered notebooks and output-only preview changes are excluded;
+the two L101 working launchers exactly match their already committed archives.
+
+The surviving workspace should start from current remote maintained branches
+and component PR topology, then compare exact heads and residual changes from
+both instances. In particular, do not apply retired assembly branches over
+canonical components, discard unique destination work, or import an older
+AiiDA configuration into a newer runtime. Scientific release, benchmark,
+publication and deployment acceptance remain distinct gates. The user
+reaffirmed squash merging and deletion of verified merged task branches.
+
+The source runtime still has Python 3.12.11, AiiDA 2.8.0, AiiDAlab 26.5.2 and
+ipywidgets 8.1.8; this is the historical L50 compatibility instance, not the
+modern-platform target. `/home/jovyan` is backed by Docker named volume
+`aiidalab_dev_home`; deleting a container and deleting its persistent volume
+are different actions. The AiiDA repository alone occupies approximately
+8.5 GiB and is not preserved by Git. The PostgreSQL profile/database and binary
+repository require an independent verified migration/backup. Saved L50 text
+results in the handoff do not preserve full provenance. ORCA is represented in
+shared memory, but its app source checkout was not present in this source
+inventory; recover/check that work in the other instance.
 
 ## ITensor instance and recovery history (October 30, 2026)
 
@@ -3293,6 +3375,10 @@ acceptance or human-review gates have automatically passed.
 
 ## Update History
 
+- **2026-11-04:** Audited the source container for consolidation into one surviving
+  instance; separated owned feature work from review artifacts, verified remote
+  publication and remaining local changes, preserved source histories/patches,
+  and recorded the independent AiiDA data-migration boundary.
 - **2026-10-30:** Imported the separately verified ITensor runtime/compatibility
   window, completed L50 and selective-recovery evidence, read-only unfinished
   process audit and provenance-preserving history behavior; cross-linked the
