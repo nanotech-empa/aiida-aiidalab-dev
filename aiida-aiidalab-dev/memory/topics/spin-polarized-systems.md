@@ -1,7 +1,7 @@
 # Spin-Polarized Systems
 
 - **Status:** Collinear spin validated in QE/CP2K unfolding and the audited PythTB MFH case; broader spin modes remain open
-- **Last updated:** 2026-11-04
+- **Last updated:** 2026-11-06
 - **Current verification:** 2026-11-04 for the scoped source/PR/release continuation below; numerical and browser evidence retain their own dated source and limits.
 - **Last verified:** 2026-10-18 for the frozen-geometry pentacene singlet/doublet pipeline and weighted-map checks; 2026-10-16 for the ORCA Dyson prototype conventions, local integration tests and published app heads; 2026-10-14 for the CP2K gap-parser spin channels and trajectory contract; 2026-09-30 for the PythTB app conventions and committed validation evidence; 2026-09-29 for the XPS builder regression; 2026-07-30 for the other electronic-structure paths
 - **Related topics:** [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [ITensor spin chains](itensor-spin-chains.md)
@@ -104,6 +104,36 @@ injecting `starting_magnetization`. Its isolated builder regression passes on
 Core 2.8/AQE 5.0 and Core 2.9.2/AQE 5.1. The completed full QE-app XPS smoke
 test on 2026-09-29 was nonmagnetic; it validates host/app plumbing and must not
 be cited as a spin-polarized XPS calculation.
+
+## CoPc XPS historical spin conventions, October 25
+
+**Recovered November 6 from an unpublished October 25 handoff.** These are the
+conventions/limitations recorded for that calculation, not a current validation
+of the later core-relaxation experiments. Process identities and resource scope
+are in [the recovered platform handoff](aiida-aiidalab-platform.md#copc-xps-historical-handoff-recovered-november-6).
+
+The completed magnetic QE host used `nspin=2`, fixed occupations and
+`tot_magnetization=1`, without injecting `starting_magnetization`. Core-hole
+pseudopotentials plus charge +1 preserve the explicit valence-electron count;
+this is not ORCA's all-electron alpha/beta removal spin branching. Its scalar-
+relativistic Co line does not resolve the corresponding SOC multiplets.
+
+Retain app-calibrated and uncalibrated binding energies separately. The dated
+carbon setup used a 339.79 eV atomic correction including a -6.2 eV empirical
+shift; removing that empirical shift adds 6.2 eV. This is a saved-setup convention,
+not a universal correction or an experimental Au(111) energy-reference choice.
+Use a consistent site reference within each method for chemical shifts.
+
+The then-accepted ORCA C1 branches were broken-symmetry alpha removal and
+high-spin triplet beta removal. A Yamaguchi singlet estimate is an energy
+projection, not a spin-pure wavefunction or validated spectral intensity; the
+failed C14 pilot supplied no accepted binding energy. The Co model then used
+RAS-CI(16,10), 376 triplets and 316 singlets, SOMF SOC and a bound 1s-to-2p
+core-transition intensity approximation, not continuum photoionization. It was
+conditional on the chosen neutral doublet reference: its small valence
+SA-CASSCF(9,6) placed a quartet 0.4891 eV lower. Do not turn that model into a
+claim that the doublet is the established multireference ground state, or use
+its old absolute core energies as an improved relaxed-core prediction.
 
 ## CP2K Sparse Unfolding
 
@@ -342,6 +372,10 @@ check includes doublets and quartets and matches the full reference within
 These tests do not certify an incomplete projected space as full-CAS converged.
 
 ## Update History
+
+- **2026-11-06:** Recovered the missing historical October 25 CoPc QE/ORCA
+  spin and calibration handoff. Kept its date/model limits separate from
+  current core-relaxation research; no new numerical validation was performed.
 
 - **2026-11-04:** Recorded agreed population/strength conventions, complete peak-map sums and the fixed-M_S/resource-bounded quantum solver; superseded the older overlap-reference and four-root restrictions.
 

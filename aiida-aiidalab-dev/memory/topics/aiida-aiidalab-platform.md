@@ -1,7 +1,8 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-11-04
+- **Last updated:** 2026-11-06
+- **ORCA/export verification:** 2026-11-06 for PDOS/export PR heads, installed source, canonical app review and memory synchronization; earlier scientific evidence retains its date and scope. Historical October 25 XPS notes were recovered without checking current jobs.
 - **Consolidation verification:** 2026-11-04 for source-instance repository/publication inventory, source preservation and the one-workspace handoff; earlier scientific tests retain their dated scope.
 - **ITensor verification:** 2026-10-30 for completed L50 results, Recovered app history, intentionally paused superseded processes and exact feature-branch publication; October 23 for integrated spin/Hubbard ED/DMRG validation. Detailed scientific evidence and remaining limitations are in [the ITensor topic](itensor-spin-chains.md#l50-completion-and-blas-continuation-october-1630-2026).
 - **ORCA/current Empa verification:** 2026-11-04 for current PR/release state, active preview/worker, agent discovery, 299 app + 28 worker CI checks and the CH2/phenalenyl exercises below. Older prototype/release lists are historical; see the November 4 handoff.
@@ -16,6 +17,110 @@
 - **QE review verification:** 2026-10-12 for merged QE #1598 and companion verifiers, XSpec v0.4.1, deferred UI issues and core #7419 draft state. Local QE tests apply to `babda77`, not the later merged head; no deployment or live process repair was performed by this memory update.
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 - **Upload/retrieval verification:** 2026-10-12 for aiida-core #7726/#7730/#7731/#7732 heads, draft/review state, CI and the Fiza/Edan discussion on #7729; October 11 branch-update and CI-investigation evidence is recorded below. Implementation and local test evidence retain their original scope and limits.
+
+## November 6: ORCA PDOS and shared openBIS export
+
+**Verified November 6, 2026.** This adds to the
+[November 4 ORCA/quantum handoff](#november-4-orca-preview-and-quantum-assisted-energy-handoff),
+which still owns the earlier component topology and research limits. No ORCA
+or openBIS PR was merged, and no release or schema migration was performed.
+
+| Component | Canonical PR / branch | Verified head and base |
+| --- | --- | --- |
+| PDOS and linked structure inspection | [ORCA #37](https://github.com/nanotech-empa/aiidalab-orca/pull/37), `feature/orbital-character-pdos` | `dc3565419c30cc86d9927753422a395fafbe6adc`, based on `feature/cas-energy-workflow` (#36) |
+| ORCA export workspace | [ORCA #38](https://github.com/nanotech-empa/aiidalab-orca/pull/38), `feature/openbis-export` | `3de76cadf6bce05a304d56546e96df85013b53b5`, based on #37 |
+| Shared exporter and ORCA adapters | [openBIS #153](https://github.com/nanotech-empa/aiidalab-openbis/pull/153), `feature/orca-simulation-export` | `8f67e5a84be075b39458c0b9dddb575ec4a4fd4d`, based on `feature/product-cxsmiles` (#133) |
+
+All three are open drafts. Implement in these canonical components, preserving
+merged ORCA #35 agent guidance when integrating the older parent line. The
+installed ORCA app remains the dirty `feature/assistant-panel` preview at
+`/home/jovyan/apps/orca` -> `/home/jovyan/opt/aiidalab-orca-assistant`; the shared
+exporter is selectively deployed in `/home/jovyan/opt/aiidalab-openbis-assistant`.
+Do not replace these checkouts or their unrelated QPU/DMRG/XPS research code
+with a clean feature worktree. These installed changes are deployment state,
+not evidence that their component PRs are merged.
+
+### PDOS and orbital-character inspection
+
+New SCF/geometry and QRO/UNO preparations include orbital-character analysis by
+default, with an opt-out and an independent analysis budget. Existing/reused
+results are not automatically backfilled. Analysis runs as child CalcJobs using
+native `orca_2json` and an immutable helper worker on the wavefunction computer;
+users do not select Python. Only compact character data are retrieved. A failed
+analysis leaves valid electronic results available and can be retried alone.
+
+Symmetric Lowdin weights use `S^(1/2) C`, with overlap, orthonormality, population,
+source-file identity, geometry and partition-sum checks. SCF DOS includes occupied
+and virtual orbitals without occupation weighting; alpha/beta totals are dashed
+blue/red. QRO energy labels remain reference labels; UNOs show occupations.
+Perpendicular p character relative to an editable plane normal is a basis-dependent
+pi-like descriptor, not a complete pi/sigma classifier or a metal d-pi assignment.
+ECP/unsupported exports fail explicitly; no overlap regularization or basis
+truncation is used. See the app-owned [PDOS guide](https://github.com/nanotech-empa/aiidalab-orca/blob/feature/orbital-character-pdos/docs/pdos.md).
+
+The standard `StructureDataViewer` now covers input/final geometry and PDOS atom
+selection, including one-based atom ranges, picking and geometric measurements.
+Orbital indices remain zero-based. Optimization playback stays in a separate
+lazy native-NGL tab, pausing when hidden; inspecting a frame does not alter the
+reference. PDOS candidate selection forwards exact indices to inspection/cube
+controls; it does not silently submit CASCI or reorder orbitals.
+
+The purpose-made C3H5 neutral-doublet allyl example completed through the actual
+canonical app form: PBE/def2-SVP geometry -> automatic SCF character -> QRO/UNO
+and character -> three cubehandler-reduced QRO previews -> three neutral doublet
+CAS(3,3) roots. Geometry workflow UUID is
+`c3152801-bd89-4517-88c8-771161b4a7b9`; common-orbital reference is
+`9fef6b34-b500-4d93-806d-9db36e155888`, cubes
+`85d723db-8a7f-49c9-9e66-39bf40a89c96`, and CASCI
+`eee84d74-76be-455c-aad9-96fe99a7f561`. QRO indices 10-12 have approximately
+97.2%, 94.0% and 89.9% perpendicular-carbon-p character; the corresponding UNO
+occupations are approximately 1.993, 1.000 and 0.007. This validates interpretable
+data flow, not a quantitatively benchmarked molecular protocol. Full cubes stay
+in the remote calculation directory. Native checks also covered NO UKS,
+restricted methane and phenalenyl QRO/UNO; the NO charge/spin reconstruction
+agreed with native Lowdin populations within 3.7e-7 electrons. Tigu deployment
+and large-system performance of the dedicated PDOS worker remain unqualified.
+
+### Whole-entry export and actual app validation
+
+ORCA now passes the geometry/SCF workflow UUID directly to the common exporter.
+Experiment, molecule/material selection and one combined scientific-result review
+appear immediately. The shared backend includes completed independent analyses
+connected to the exact stored final geometry, including CASCI/cube siblings.
+A new optimized geometry is a separate entry. Refresh retains the destination;
+a changed result set invalidates the old review before publication. Only the
+shared explicit Export action writes data. Categories, archives, import limits
+and exact companion state are in the
+[openBIS handoff](eln-openbis.md#november-6-orca-whole-entry-export).
+
+**Superseded:** the initial ORCA wrapper with Find related results / Inspect /
+Review buttons and a one-result dropdown. It hid the standard context controls
+and initially showed only the geometry. A private result-widget notebook also
+missed a real `src` package collision from the canonical host app. The public
+bridge now isolates the common exporter with package-relative imports, without
+replacing other apps' loaded modules or installing legacy chatbot dependencies.
+
+Final evidence: 337 ORCA app tests pass, two native opt-in tests are skipped,
+and 16 final export/navigation tests pass. Shared exporter: 337 tests pass with
+the historical upload-at-import demo and two unchanged legacy tests requiring
+absent `langchain` excluded; changed-file checks pass. The canonical
+`orca.ipynb` app route shows all five allyl records together: geometry, SCF PDOS,
+QRO/UNO reference, CASCI state table and reduced cubes. Browser checks verify
+visible context controls, refresh retaining the destination and normal page
+flow. The owned test sessions/copies were removed; existing user sessions and
+unrelated source were preserved. No live openBIS publication was exercised.
+
+Runtime remains Python 3.12.11, AiiDA 2.9.2, ipywidgets 8.1.8 and AiiDAlab 26.6.0.
+The declared 26.9 baseline was not installed or relaxed. No dependency install,
+daemon restart, AiiDA configuration mutation or new scientific calculation was
+needed for the export work. The earlier PDOS/allyl calculations are separate
+scientific validation, not jobs launched by the exporter.
+
+**Next:** user acceptance and authorized review/restacking/merging of the named
+components; actual live publication and receiving-instance round trip remain
+separate from read-only browser review. XPS stays research, and the tigu PDOS
+worker still needs deployment. Reopen ORCA through the homepage after installing
+source changes: an existing kernel may retain old classes from the same branch.
 
 ## November 4: Empa merge and release continuation
 
@@ -448,6 +553,45 @@ history rendering verified the change. The app, graph backend, BLAS backend and
 kernel-benchmark source branches are published but unmerged; exact heads are in
 [the publication audit](itensor-spin-chains.md#publication-audit-and-merge-boundaries-october-30).
 The local solver preview is not a model-Hamiltonian production deployment.
+
+## CoPc XPS historical handoff recovered November 6
+
+An uncommitted October 25 draft in `docs/memory-xps-handoff-20261025` had not
+reached the shared memory. The facts below preserve that dated handoff; they are
+**not November 6 job status** and do not authorize resubmission. Later Co core-
+relaxation/solver research is not reconstructed by this documentation audit.
+Read the app-owned research guides and inspect existing process UUIDs before
+resuming any calculation; do not revive an old watcher or launcher blindly.
+
+- Scope approved then: C 1s and Co 2p, excluding N; ORCA on tigu, at most
+  12 processes, files left remotely without stash. The QE comparison used the
+  actual QE app on Daint, one node/four MPI ranks per calculation, balanced PBE
+  defaults and 10 angstrom vacuum on every side, with fixed ORCA geometry and
+  no cell/cutoff scans. Wait for an accepted optimized geometry of molecule two.
+- The CoPc QE host `b99a3bef-068b-44e3-bc70-d1ba42b4338d`, XPS child
+  `9695515a-c3db-4036-8c1b-5d47f6286e30`, completed by October 25. C and Co
+  result-model series were finite; two carbon recoveries converged through the
+  standard mixing handler. It used PBE/SSSP efficiency, 60/480 Ry, Gamma only
+  and the neutral-doublet magnetization. This was saved result-model evidence,
+  not a new browser or November 6 numerical check.
+- Only the original ORCA C1 spin pair from
+  `ada24892-63e4-4b5b-83a2-6c3d0d6ad005` was accepted then. The C14 small-step
+  IMOM pilot `8cb75974-82e7-410f-9330-6d6999273a08` failed after 300 steps;
+  software test success did not establish SCF convergence. Preserve the pilot
+  source rather than promoting it to a general default.
+- The Co timeout recovery `f433ccd7-64ec-4ecb-a56a-d44418f2d15b`, CalcJob
+  `03ccc873-6789-4ef8-8ecd-84e9f261b3fb`, was a newly submitted unchanged-model
+  72-hour repeat of the timed-out spectrum, not a resumed QDPT batch. It was
+  running at that dated handoff; its later outcome was not checked here.
+- The persistent Docker home held the database/repository, broker state, source
+  and saved checkpoints. Submitted Slurm jobs continue independently when the
+  local daemon stops. After restart inspect saved processes before new work;
+  ordinary private watchers are not persisted AiiDA runners. The restart check
+  itself did not stop/restart the daemon or container.
+
+The spin branches, calibration and model limitations from that same draft are
+preserved in [the spin topic](spin-polarized-systems.md#copc-xps-historical-spin-conventions-october-25).
+The November 4/6 app-release boundary still treats XPS as research.
 
 ## ORCA electronic structure and Dyson prototype (October 16, 2026)
 
@@ -3784,6 +3928,11 @@ These are separate from the backend/PBE0 work.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-11-06:** Recorded PDOS/default analysis and linked geometry inspection,
+  exact ORCA #37/#38 and openBIS #153 heads, whole-entry export and canonical
+  app validation. Recovered the missing dated October 25 XPS handoff; kept
+  research/job-status limits explicit and preserved unrelated local drafts.
 
 - **2026-11-04 (ORCA instance):** Consolidated the goal-first CAS/Dyson/Kondo and IR/Raman preview, canonical draft topology, immutable quantum worker, real GUI/numerical evidence, remaining research/publication boundaries, completed Empa merges and surviving Fabio hold. Preserved unpublished October 27/31 records and the other instance's November audit; recorded the planned third instance.
 - **2026-10-31 / 2026-10-27 (imported November 4):** Preserved the prior local dependency/parser/multi-file basis review and pause rationale; later continuation explicitly supersedes those pending-state lists.

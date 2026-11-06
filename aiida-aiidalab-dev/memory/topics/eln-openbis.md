@@ -1,8 +1,8 @@
 # ELN and openBIS Integration
 
-- **Status:** Existing openBIS legacy v0.1.0/v0.1.1 and ELN v0.1.4 remain available; final legacy snapshots and modern merges are held for Fabio. Modern openBIS #128 -> #132 -> #133 remains draft; source publication is separate from schema/browser/round-trip acceptance.
-- **Last updated:** 2026-11-04
-- **Current verification:** 2026-11-04 for the scoped source/PR/release continuation below; numerical and browser evidence retain their own dated source and limits.
+- **Status:** Legacy openBIS v0.1.2 and ELN v0.1.4 are available. Modern #128 -> #132 -> #133 remains held/draft; ORCA exporter #153 adds an installed, read-only validated preview without lifting the existing merge gates.
+- **Last updated:** 2026-11-06
+- **Current verification:** 2026-11-06 for the ORCA export companion heads, installed review, legacy v0.1.2 and held-stack status below. Earlier numerical, schema and browser evidence retain their own dated source and limits.
 - **CDXML verification:** 2026-10-12 for current PR/pin and installed-source state; the affected consumer and integrated notebook tests were performed October 11. Earlier live-openBIS/browser evidence retains its dated scope.
 - **Latest verification scope:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-26 for the stable legacy release, exact refreshed PR heads/bases/draft state, merge regressions and dependency-test limitations. September 25 dev205/browser evidence below applies to its dated head, not automatically to the refreshed stack.
 - **Last verified:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-25 for draft nanotech-empa/aiidalab-openbis#133 and the installed app at `ded3d24`, its focused/full tests, dev205 end-to-end molecular creation test, preview scaling and live-manifest cache synchronization; 2026-09-23 for nanotech-empa/aiidalab-openbis#128 AQE 4/AQE 5 compatibility at `a923dd46`, nanotech-empa/aiidalab-openbis#132 divergence, export-UI order and startup profiling/validation, and the original CDXML reconstruction/search inventory; 2026-09-16/17 for live multi-root/large-upload evidence and dev cleanup receipts; earlier dated records below retain their original validation scope
@@ -1418,6 +1418,105 @@ it must preserve the live authoritative-manifest check.
   credentials and authenticated payloads must never enter repositories,
   comments, logs, or living memory.
 
+## November 6: ORCA whole-entry export
+
+**Verified November 6, 2026.** [ORCA #38](https://github.com/nanotech-empa/aiidalab-orca/pull/38)
+at `3de76cadf6bce05a304d56546e96df85013b53b5` delegates to
+[openBIS #153](https://github.com/nanotech-empa/aiidalab-openbis/pull/153)
+at `8f67e5a84be075b39458c0b9dddb575ec4a4fd4d`. Both are open drafts;
+#38 is based on ORCA PDOS #37, #153 on openBIS #133
+(`209a81615f002f72238bd7d2a5c8f7bc44fb5065`). The older #128/#132/#133
+modern stack is still open/draft; #128 now conflicts with master and must be
+refreshed deliberately before integration. This feature does not authorize
+merging that stack or altering the retained Fabio/ELN gates.
+
+The latest published legacy release is
+[v0.1.2](https://github.com/nanotech-empa/aiidalab-openbis/releases/tag/v0.1.2),
+published November 6. The November 4 statement that v0.1.1 is the latest
+snapshot is superseded; publishing v0.1.2 did not merge the modern simulation
+stack. No release was created by the ORCA export task.
+
+### Entry scope and scientific records
+
+The user requires the QE-style shared exporter: ORCA passes a geometry/SCF
+workflow UUID, and the common form immediately exposes experiment and molecule/
+material context plus one combined review. It automatically splits completed
+analyses connected to that exact stored geometry into pertinent categories,
+including independently submitted siblings. A different optimized geometry
+starts a separate entry. Labels and chemical formulas do not establish scope.
+Preview, executable preflight, publication and recovery share the scope; changes
+after review require a refreshed review before any publication.
+
+| Stored ORCA result | Existing openBIS category |
+| --- | --- |
+| Geometry optimization | `GEOMETRY_OPTIMISATION` |
+| Fixed-geometry SCF | `ENERGY_CALCULATION` |
+| SCF projected orbital DOS | `DOS`, with PDOS true |
+| Harmonic IR/Raman | `VIBRATIONAL_SPECTROSCOPY` |
+| Orbital cubes, Dyson/Kondo cubes/maps and saved map figures | `SPM_SIMULATION`, orbital mode |
+| QRO/UNO preparation, complete multiroot CASCI, Dyson transition table, Kondo exchange | Labelled `UNCLASSIFIED_SIMULATION`, structured data in archive |
+
+UNO occupations are not an energy DOS; QRO labels are not recast as Kohn-Sham
+energies. A multiroot CASCI table is not flattened into one scalar energy.
+XPS/research workflows without adapters remain unsupported. The authoritative
+model is [docs/openBIS_schema_documentation.md](https://github.com/nanotech-empa/aiidalab-openbis/blob/feature/orca-simulation-export/docs/openBIS_schema_documentation.md),
+with `docs/simulation_object_types.md` as companion. Both were updated; this
+adapter introduces no new objects/properties, vocabulary or server migration.
+Future new classes must update those documents and their code/models,
+provisioner and agent instructions together.
+
+Only AiiDA-stored results are exported: retrieved files, compact arrays, reduced
+cubes and already-retrieved wavefunctions. Full remote/stashed files remain
+external references. Export does not open transports, retrieve, regenerate,
+stash or submit work. Each main process keeps its own single-root archive and
+scalar `WFMS_UUID`; whole-entry review creates no synthetic parent and does not
+revive `AIIDA_ROOT_UUIDS`. Shared server matching and duplicate/recovery paths
+remain authoritative. Import the related source/reference/state/spatial records
+together to restore a complete workspace through UUID deduplication.
+
+### Cross-app bridge, deployment and validation
+
+`aiida_openbis.export.make_export_widget(source_uuid)` opens the common
+`ExportSimulationsWidget`; the ORCA host passes only the UUID. The bridge can
+load the installed openBIS checkout without pip-installing its absent legacy
+chatbot stack. Relative imports plus an isolated package namespace preserve
+another app's generic `src` module. Configuration files are resolved from the
+real app root, not the caller notebook's directory.
+
+**Superseded prototype:** ORCA-specific Find/Inspect/Review gateway buttons and
+a manual one-calculation selector. They hid the established context controls
+and omitted CASCI/cube siblings. A scratch result-widget notebook missed the
+canonical host's import collision; final validation uses the tracked ORCA
+notebook through normal app launch and its actual visible navigation. Old
+kernels can cache earlier classes from the same checkout; this alone does not
+prove differing branches. Never edit numbered Appmode runtime copies.
+
+The installed preview preserves dirty ORCA QPU/DMRG/XPS source and unrelated
+research states. No dependency installation, daemon restart or AiiDA config
+change was needed. Python 3.12.11, AiiDA 2.9.2, ipywidgets 8.1.8 and AiiDAlab
+26.6.0 remain the local runtime; 26.9 is the declared app baseline.
+
+337 shared tests passed, excluding the historical upload-at-import demo and
+two unchanged legacy agent tests requiring unavailable `langchain`. Changed-
+file checks passed. New tests cover independent siblings, exact geometry
+boundaries, stale-review rejection before writes and foreign-`src` isolation;
+existing stateful interruption/retry tests stay green. Actual allyl archive
+round trip in disposable storage restored 101 UUID-deduplicated nodes, PDOS,
+all CASCI roots and three reduced cubes from four single-root archives.
+The final canonical browser review shows all five scientific records together
+and verifies context controls, destination-preserving refresh and normal page
+flow. Existing user sessions were preserved; owned test sessions/copies were
+closed/removed. No live Export action, server/schema write or new scientific
+calculation was performed during exporter validation. Other saved SCF,
+vibrational, Dyson/Kondo cube/map and saved-figure records passed read-only
+adapter schema/inventory checks.
+
+**Remaining gates:** real user acceptance/live export, receiving-instance import
+and missing external-file handling, plus authorized parent-stack refresh and
+review. Passing local tests is not evidence that the modern stack is merged,
+released or production-deployed. See [the ORCA handoff](aiida-aiidalab-platform.md#november-6-orca-pdos-and-shared-openbis-export)
+for the scientific example, source preservation and PDOS-worker limits.
+
 ## November 4: Fabio hold and importer history
 
 **User decision remains active:** Fabio has further changes for Python 3.9 /
@@ -1447,11 +1546,17 @@ Prefer batching parent refreshes and reviewing focused final diffs; squash at
 final merge does not itself clean an open feature branch. Rebase descendants
 after squash-merging a parent and use a preserved old head plus exact
 force-with-lease for an authorized rewrite. The canonical shared rule is
-[PR62](https://github.com/nanotech-empa/aiida-aiidalab-dev/pull/62), still draft
-when this consolidation was prepared. The [platform handoff](aiida-aiidalab-platform.md#november-4-empa-merge-and-release-continuation)
+[PR62](https://github.com/nanotech-empa/aiida-aiidalab-dev/pull/62), merged on
+November 4 as `c6788562ce500fc44b3b44c363a68d1518510331` (the earlier draft
+status is superseded). The [platform handoff](aiida-aiidalab-platform.md#november-4-empa-merge-and-release-continuation)
 owns the completed non-ELN app merges and the separate legacy-version policy.
 
 ## Update History
+
+- **2026-11-06:** Added ORCA whole-entry scope/category/storage contracts,
+  canonical companion heads and actual app validation; recorded the import
+  collision/final bridge and unchanged live-schema boundary. Reverified legacy
+  v0.1.2, the modern-stack hold/conflict and merged shared policy PR62.
 
 - **2026-11-04:** Reaffirmed Fabio’s old-runtime/final-snapshot hold, refreshed exact modern/importer heads, and recorded focused Surfaces #318 history cleanup without merge or browser/schema acceptance.
 

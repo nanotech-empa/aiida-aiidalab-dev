@@ -67,7 +67,7 @@ Read only the reference needed for the current task:
 - openBIS/pyBIS schemas, identifiers, relationships, export identity, shared-object matching, CDXML reconstruction and structural search, and safe cleanup: `references/openbis-pybis.md`.
 - Ubuntu Docker on Apple Silicon/ARM64, native-extension builds, and Conda cross-compilation traps: `references/ubuntu-arm64-builds.md`.
 - Repository topology, cross-repository checks, and compatibility targets: `references/repository-ecosystem.md`.
-- ORCA GUI, CASCI/Dyson/Kondo, IR/Raman and quantum-assisted energies: start with the installed app-owned guides and [the current ORCA handoff](memory/topics/aiida-aiidalab-platform.md#november-4-orca-preview-and-quantum-assisted-energy-handoff); use the [repository/task map](memory/README.md#work-and-repository-routing) for related projects.
+- ORCA GUI, CASCI/Dyson/Kondo, IR/Raman and quantum-assisted energies: start with the installed app-owned guides and [the current ORCA/PDOS/export handoff](memory/topics/aiida-aiidalab-platform.md#november-6-orca-pdos-and-shared-openbis-export); use the [repository/task map](memory/README.md#work-and-repository-routing) for related projects.
 - Scientific code, physical validity, reference reproducibility and numerical benchmarking: `references/scientific-code-safety.md`.
 - CP2K STM/STS, skewed cells, cubes, and visualization assumptions: `references/cp2k-spm-tools.md`.
 - Quantum ESPRESSO `pp.x`, QE property-plugin integration, PythonJob, Critic2, and post-processing viewers: `references/aiidalab-qe-pp.md`.
