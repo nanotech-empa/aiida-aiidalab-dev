@@ -6,6 +6,34 @@
 - Reuse compatible definitions. Never modify unrelated property types or `ELN_SETTINGS`/`GENERAL_ELN_SETTINGS` content as a side effect. If an existing definition is incompatible and has data, stop rather than replacing it silently; add a new type when that is the safe contract.
 - Keep migrations auditable and narrowly scoped. Remove or change only identifiers explicitly approved by the maintainer.
 
+For `aiidalab-openbis`, the authoritative object model is
+`docs/openBIS_schema_documentation.md`, with `docs/simulation_object_types.md`
+as its companion guide. New simulation classes or object/property definitions
+must update these documents together with the Python/LinkML definitions,
+provisioner and affected agent guidance. Reusing existing types does not require
+inventing a new schema or running a server migration.
+
+## Shared app export entry points
+
+- Reuse the common exporter for experiment, molecule/material selection,
+  preview, provenance mapping, duplicate checks and retry. For a whole-entry
+  action such as ORCA's, the app supplies the geometry/SCF workflow UUID; scope
+  discovery and scientific category assignment belong in the shared backend.
+  Do not add a second app-specific picker that exports one analysis at a time.
+- Independent downstream workflows can belong to the same app entry. Follow
+  stored provenance and exact geometry identity, including sibling analyses;
+  matching formulas or labels alone are insufficient. Preview, executable
+  preflight, publication and recovery must agree on that scope. Require a fresh
+  review if the result set changes before publication.
+- Export what the app has already stored in AiiDA. Remote/stash provenance is
+  an external reference, not an instruction to fetch full files, regenerate
+  cubes or submit work. Keep each main process's single-root archive/UUID even
+  when one reviewed action publishes multiple scientific categories.
+- Validate the handoff through the host app's canonical launch, not only by
+  instantiating the common widget in a scratch notebook. Cross-app imports can
+  expose generic `src` namespace collisions; package-relative imports and an
+  isolated public bridge must preserve other apps' loaded modules.
+
 ## Identifiers and Queries
 
 - Distinguish a collection/experiment permID from its project and space codes. A UI may return a collection permID, but an openBIS object `space` field normally needs the resolved space code. Resolve the collection first instead of passing its permID as a space identifier.

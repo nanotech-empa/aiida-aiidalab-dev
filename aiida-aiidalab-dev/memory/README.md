@@ -58,14 +58,25 @@ instance's continuation is recorded separately there.
 | Spin/Hubbard Hamiltonians and DMRG | [Model app](https://github.com/nanotech-empa/aiidalab-itensor-spectra), [ITensor backend](https://github.com/nanotech-empa/aiida-itensor-spin) | [ITensor/models](topics/itensor-spin-chains.md) |
 | CDXML, structure editing and cubes | [Empa widgets](https://github.com/nanotech-empa/aiidalab-widgets-empa), [widgets-base](https://github.com/aiidalab/aiidalab-widgets-base), [cubehandler](https://github.com/nanotech-empa/cubehandler) | [Platform: CDXML](topics/aiida-aiidalab-platform.md#cdxml-importer-editor-and-pr-recovery-2026-10-09), [ELN/openBIS](topics/eln-openbis.md) |
 | Surface/Nanoribbons finalization | Surfaces, [Nanoribbons](https://github.com/nanotech-empa/aiidalab-empa-nanoribbons) | [Current Empa handoff](topics/aiida-aiidalab-platform.md#november-4-empa-merge-and-release-continuation) |
-| openBIS/ELN | [openBIS](https://github.com/nanotech-empa/aiidalab-openbis), [ELN](https://github.com/aiidalab/aiidalab-eln) | [ELN/openBIS and Fabio hold](topics/eln-openbis.md#november-4-fabio-hold-and-importer-history) |
+| openBIS/ELN | [openBIS](https://github.com/nanotech-empa/aiidalab-openbis), [ELN](https://github.com/aiidalab/aiidalab-eln) | [ELN/openBIS exports and held stack](topics/eln-openbis.md#november-6-orca-whole-entry-export) |
 | Deployment configuration | [Empa setup](https://github.com/nanotech-empa/aiidalab-empa-setup), [ALPS config](https://github.com/nanotech-empa/aiidalab-alps-files) | Platform and [development workflow](../references/aiida-aiidalab-workflow.md) |
-| ORCA, CASCI, Dyson/Kondo, IR/Raman and QPU/simulator energies | [ORCA app](https://github.com/nanotech-empa/aiidalab-orca), its [agent index](https://github.com/nanotech-empa/aiidalab-orca/blob/main/docs/agents/README.md), app-owned chat guides | [Current ORCA handoff](topics/aiida-aiidalab-platform.md#november-4-orca-preview-and-quantum-assisted-energy-handoff), [spin conventions](topics/spin-polarized-systems.md#november-4-dyson-populations-and-quantum-solver-spin) |
+| ORCA, CASCI, Dyson/Kondo, IR/Raman and QPU/simulator energies | [ORCA app](https://github.com/nanotech-empa/aiidalab-orca), its [agent index](https://github.com/nanotech-empa/aiidalab-orca/blob/main/docs/agents/README.md), app-owned chat guides | [Current ORCA/PDOS/export handoff](topics/aiida-aiidalab-platform.md#november-6-orca-pdos-and-shared-openbis-export), [spin conventions](topics/spin-polarized-systems.md#november-4-dyson-populations-and-quantum-solver-spin) |
 
 The planned third instance has no verified runtime/profile/source identity yet.
 Before importing or replacing anything, compare its own versions and dirty
 sources with these dated records. A Git source handoff does not migrate AiiDA's
 database, binary repository, broker, authentication or external scratch files.
+
+## November 6 synchronization audit
+
+The installed `aiida-aiidalab-dev` package matched published main `c678856`
+byte-for-byte before this update. The new ORCA PDOS/export work and an older
+October 25 XPS handoff were missing from that baseline and are now curated in
+the existing platform/openBIS/spin topics. Older squash-policy, CP2K October
+27/31 and November 3 spin-widget draft worktrees are already represented in
+main; they were preserved rather than blindly reapplied. A pushed memory branch
+is separate from merged main; verify its published head and installed hashes
+before saying that a fresh installation will contain it. No new topic was needed.
 
 ## Reading Memory Safely
 
