@@ -1,7 +1,8 @@
 # Spin-Polarized Systems
 
 - **Status:** Collinear spin validated in QE/CP2K unfolding and the audited PythTB MFH case; broader spin modes remain open
-- **Last updated:** 2026-11-06
+- **Last updated:** 2026-11-11
+- **CP2K XPS verification:** 2026-11-11 for neutral-doublet/removal-channel bookkeeping, numbered-kind guesses and one accepted beta half-hole CoPc C1s state. Other molecular states and SOC/multiplet physics are not validated by that pilot.
 - **Current verification:** 2026-11-04 for the scoped source/PR/release continuation below; numerical and browser evidence retain their own dated source and limits.
 - **Last verified:** 2026-10-18 for the frozen-geometry pentacene singlet/doublet pipeline and weighted-map checks; 2026-10-16 for the ORCA Dyson prototype conventions, local integration tests and published app heads; 2026-10-14 for the CP2K gap-parser spin channels and trajectory contract; 2026-09-30 for the PythTB app conventions and committed validation evidence; 2026-09-29 for the XPS builder regression; 2026-07-30 for the other electronic-structure paths
 - **Related topics:** [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [ITensor spin chains](itensor-spin-chains.md)
@@ -104,6 +105,32 @@ injecting `starting_magnetization`. Its isolated builder regression passes on
 Core 2.8/AQE 5.0 and Core 2.9.2/AQE 5.1. The completed full QE-app XPS smoke
 test on 2026-09-29 was nonmagnetic; it validates host/app plumbing and must not
 be cited as a spin-polarized XPS calculation.
+
+## CP2K core-hole spin channels, November 2026
+
+The November 7–11 Surfaces prototype uses constrained collinear DFT with separate
+reference multiplicities and alpha/beta removal channels, as requested. Initial
+per-kind magnetizations are SCF guesses, not measured final local moments.
+Numbered kinds such as C/C1/C2 remain distinct; an AE target's generated kind
+inherits the original guess and retains its original atom index.
+
+For the accepted CoPc atom-1 mixed AE/PP model, the neutral doublet has
+Nalpha/Nbeta = 102/101. Full alpha removal requests 101/101; full beta removal
+102/100. Half alpha removal requests 101.5/101; half beta removal 102/100.5.
+The fractional half-hole determinants must not be assigned an integer physical
+multiplicity. Nor are the integer-population constrained determinants a
+spin-adapted multiplet calculation. SOC and multiplet structure are omitted.
+
+The beta Slater C1s pilot passed native convergence/target/occupation/charge
+checks. Alpha pilots and the beta full-hole state failed; do not infer all
+channels are validated from the one successful state, or equate one failed
+campaign status with rejection of an accepted partial result. Scalar Co2p
+would require three separately checked orbital states and remains experimental.
+The method, numerical settings, UUID evidence, published-versus-local source
+boundary and current follow-ups are owned by the
+[CP2K XPS platform handoff](aiida-aiidalab-platform.md#cp2k-molecular-xps-and-surfaces-handoff-november-2026).
+These AE removal counts do not replace the distinct QE core-hole-PP convention
+in the historical section below.
 
 ## CoPc XPS historical spin conventions, October 25
 
@@ -372,6 +399,9 @@ check includes doublets and quartets and matches the full reference within
 These tests do not certify an incomplete projected space as full-CAS converged.
 
 ## Update History
+
+- **2026-11-11:** Recorded CP2K neutral/reference and full/half-hole spin populations, preservation of numbered-kind guesses, one accepted beta state and the remaining scalar/SOC/multiplet boundaries.
+
 
 - **2026-11-06:** Recovered the missing historical October 25 CoPc QE/ORCA
   spin and calibration handoff. Kept its date/model limits separate from

@@ -1,7 +1,8 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-11-06
+- **Last updated:** 2026-11-11
+- **CP2K XPS verification:** 2026-11-11 for the molecular feature sources, native single-site validation, partial-result browser navigation and scoped monitoring recovery below. This does not re-verify unrelated ORCA/openBIS drafts or establish a released production protocol.
 - **ORCA/export verification:** 2026-11-06 for PDOS/export PR heads, installed source, canonical app review and memory synchronization; earlier scientific evidence retains its date and scope. Historical October 25 XPS notes were recovered without checking current jobs.
 - **Consolidation verification:** 2026-11-04 for source-instance repository/publication inventory, source preservation and the one-workspace handoff; earlier scientific tests retain their dated scope.
 - **ITensor verification:** 2026-10-30 for completed L50 results, Recovered app history, intentionally paused superseded processes and exact feature-branch publication; October 23 for integrated spin/Hubbard ED/DMRG validation. Detailed scientific evidence and remaining limitations are in [the ITensor topic](itensor-spin-chains.md#l50-completion-and-blas-continuation-october-1630-2026).
@@ -553,6 +554,181 @@ history rendering verified the change. The app, graph backend, BLAS backend and
 kernel-benchmark source branches are published but unmerged; exact heads are in
 [the publication audit](itensor-spin-chains.md#publication-audit-and-merge-boundaries-october-30).
 The local solver preview is not a model-Hamiltonian production deployment.
+
+## CP2K molecular XPS and Surfaces handoff, November 2026
+
+**Verified November 11, 2026; work performed November 7–11.** This adds a
+CP2K research path to Surfaces, separate from the QE and ORCA XPS paths. No ORCA
+research task was resumed. The user requested both full-hole Delta-SCF and
+Slater half-hole estimates, ordinary collinear DFT, separate reference
+multiplicities/removal spin channels, and no SOC or spin-adapted multiplets.
+
+### Method, implementation and application boundary
+
+- GAPW combines an AE target with PP spectators. The target uses `POTENTIAL ALL`;
+  C/N/O use 6-311G**, experimental AE Co uses Ahlrichs-def2-TZVP. Bundled basis
+  and potential files are staged as `SinglefileData`, with original CP2K
+  comments/licensing retained. Spectator GTH/MOLOPT q labels are explicit.
+  The default prototype treats only the selected target as AE; this is not an
+  AE-region convergence result.
+- Full-hole `TP_FH` is interpreted as E(core ionized) minus its matching neutral
+  reference energy. Slater `TP_HH` uses minus the selected core eigenvalue.
+  CP2K's printed "Ionization potential of the excited atom" is a negative
+  eigenvalue and must not be mistaken for the full-hole total-energy difference.
+  Both molecular quantities use a vacuum reference at fixed neutral geometry.
+- Numbered C/C1/C2 kinds and per-kind initial spin guesses are preserved in XPS.
+  An AE target gets an unused integer suffix, inheriting its original kind's
+  guess. A nonnumeric target label was mis-exported by the ASE/plugin path in an
+  initial pilot; it was stopped and retained. Atom order remains unchanged.
+  Legacy GeoOpt can regroup kinds; the molecular wrapper restores original
+  labels on the optimized coordinates after checking element/order identity.
+- Native acceptance requires normal termination, reference and hole SCF
+  convergence, the selected target/shell, expected hole occupation and spin
+  counts, and integrated charge within 0.001 electron. XAS can terminate normally
+  after a failed hole SCF, so scheduler/plugin success alone is insufficient.
+  Overlap following is internal to CP2K; these outputs provide no independent
+  final-orbital overlap measurement. Co 2p requires three scalar orbital runs
+  and remains experimental; Auto mode generates an AE-Co DKH2/ATOM input,
+  not a validated Co2p result.
+- Surfaces adds `submit_xps.ipynb`, `view_xps.ipynb`, `xps_guide.ipynb`, the
+  purple launcher card, compatible icon refresh and `docs/xps.md`. Inputs expose
+  basis/kind, numerical, spin and resource controls. Results retain unshifted
+  energies, per-method/spin series, site references and CSV/JSON export;
+  broadening is an equal-weight illustration, not computed intensity.
+- Search initially missed direct/custom-labelled pilots. Submission/completion
+  now register history extras, and provenance queries recognize the workflow
+  process labels and input structures without relying on those extras or labels.
+  The user explicitly authorized backfilling extras for the completed pilots;
+  scientific attributes/repositories were not rewritten. Search-to-results and
+  normal page scrolling were tested in the actual app browser.
+
+Backend entries are `nanotech_empa.cp2k.xps`, `.molecular_xps`, `.xps_scf_test`
+and `.xps_restart_test`. The molecular parent optimizes before sequential XPS
+stages, gates on native geometry convergence and validates a scalar Co pilot
+before additional Co states. The diagnostic parents compare/validate references,
+retain partial accepted results and seed later pilots from an explicit neutral
+`RemoteData` wavefunction input. Their source UUIDs remain linked in provenance.
+
+### Small local validation
+
+Five-atom formic acid used mixed AE/PP O 1s targets at fixed geometry on two CPU
+threads in the Mac-hosted Linux ARM64 instance. The two-site/two-method campaign
+completed in about 18 minutes, with about 6 GiB peak native memory per calculation.
+These pilot timings must not be extrapolated to the Co molecules.
+
+| Site | Mixed Delta-SCF / eV | Mixed Slater / eV |
+| --- | ---: | ---: |
+| O2, carbonyl | 538.0873 | 540.0514 |
+| O3, hydroxyl | 539.9493 | 541.9015 |
+| O3 minus O2 | 1.8621 | 1.8501 |
+
+The campaign UUID is `b7fce5c4-2dfc-428c-8b75-3081380361cf`. An all-AE O2 control
+submitted through the actual form completed as
+`3a675ca8-9a28-4f62-a0b7-2a1acafc9b53`, giving 537.9034 eV with Delta-SCF,
+0.1839 eV below the mixed value. Both spectator treatment and bases changed;
+this does not isolate pseudopotential error. The all-AE chemical shift remains
+untested. Focused native-parser, rejection, kind/spin, MT-cell, workflow-gate,
+submission and Search tests passed at their respective implementation stages;
+separate test counts are not summed into an invented combined suite result.
+
+### CoPc and Co-dcHp on Daint
+
+The actual QE reference structures were reused, then optimized with neutral
+PBE/GPW pseudopotential doublets before molecular XPS:
+
+| Molecule | Source structure UUID | QE XPS parent UUID |
+| --- | --- | --- |
+| CoPc, 57 atoms | `f98da4a9-f4ab-4868-bb39-9c512b1dc9d5` | `9695515a-c3db-4036-8c1b-5d47f6286e30` |
+| Co-dcHp, 51 atoms | `fe7187bd-4365-4cc8-845a-ff3a1ab5bd3b` | `f05c4b19-6ef8-488d-9202-ac2de6cd4407` |
+
+Both geometries converged. Restored-label optimized structures are
+`af111079-2812-474a-b64b-92d03c1290cb` and
+`add5938c-8f94-43b1-a446-e23ea997c3a9` respectively. Original campaign parents
+`5605273e-4840-4d90-aaac-f4cce60742df` and
+`2464774b-9d86-4186-bd30-202a01706e42` retain those structures but failed their
+initial C/N/Co XPS references. The intended site set is the same four C
+representatives as QE for CoPc, all 28 C atoms for Co-dcHp, all N atoms and the
+Co atom of each. These full campaigns have not been completed.
+
+The user settled on **one node and 16 MPI ranks per calculation**: ranks/node
+are a multiple of four and the total MPI count is a square. The existing Daint
+code requests 17 CPUs/rank and sets 16 OMP threads/rank. No shared wrapper or
+code was altered. Campaign inputs use 600/50 Ry and explicit 15 Å padding per
+side; MT boxes are checked rather than silently resized. The small 6 Å example
+padding is insufficient for some large molecules. Initial GeoOpt attempts
+failed before submission because the existing kind helper stringified float
+zero differently from integer zero; new immutable inputs used integer zero.
+
+Adding `GMIX_P` to Broyden improved the neutral instability but did not establish
+convergence. A longer history/smaller mixing fraction also failed. The successful
+CoPc C1s neutral reference is `99d560a8-1fd3-40a9-819e-795972a92c1c`: OT/CG,
+`FULL_ALL`, `ENERGY_GAP=0.001` Ha, EPS_SCF=1e-7, inner limit 100 and outer limit
+10. It converged in 163 total steps and restarts in one step. This distinguishes
+reference preparation from the still-difficult core-hole SCF; more iterations
+alone did not solve the full-hole state.
+
+**First accepted CoPc result:** atom 1 C1s, beta half-hole, mixed AE/PP Slater
+binding energy **292.00175282169 eV relative to vacuum**. The validated half-hole
+CalcJob is `f8b41fdd-f556-42e4-a4dd-37916c6ecc7f`, native core-hole convergence
+120 steps at EPS_SCF=1e-7, populations 102/100.5, integrated electron count
+202.5000173 and normal termination. The reference has 102/101 electrons. The
+core-hole solver uses Broyden alpha 0.15, history 8 and `GMIX_P`. Its parent
+`2ca4a5d7-6f69-413d-a5b1-21403d304606` finishes with exit 341 because the beta
+full-hole test failed; the accepted half-hole row is still available and was
+verified through Search and CSV/results navigation. Do not equate partial
+campaign failure with rejection of every state. Alpha full/half-hole tests and
+the beta full-hole test remain unconverged; no molecular full-hole BE is accepted.
+
+### Source, runtime and next safe actions
+
+The maintained feature work is in the backend and Surfaces repositories on
+local `feature/cp2k-xps` branches, based on upstream `f012ff2` and `e98aacc`.
+Heads rechecked November 11: backend `85021b8`, app `93698b5`. **These feature
+commits are local-only; no matching remote feature refs were present.** The
+source instance and its local worktrees must be retained until that code is
+published/reviewed. Publishing this memory is not a backup of their Git objects,
+the AiiDA database/repository, or Daint wavefunctions. Installed app/backend
+sources contain selective prototype changes alongside unrelated dirty work;
+do not reset or replace them wholesale. No scientific feature PR, package
+release, dependency upgrade or production deployment is claimed here.
+
+Existing runtime: Python 3.12.11, core 2.9.2, aiida-cp2k 2.1.1, AiiDAlab 26.6.0,
+widgets-base 3.0.0 and ipywidgets 8.1.8. Tested CP2K versions were local 2023.1
+and Daint 2024.3.
+This records an existing development instance, not extended support below the
+AiiDAlab 26.9 policy or qualification of the declared aiida-cp2k >=2.2.1 stack.
+Supported-stack validation, the legacy numeric-zero kind-helper fix and the
+ordinary form's open-shell solver preset remain open. The accepted CoPc protocol currently uses the diagnostic backend;
+the ordinary form still has the earlier numerical defaults.
+
+November 10/11 monitoring recovery preserved existing scientific inputs and job
+identity. After authentication failures, a reachable worker reported paused even
+when its database flag was false. Following normal CSCS renewal, targeted
+`play_process` resumed retrieval on the same CalcJobs and the existing parent
+advanced once. No duplicate scientific job, daemon restart, broad repair or
+attribute rewrite was needed. See the
+[scoped recovery procedure](../../references/aiida-aiidalab-workflow.md#reachable-but-paused-transport-monitoring).
+
+Last observed November 11: a one-key change from Broyden to `DIRECT_P_MIXING`
+was submitted as `c8a82326-4c75-4b7f-9d29-432d7c6a2c01`, testing beta full-hole
+convergence and reproducibility of the accepted half-hole result. A CoPc atom-3
+N1s neutral OT/FULL_ALL pilot was submitted independently as
+`f325fbf5-da87-4ec7-a1a6-3964dad8a3c0`. Both were queued at verification; recheck
+scheduler/native output and worker reachability before any recovery or retry.
+No improvement from Direct P or N reference convergence is claimed yet.
+
+Next: complete these bounded tests, extend the working Slater route to further
+C/N sites in both molecules, and validate a separate scalar Co2p pilot. Retain
+separate alpha/beta results and vacuum/shifted references. AE-region, basis,
+atomic/grid and SCF sensitivity studies remain open; the user deferred the
+AE-region study. Periodic Au(111) requires its own metallic occupations,
+screening, charged-versus-neutral-hole bookkeeping and Fermi-level reference;
+the isolated-molecule vacuum formula is not a ready slab protocol.
+
+Method sources: [Iannuzzi/Hutter 2007](https://doi.org/10.1039/B615522G),
+[Iannuzzi's mixed AE/PP example, slide 42](https://www.cp2k.org/_media/events:2015_cecam_tutorial:iannuzzi_gpw_gapw_b.pdf#page=42),
+[CP2K XAS input](https://manual.cp2k.org/cp2k-2024_1-branch/CP2K_INPUT/FORCE_EVAL/DFT/XAS.html),
+[core-hole mixing](https://manual.cp2k.org/cp2k-2024_1-branch/CP2K_INPUT/FORCE_EVAL/DFT/XAS/SCF/MIXING.html).
 
 ## CoPc XPS historical handoff recovered November 6
 
@@ -3928,6 +4104,9 @@ These are separate from the backend/PBE0 work.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-11-11:** Imported CP2K/Surfaces molecular XPS implementation and local-only source heads, the first accepted CoPc beta half-hole state, failed solver attempts, exact recovery semantics and still-queued controlled follow-ups. Kept supported-stack, AE-region and Au-slab validation open.
+
 
 - **2026-11-06:** Recorded PDOS/default analysis and linked geometry inspection,
   exact ORCA #37/#38 and openBIS #153 heads, whole-entry export and canonical
