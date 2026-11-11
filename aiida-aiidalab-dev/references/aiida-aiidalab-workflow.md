@@ -17,6 +17,27 @@ Do not infer installed capabilities from an unmerged component's documentation.
 Preserve versioned worker prefixes/Codes and active DMRG/QPU jobs. A source/docs change alone does
 not justify restarting workers or replacing the shared research checkout.
 
+## Manual GUI tests and browser tabs
+
+Apply this to every app and include it in the browser operator's handoff:
+
+1. Identify the tabs opened or reused for the named test; preserve unrelated
+   tabs and other operators' drafts.
+2. When the case is complete, record its outcome, result UUIDs and reopening
+   route in the existing report or chat. This does not require creating another
+   report or saving screenshots without authorization.
+3. Close tabs belonging only to that completed case, including superseded app
+   sessions and its temporary image/export views. Reuse the current session for
+   the next case when appropriate instead of accumulating copies.
+4. Keep only tabs still needed for active tests, unsaved drafts, job monitoring
+   or pending user review; state the reason for any retained test tab.
+5. Check the remaining tab list before continuing and report cleanup accurately.
+   Browser housekeeping must not cancel jobs or shut down kernels/services.
+
+Do not close tabs by app name or hostname alone: an unrelated calculation or
+another chat may use the same instance. The operator who owns the test performs
+the cleanup; a reviewer does not take over another active browser session.
+
 ## Composing a fix into a shared research preview
 
 Check the canonical component and the installed assembly separately. A component

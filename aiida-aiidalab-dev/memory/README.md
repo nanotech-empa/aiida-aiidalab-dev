@@ -110,6 +110,13 @@ this focused branch starts from current main and retains the CP2K records.
 Publication of this branch does not merge it into main or release the app.
 Fresh installations must select the published branch until it is merged.
 
+**Later November 11:** memory PR67 was squash-merged into main as `b2370e0`;
+the branch-only installation caveat above is now historical. The shared
+completed-test tab rule also applies to Surfaces/QE: their active campaign
+handoff records cleanup of thirteen completed tabs while retaining active and
+pending-review sessions. Browser-agent handoffs must carry this rule explicitly;
+record reopening information first and preserve unrelated tabs/drafts.
+
 ## Reading Memory Safely
 
 1. Read this index and only the topic files relevant to the task.
