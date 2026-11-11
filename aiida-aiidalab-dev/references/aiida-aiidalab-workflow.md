@@ -174,6 +174,25 @@ intentionally paused predecessors remain, report that finding and leave them
 alone. A missing task after restart does not prove a RabbitMQ consumer or
 acknowledgment timeout; distinguish the observed failure from its unproven cause.
 
+### Reachable but paused transport monitoring
+
+After an SSH interruption, compare the database status with a live controller
+`get_status(pk)` response and the actual scheduler/native output. In the
+November 10 CP2K case the stored pause flag was false while the reachable
+worker reported paused; the remote job had already finished. A stale stored
+`QUEUED` state did not describe its current Slurm state.
+
+When the existing process is reachable and reports paused, renew/verify normal
+CSCS authentication first, preserve its checkpoint/input identities, and use
+the supported play/unpause operation on that exact process. In the inspected
+AiiDA 2.9.2 runtime this was `controller.play_process(pk)`, with its nested
+future resolved as above. Do not enqueue `continue_process` or resubmit the
+scientific job merely because its database status looks stale. Verify retrieval,
+per-state parsing and advancement of the same parent, preserving the original
+input UUIDs and remote job identity. A genuinely unreachable/missing task still
+needs the distinct recovery audit above. Old authentication errors alone do
+not establish a current block after a successful normal SSH check.
+
 ### Recovery in history and result viewers
 
 An original paused parent and a successful standalone continuation are different

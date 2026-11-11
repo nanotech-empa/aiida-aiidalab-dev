@@ -54,6 +54,7 @@ instance's continuation is recorded separately there.
 | --- | --- | --- |
 | QE / BandUPpy unfolding | [Empa QE postprocess](https://github.com/nanotech-empa/aiidalab-empa-qe-postprocess), [backend](https://github.com/nanotech-empa/aiida-nanotech-empa), [BandUPpy](https://github.com/band-unfolding/banduppy) | [QE/BandUPpy](topics/qe-banduppy-unfolding.md) |
 | CP2K unfolding and STM/SPM | [SPM](https://github.com/nanotech-empa/cp2k-spm-tools), backend, [Surfaces](https://github.com/nanotech-empa/aiidalab-empa-surfaces) | [Unfolding](topics/cp2k-unfolding-sparse-overlap.md), [SPM/skewed cells](topics/cp2k-spm-skew-cells.md) |
+| CP2K molecular XPS / GAPW core holes | [Surfaces](https://github.com/nanotech-empa/aiidalab-empa-surfaces), [backend](https://github.com/nanotech-empa/aiida-nanotech-empa) | [Molecular XPS handoff](topics/aiida-aiidalab-platform.md#cp2k-molecular-xps-and-surfaces-handoff-november-2026), [removal-channel conventions](topics/spin-polarized-systems.md#cp2k-core-hole-spin-channels-november-2026) |
 | PythTB, MFH and Wannier | [aiidalab-tb](https://github.com/nanotech-empa/aiidalab-tb) | [Platform: PythTB](topics/aiida-aiidalab-platform.md#pythtb-tight-binding-aiidalab-app) |
 | Spin/Hubbard Hamiltonians and DMRG | [Model app](https://github.com/nanotech-empa/aiidalab-itensor-spectra), [ITensor backend](https://github.com/nanotech-empa/aiida-itensor-spin) | [ITensor/models](topics/itensor-spin-chains.md) |
 | CDXML, structure editing and cubes | [Empa widgets](https://github.com/nanotech-empa/aiidalab-widgets-empa), [widgets-base](https://github.com/aiidalab/aiidalab-widgets-base), [cubehandler](https://github.com/nanotech-empa/cubehandler) | [Platform: CDXML](topics/aiida-aiidalab-platform.md#cdxml-importer-editor-and-pr-recovery-2026-10-09), [ELN/openBIS](topics/eln-openbis.md) |
@@ -77,6 +78,20 @@ the existing platform/openBIS/spin topics. Older squash-policy, CP2K October
 main; they were preserved rather than blindly reapplied. A pushed memory branch
 is separate from merged main; verify its published head and installed hashes
 before saying that a fresh installation will contain it. No new topic was needed.
+
+## November 11 CP2K/XPS synchronization
+
+Published main `7d474be` and the installed skill lacked the November 7–11 CP2K
+molecular XPS work. This update adds the first accepted CoPc beta half-hole
+state, local formic-acid controls, failed solver attempts, partial-result
+semantics, and the reachable-but-paused monitoring recovery. It keeps the
+current queued follow-ups and unpublished scientific feature code explicit.
+Detailed evidence belongs in the existing platform/spin topics; no new topic
+was created. A separate uncommitted ORCA/CASSCF memory draft was preserved in
+its original checkout rather than republished as newly verified evidence.
+The existing GUI-test tab-cleanup rule is carried into the shared instructions.
+A pushed memory branch is distinct from merged main and from publication of
+the scientific feature branches; recheck all three before a fresh installation.
 
 ## Reading Memory Safely
 

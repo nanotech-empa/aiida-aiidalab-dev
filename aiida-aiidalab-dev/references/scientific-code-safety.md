@@ -31,6 +31,26 @@ for N and N±1. It does not justify using an idealized unoptimized molecule when
 the reference paper optimized it. If an exact component is unavailable, run a
 clearly labelled controlled approximation and explain what it tests.
 
+## Constrained and core-hole SCF acceptance
+
+Check the reference SCF and every requested constrained/core-hole state separately.
+Scheduler exit zero and normal program termination do not certify all of them:
+CP2K's XAS/TP loop can print an unconverged hole SCF and still terminate normally.
+Accept energies only after native convergence, target/occupation, spin-population
+and integrated-charge checks. A campaign can fail overall while retaining a
+validated partial result; preserve those per-state acceptance decisions.
+
+Qualify solver settings on a representative system before a large sweep. A
+converged GPW/OT geometry does not validate a GAPW/diagonalization reference or
+its core-hole loop. Compare numerical strategies at fixed geometry, kinds,
+bases, electron/spin model and thresholds, recording the changes explicitly.
+Do not infer SCF convergence from a stable printed core eigenvalue alone, or
+silently relax tolerance/add valence smearing to turn a failure into success.
+Basis/grid/AE-region convergence and energy-reference conventions remain
+separate questions after a single solver pilot passes. The dated
+[CP2K XPS case](../memory/topics/aiida-aiidalab-platform.md#cp2k-molecular-xps-and-surfaces-handoff-november-2026)
+records the observed limits rather than a universal solver prescription.
+
 ## Reference comparisons and performance claims
 
 For stochastic or truncation-based numerical codes, distinguish an independent
