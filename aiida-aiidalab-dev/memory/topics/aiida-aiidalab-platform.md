@@ -2,6 +2,7 @@
 
 - **Status:** Active development ecosystem
 - **Last updated:** 2026-11-11
+- **ORCA acceptance verification:** native/GUI evidence through 2026-11-10; PR heads, CI, installed component hashes and runtime rechecked November 11. See the current handoff below; older ORCA implementation/merge gates are historical.
 - **CP2K XPS verification:** 2026-11-11 for the molecular feature sources, native single-site validation, partial-result browser navigation and scoped monitoring recovery below. This does not re-verify unrelated ORCA/openBIS drafts or establish a released production protocol.
 - **ORCA/export verification:** 2026-11-06 for PDOS/export PR heads, installed source, canonical app review and memory synchronization; earlier scientific evidence retains its date and scope. Historical October 25 XPS notes were recovered without checking current jobs.
 - **Consolidation verification:** 2026-11-04 for source-instance repository/publication inventory, source preservation and the one-workspace handoff; earlier scientific tests retain their dated scope.
@@ -19,12 +20,229 @@
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 - **Upload/retrieval verification:** 2026-10-12 for aiida-core #7726/#7730/#7731/#7732 heads, draft/review state, CI and the Fiza/Edan discussion on #7729; October 11 branch-update and CI-investigation evidence is recorded below. Implementation and local test evidence retain their original scope and limits.
 
+## November 7–10: ORCA GUI acceptance and noncontiguous CAS
+
+**Imported and source state rechecked November 11, 2026.** This reconciles the
+unpublished November 7 CASSCF draft with subsequent implementation, merges and
+GUI tests. The original dirty memory checkout is preserved. Earlier statements
+that CASSCF, correlation methods or optical spectra are future work are
+superseded within the scope below; older numerical evidence keeps its date.
+
+### Repository and deployment state
+
+The ORCA backend is `aiida_empa_orca` under **aiidalab-orca/backend**, not
+aiida-nanotech-empa. ORCA #21/#30/#31/#32/#36/#37/#38 were squash-merged on
+November 7; #39 CASSCF, #40 correlation energies, #41 optical excitations,
+#42 configured-code discovery and #43 result-widget lifecycle followed on
+November 8. Remote main is now `8353dc480bbad0b4a1c2603d4f593c2945dad812`.
+Those merges do not include the later storage/resource/test stack.
+
+[ORCA #70](https://github.com/nanotech-empa/aiidalab-orca/pull/70) remains
+**OPEN / draft**, branch `feature/noncontiguous-cas`, head
+`95f021344472ac07f85fd0e94630114d9c5bb38b`, based on
+`fix/energy-export-validation-budget` (#69, `8c946ba`). Both head CI runs pass.
+The localhost guide is in [#55](https://github.com/nanotech-empa/aiidalab-orca/pull/55);
+the open #44–70 series contains bounded retention, credentials/checkpoints,
+the guide, GUI acceptance fixes and the final permutation feature. Component
+PRs remain separate from the live assembly and from a released installation.
+Do not merge them or resume unrelated research merely from this handoff.
+
+The homepage still opens `/home/jovyan/apps/orca` ->
+`/home/jovyan/opt/aiidalab-orca-assistant`, the dirty `feature/assistant-panel`
+research assembly (Git HEAD `50eaf3c9`). Its reviewed overlays preserve import,
+QPU/DMRG/XPS extensions; it is not a clean checkout of #70. Canonical work is
+in `aiidalab-orca-noncontiguous-cas`. Whole-file replacement from that older
+feature base would remove installed functionality. Composition preserved all
+144 original entry points and added only the three reordering entry points.
+
+Final installed hashes rechecked November 11: orbital-reordering helper
+`6ae80e0805bdd23858cae622728a7f79c57041396ba1a87a880c901d7d19c09b`,
+backend energy module
+`2574f8b94c479fc5de4e0d688608c1656e3af6014b3c8ac2dc8c5b2ef8e16954`,
+composed frontend CASCI module
+`52beed55e4f1ee8ec4e173bc1755d3b00649a632dd0f405674895fe5169306ca`.
+The runtime remains Python 3.12.11 / AiiDA 2.9.2 / ipywidgets 8.1.8 /
+AiiDAlab 26.6.0. The declared/CI target remains AiiDAlab 26.9.0; this is an
+explicit installed-runtime exception, not a lowered support policy.
+
+### Localhost GUI acceptance, L00–L19
+
+The user and Desktop agent executed the actual homepage GUI, one case and
+native job at a time; this backend chat supplied read-only audits and synthetic
+regressions. No backend submissions substituted for GUI testing. Test molecules
+were allyl radical `C=C[CH2]`, formaldehyde `C=O`, and water `O`. Main jobs were
+bounded to two CPUs, 2 GiB and 600 seconds; helpers used one process with the
+same memory/time ceiling. Export/quantum workers explicitly using two threads
+were audited with matching OMP/BLAS limits. Full files used Leave, with a
+5 MiB native-output threshold except the explicit summary test.
+
+| Cases | Verified behavior |
+| --- | --- |
+| L00–L04 | Homepage/navigation, unconstrained and constrained optimization, one-based atom/geometry inspection, XYZ/AiiDA imports, PDOS fragments/projections, parity guards, stale-review invalidation, single-point and compatible-result reuse without another native job. |
+| L05–L07 | SCF/spin-density cubes, saved views and rendering; serial QRO/UNO preparation/PDOS/catalog/previews; explicit CAS confirmation; five serial charge/spin sectors with three roots each. |
+| L08–L09 | Twelve Dyson transitions, CG convention/offset controls, full-resolution spectral maps/figures; Kondo channels/cubes/map/figure with an explicit exploratory chemical potential inside the stability interval. |
+| L10–L12 | State-specific and state-averaged CASSCF, independent frozen readback, natural-orbital inspection, CASCI reuse; SC/FIC/DLPNO Normal/Tight NEVPT2 and zero-shift CASPT2 energy-only routes. |
+| L13–L16 | Formaldehyde optimization/PDOS; six positive internal IR/Raman modes, amplitude/arrow replacement, play/pause and hidden-view lifecycle; TDA/full TDDFT spectra, NTO hole/particle inspection and explicit energy/wavelength exports; singlet/triplet family identities and response residuals. |
+| L17–L19 | Water fresh-HF RI-MP2 frozen/all-electron controls; quantum Hamiltonian export, simulator/sample/solver coverage and spin diagnostics plus independent full-space comparison; threshold-zero output summary/notice and durable reopening without jobs. |
+
+GUI testing uncovered and corrected hidden helper budgets, parallel QRO/UNO
+PDOS, nonpersistent CASCI batches, disappearing storage dropdowns, stale active
+reference views and mixed PDOS spin colors. Totals/projections now retain alpha
+blue and beta red; s/p/d use line styles. Every helper review must describe its
+actual budget, reject stale selection/resources and prevent duplicate submits.
+Reuse reports original resources and retention, not newly requested settings.
+
+The first L16 triplet calculation terminated normally but failed its response
+residual acceptance. It remains failed. A synthetic-fixture parser fix preserves
+family-local/progressive root numbering; GUI-exposed **ETol=1e-12 Ha** with
+unchanged **RTol=2.5e-7** enabled an explicit new retry. Singlet/triplet residuals
+were 1.35898e-7 / 1.3161e-8; both pass. No automatic remedy or tolerance loosening
+was introduced. Native full-TDDFT NTO weights slightly above one remain native,
+not renormalized; triplet NTO previews remain unqualified.
+
+The L18 internal Hamiltonian validator initially requested 4 GiB despite a
+2 GiB review. #69 forwards the actual parent allocation and thread environment;
+the GUI repeated **only export**, obtained the identical Hamiltonian digest,
+and retained the six already correct simulator stages. L19 threshold zero
+keeps an explicit notice/summary instead of pretending `verdi calcjob outputcat`
+still shows the original full output. The original stays external; 5 MiB was
+restored afterward. Compact PDOS arrays remain stored for interactive plots.
+
+The slice diagnosis is closed: sampled values/RGB agree between 2D and the 3D
+plane. With lobes hidden and slice defaults unchanged, strong blue and weaker
+positive colors are visible. Camera occlusion is accepted by the user; no
+palette patch or unresolved occlusion reservation remains. No new screenshot
+archive was created. The Desktop checkpoint/report and exported figures remain
+private on the Mac; these notes are the curated handoff, not the full test log.
+
+### Verified noncontiguous preparation contract
+
+The backend CAS window remains contiguous. Selecting noncontiguous **source**
+MOs creates a new shared spatial reference by an explicitly reviewed signed
+permutation, then uses its packed window downstream. All unselected doubly
+occupied orbitals become inactive and empty orbitals virtual. Missing a SOMO,
+invalid counts/spin, duplicate backend indices or out-of-range indices fail.
+Textual preview selections retain the existing duplicate-normalization UX.
+Ordinary contiguous selections still use the original reference directly:
+allyl 9–11 -> CAS(5,3), 10–12 -> CAS(3,3), with no preparation job.
+
+Preparation verifies the full signed coefficient/overlap matrix, occupation-
+weighted density, occupations, energies, geometry/basis and file hashes. No
+phase fitting, array repair or hidden orbital optimization is performed.
+Data tolerance remains 1e-10, occupation tolerance 1e-8, and signed-overlap/
+orthonormality/density tolerance 1e-7. Full GBW and coefficient JSON are external;
+only compact certificates/results and reduced cube previews enter AiiDA.
+The immutable preparation flag `native_readback_qualified=false` is intentional:
+later native CASCI/model-comparison evidence is separate.
+
+Source support is deliberately limited to original QRO/restricted SCF references
+with complete all-electron spatial bases. Reordering CASSCF/imported/already-
+reordered references, UHF/UNO, ECP, spinors and reduced-rank bases is blocked.
+Existing verified-import routes remain intact. **CASSCF after a prepared
+reference is supported**: optimized orbitals get a new identity, with the old
+mapping retained only as `starting_orbital_mapping`.
+
+Three failed attempts remain immutable. The first JSON adapter rejected native
+`Citations`; recognized bibliography metadata is now preserved exactly while
+unknown scientific fields remain rejected. The next failed on exact equality
+of nested basis coefficients differing only at about 1e-16. Finite numeric
+leaves now use the existing absolute data tolerance; structure/type/order/text/
+integer identities remain exact. The complete verifier passed on the existing
+failed pair read-only before another GUI retry. Later energy export failed
+**presubmit**, with no ORCA executable run: its duplicated producer allowlist
+omitted the new reference. Commit `95f0213` uses the shared reference/code-binding
+contracts instead. `native_output.prepare_compact` already applies the checksum
+guard; no duplicate was added. Files are staged as `unchecked_reference.gbw`,
+and only a successful verifier exposes `reference.gbw`, including when the
+helper launcher itself never starts.
+
+Pure helper fixes used fresh job-local resource reads and needed no daemon
+restart. The cached energy CalcJob change needed one separately approved,
+graceful reload, with checkpoint/pause comparison. There were no play/kill
+actions. Public #70 contains code and synthetic fixtures only; complete native
+outputs, UUID audit reports and Desktop reports were kept private. The initial
+publication refusal was respected until the user specifically authorized the
+public draft. These private-memory references do not authorize public raw data.
+
+### Native qualification evidence
+
+**Allyl:** original QRO `2f7be930-eacf-49f7-b347-65018db675f4`, source MOs
+**9,11,13**, three active electrons, 67 total orbitals. The new reference
+`00a7f07e-374c-4688-a9a8-f8e0486b57dd` has ten inactive, three active (native
+10–12), and 54 virtual MOs. Full signed coefficient/occupation/energy errors
+are zero; full signed-overlap error 2.80e-14, target CᵀSC error 1.46e-12.
+Its GBW SHA256 is
+`83c5d55bec303848f5dbe5960ae943a35b41e85a63b416a083f7346916eb130f`.
+Native catalog and three distinct full/reduced previews passed; the GUI
+confirmed the new identity and never mixed in the original fifteen states.
+
+Neutral CASCI `8ceb25fb-5cc1-481d-ba76-472583f7e6fb` gave three doublets at
+−116.3413586076 / −116.0751421823 / −116.0513479065 Ha; the cation singlet
+`56700918-d938-4f62-bd77-1bd7ec302a24` gave three roots on that same reference.
+Successful export `eb5bd7e2-6284-4ee3-94e0-fae408877dec` produced Hamiltonian
+`04a467a7-d296-43ce-81af-578f77e006b0`, SHA256
+`90ce452d86a3c1b506d3e6fa7c739db6da100446a70f606c4f950ba20efb6e6d`.
+This differs from the original L18 model, correctly. Full PySCF comparator
+`adc90f99-3df6-4686-830e-cf33b482a818` used the nine-dimensional M_S=1/2 space
+and four roots (three doublets/one quartet). The three ORCA doublets agree
+within 5.001e-11 Ha without an alignment shift. Read-only application of the
+same fermionic Hamiltonian to stored vectors gives residuals <=3.90e-12 Ha;
+the constant is added once. No circuits or real QPU jobs were needed.
+
+**Formaldehyde physical π/π* pilot:** restricted source
+`62344cff-61b7-43f2-a3bb-5625380ba636`, MOs **6,8**, CAS(2,2); MO7 oxygen
+lone pair stays inactive. Prepared reference
+`0070193b-8b3d-4917-b163-6af322983568` swaps only 6/7, giving seven inactive,
+native active 7/8 and 29 virtual MOs. Signed coefficients/density/occupations/
+energies agree exactly. Reuse under a changed requested budget correctly
+retains the original result and reports its original policy/resources.
+
+CASSCF `479ab018-d0ba-458e-a94a-4c357b90f6da` optimizes singlet root 0 to
+**−113.8128646318 Ha** in six macroiterations plus final printing. Full gradient
+2.363834e-4 meets the unchanged 1e-3 threshold; frozen readback differs by
+0.0 Ha at printed precision (acceptance 1e-7). New optimized reference
+`6514796c-df61-47e7-a53f-bafcdfaa6c89` has natural occupations
+**1.9148520254 / 0.0851479746**, no invented KS energies and no current mapping.
+Automatic PDOS, both catalogs and optimized π/π* previews pass source/hash,
+identity, budgets and retention checks. Full 80³ cube norms are
+1.0000063 / 1.0000094; reduced visual previews are not quantitative normalized
+wavefunctions and were not renormalized. Fresh homepage GUI77 restores saved
+references, CASSCF/readback, occupations, selected indices and previews with
+**no new scientific job**.
+
+Final November 10 preservation audit covered **451 records**, four pause flags,
+twelve unfinished-process checkpoints, 147 entry points, config and external
+files. Historical rejected attempts and original L01–L19 data remain unchanged.
+Live composed focused regressions passed 50 tests; independent synthetic/helper
+and integration runs also passed, and both `95f0213` CI runs remain green on
+November 11. No scientific calculation, daemon reload or runtime upgrade is
+part of this memory synchronization.
+
+### Remaining scope and next work
+
+- Keep #70 draft. Review/integrate the canonical #44–70 stack deliberately;
+  the green live preview is not a release-ready clean installation by itself.
+- Native noncontiguous preparation is qualified for the two source types above,
+  including neutral/ionic CASCI, same-Hamiltonian comparison and CASSCF after
+  packing. New noncontiguous Dyson/Kondo amplitudes were **not** exercised;
+  shared-reference guards remain mandatory. No independently optimized-charge
+  Dyson method, arbitrary CASSCF/import reordering or new source support is implied.
+- DMRG GUI remained blocked/not exposed at its optional checkpoint. No backend
+  substitute, full-MPS retrieval, remote-CPU qualification or real QPU hardware
+  test was performed in this localhost acceptance. QPU credential initialization
+  is separate; no token belongs in Git.
+- ORCA XPS remains explicitly paused while CP2K XPS proceeds in another chat.
+  Do not resume the old benzene/Co solver goals from a generic continuation.
+- Shared openBIS #153 remains held/draft; see its dated companion handoff.
+
 ## November 6: ORCA PDOS and shared openBIS export
 
 **Verified November 6, 2026.** This adds to the
 [November 4 ORCA/quantum handoff](#november-4-orca-preview-and-quantum-assisted-energy-handoff),
 which still owns the earlier component topology and research limits. No ORCA
 or openBIS PR was merged, and no release or schema migration was performed.
+This is historical status; the November 7–10 handoff supersedes its ORCA PR
+and implemented-feature status.
 
 | Component | Canonical PR / branch | Verified head and base |
 | --- | --- | --- |
@@ -57,7 +275,7 @@ blue/red. QRO energy labels remain reference labels; UNOs show occupations.
 Perpendicular p character relative to an editable plane normal is a basis-dependent
 pi-like descriptor, not a complete pi/sigma classifier or a metal d-pi assignment.
 ECP/unsupported exports fail explicitly; no overlap regularization or basis
-truncation is used. See the app-owned [PDOS guide](https://github.com/nanotech-empa/aiidalab-orca/blob/feature/orbital-character-pdos/docs/pdos.md).
+truncation is used. See the app-owned [PDOS guide](https://github.com/nanotech-empa/aiidalab-orca/blob/main/docs/pdos.md).
 
 The standard `StructureDataViewer` now covers input/final geometry and PDOS atom
 selection, including one-based atom ranges, picking and geometric measurements.
@@ -3995,7 +4213,7 @@ These are separate from the backend/PBE0 work.
 
 ## Open Follow-Ups
 
-**Reading order:** the November 4 Empa/ORCA sections supersede completed merge, dependency and pause gates in the dated list below. ELN/openBIS, combined scientific acceptance and explicitly deferred work remain open. Other ecosystems in this list were not globally re-verified.
+**Reading order:** the November 7–10 ORCA section supersedes old ORCA implementation, merge and testing gates; the November 4 sections retain the other Empa handoffs. ELN/openBIS and explicitly deferred work remain open. Other ecosystems in this list were not globally re-verified.
 
 - QE #1598 and its five companion verifier PRs are merged. The non-default
   activation guard is included; Bader/XSpec malformed-data checks and the
@@ -4105,6 +4323,7 @@ These are separate from the backend/PBE0 work.
 
 ## Update History
 
+- **2026-11-11:** Reconciled the unpublished CASSCF draft with November 7/8 merges, completed L00–L19 GUI tests and native noncontiguous QRO/restricted pilots, independent Hamiltonian/vector checks, immutable failures, exact deployed composition, draft #70/CI and remaining scope. Preserved the separate CP2K update and all scientific data.
 - **2026-11-11:** Imported CP2K/Surfaces molecular XPS implementation and local-only source heads, the first accepted CoPc beta half-hole state, failed solver attempts, exact recovery semantics and still-queued controlled follow-ups. Kept supported-stack, AE-region and Au-slab validation open.
 
 

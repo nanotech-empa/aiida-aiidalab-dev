@@ -2,6 +2,7 @@
 
 - **Status:** Collinear spin validated in QE/CP2K unfolding and the audited PythTB MFH case; broader spin modes remain open
 - **Last updated:** 2026-11-11
+- **ORCA continuation:** November 7–10 CASSCF/SA, GUI spin checks and noncontiguous QRO/restricted qualification; Git/runtime status rechecked November 11. The older prototype's missing-CASSCF statement is superseded below.
 - **CP2K XPS verification:** 2026-11-11 for neutral-doublet/removal-channel bookkeeping, numbered-kind guesses and one accepted beta half-hole CoPc C1s state. Other molecular states and SOC/multiplet physics are not validated by that pilot.
 - **Current verification:** 2026-11-04 for the scoped source/PR/release continuation below; numerical and browser evidence retain their own dated source and limits.
 - **Last verified:** 2026-10-18 for the frozen-geometry pentacene singlet/doublet pipeline and weighted-map checks; 2026-10-16 for the ORCA Dyson prototype conventions, local integration tests and published app heads; 2026-10-14 for the CP2K gap-parser spin channels and trajectory contract; 2026-09-30 for the PythTB app conventions and committed validation evidence; 2026-09-29 for the XPS builder regression; 2026-07-30 for the other electronic-structure paths
@@ -15,13 +16,46 @@ many-body topic rather than an extension of the electronic-structure spin
 channels indexed here. Their physics, checkpointing, and Daint orchestration
 are recorded in [ITensor spin chains](itensor-spin-chains.md).
 
+## November 7–10: CASSCF weights and prepared-orbital identity
+
+State-specific and state-averaged CASSCF are implemented and merged via
+[ORCA #39](https://github.com/nanotech-empa/aiidalab-orca/pull/39). An SA
+objective may include several multiplicities at one charge/geometry; each
+individual CI state retains its spin identity. Empty GUI weights mean equal
+weights per individual state, not per row. L11 verified three doublets plus
+one quartet at 0.25 each. These are orbital-optimization weights, **not**
+thermal populations, CG factors, coherent mixing amplitudes or spectral weights.
+Native block/root identities and all frozen readback energies are checked;
+normal termination or energy-only convergence does not qualify a reference.
+
+L08 preserves the existing Dyson highest-M_S/unpolarized conventions and
+ΔS=±1/2 rule. Changing the display convention does not move poles or apply
+component strength twice. Correlation corrections from MP2/NEVPT2/CASPT2
+are energy-only results; they do not supply corrected Dyson/Kondo vectors.
+L16 verifies separate singlet/triplet TDDFT family-local roots and residuals;
+triplet NTO previews remain unqualified, and native full-TDDFT NTO weights
+above one are not silently normalized.
+
+Noncontiguous QRO/restricted selections now prepare a separate shared reference.
+An omitted partially occupied source orbital is rejected; all charge/spin
+sectors must use the same prepared identity. Allyl's new neutral and cation
+sectors and independent full-Hamiltonian vectors pass; their model differs
+from the original contiguous CAS. Formaldehyde π/π* CASSCF after packing also
+passes, with starting mapping retained only as history after optimization.
+This does not qualify independently optimized-charge Dyson overlaps or new
+noncontiguous Dyson/Kondo calculations. Numerical evidence, UUIDs, precise
+source limits, preservation and PR70's draft state belong in the
+[current platform handoff](aiida-aiidalab-platform.md#november-710-orca-gui-acceptance-and-noncontiguous-cas).
+ORCA XPS remains paused separately from CP2K XPS.
+
 ## ORCA CASCI and Dyson spin factors
 
 **October 16 prototype, pending deeper scientific tests.** The app computes
 fixed-geometry, shared-spatial-orbital CASCI sectors at N and N+/-1, then
 single-electron Dyson transitions. The user confirmed the spin selection rule
-Delta S = +/-1/2. QRO/UNO inspection precedes active-space selection; future
-CASSCF is not implemented. The exact app/companion PR stack and validation are
+Delta S = +/-1/2. QRO/UNO inspection precedes active-space selection.
+CASSCF was not implemented at that date (superseded by the November 7–10
+continuation above). The exact app/companion PR stack and validation are
 recorded in the
 [platform handoff](aiida-aiidalab-platform.md#orca-electronic-structure-and-dyson-prototype-october-16-2026).
 
@@ -400,6 +434,7 @@ These tests do not certify an incomplete projected space as full-CAS converged.
 
 ## Update History
 
+- **2026-11-11:** Reconciled CASSCF/SA implementation, orbital-objective versus spectral weights, family-local optical spin roots, energy-only correlation limits and new prepared-reference identity checks; kept the separate CP2K update intact.
 - **2026-11-11:** Recorded CP2K neutral/reference and full/half-hole spin populations, preservation of numbered-kind guesses, one accepted beta state and the remaining scalar/SOC/multiplet boundaries.
 
 

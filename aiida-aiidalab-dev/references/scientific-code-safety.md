@@ -51,6 +51,36 @@ separate questions after a single solver pilot passes. The dated
 [CP2K XPS case](../memory/topics/aiida-aiidalab-platform.md#cp2k-molecular-xps-and-surfaces-handoff-november-2026)
 records the observed limits rather than a universal solver prescription.
 
+## Native orbital roundtrips and active-space identity
+
+An arbitrary MO selection can require a new packed spatial-orbital reference;
+it is not permission to relax a downstream contiguous-window guard. Preserve
+source/prepared permutations, occupied/active/virtual partitions and file
+digests. Verify the full signed coefficient/overlap matrix, occupations,
+geometry/basis and occupation-weighted density. Energy agreement or absolute
+overlaps alone do not establish phase and orbital identity. After orbital
+optimization, retain the starting permutation as history rather than claiming
+it still describes the optimized orbitals. Keep independently prepared models
+and their charge/spin sectors distinct.
+
+Native JSON roundtrips may change finite floating-point representation while
+preserving scientific data. Compare qualified numeric fields within the
+already approved tolerance, with finite checks and exact type, structure,
+ordering, integer and text identities. Do not broadly ignore unknown scientific
+fields, increase tolerances, fit phases or repair arrays to make a roundtrip
+pass. Recognized program metadata such as ORCA's `Citations` must survive the
+roundtrip too. Before another native retry, exercise the complete verifier on
+the existing failed pair and audit all remaining fields/matrices read-only.
+Use minimal synthetic fixtures for public regressions; raw native outputs and
+private calculation reports require their own publication authorization.
+
+For an independent same-Hamiltonian comparator, verify integral ordering, spin
+sector, additive constant exactly once, vector norms/spins and eigen-residuals.
+Do not align energies by a fitted shift or compare a different active selection
+as though it were merely a permutation of the old model. Reduced cube previews
+are visual data; do not infer quantitative normalization from their coarse grid
+or silently renormalize them.
+
 ## Reference comparisons and performance claims
 
 For stochastic or truncation-based numerical codes, distinguish an independent
