@@ -1,12 +1,40 @@
 # ELN and openBIS Integration
 
 - **Status:** Legacy openBIS v0.1.2 and ELN v0.1.4 are available. Modern #128 -> #132 -> #133 remains held/draft; ORCA exporter #153 adds an installed, read-only validated preview without lifting the existing merge gates.
-- **Last updated:** 2026-11-06
+- **Last updated:** 2026-11-11
+- **ORCA continuation verification:** November 11 for shared-export PR153's head/draft state; November 7/8 local adapter evidence retains its date. No new live export/schema test is claimed.
 - **Current verification:** 2026-11-06 for the ORCA export companion heads, installed review, legacy v0.1.2 and held-stack status below. Earlier numerical, schema and browser evidence retain their own dated source and limits.
 - **CDXML verification:** 2026-10-12 for current PR/pin and installed-source state; the affected consumer and integrated notebook tests were performed October 11. Earlier live-openBIS/browser evidence retains its dated scope.
 - **Latest verification scope:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-26 for the stable legacy release, exact refreshed PR heads/bases/draft state, merge regressions and dependency-test limitations. September 25 dev205/browser evidence below applies to its dated head, not automatically to the refreshed stack.
 - **Last verified:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-25 for draft nanotech-empa/aiidalab-openbis#133 and the installed app at `ded3d24`, its focused/full tests, dev205 end-to-end molecular creation test, preview scaling and live-manifest cache synchronization; 2026-09-23 for nanotech-empa/aiidalab-openbis#128 AQE 4/AQE 5 compatibility at `a923dd46`, nanotech-empa/aiidalab-openbis#132 divergence, export-UI order and startup profiling/validation, and the original CDXML reconstruction/search inventory; 2026-09-16/17 for live multi-root/large-upload evidence and dev cleanup receipts; earlier dated records below retain their original validation scope
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md)
+
+## November 7–11: ORCA CASSCF and correlation export continuation
+
+The ORCA bridge #38 is merged. Shared
+[openBIS #153](https://github.com/nanotech-empa/aiidalab-openbis/pull/153)
+is still **OPEN / draft**, head `91aa03e77bac9df71e0049193d1441b8d83aca6b`,
+base `feature/product-cxsmiles`, rechecked November 11. Existing parent-stack/
+Fabio merge gates remain; no merge or live server action is authorized here.
+
+The adapter/schema continuation includes CASSCF's complete optimized-reference
+state/weight/readback record and SC/FIC/DLPNO-NEVPT2/CASPT2 reference/correction/
+total-energy tables. CAS data remain labelled `UNCLASSIFIED_SIMULATION` with
+`METHOD_FAMILY=CAS`; natural-orbital cubes use `SPM_SIMULATION`, without inventing
+a KS eigenvalue DOS. Both normative schema documents accompany the change;
+existing objects/properties suffice, so no server schema mutation is implied.
+The whole-entry exporter still receives the geometry/SCF workflow UUID and
+uses only data already retrieved into AiiDA. External GBW/full cubes remain
+external; export performs no transport, retrieval or scientific job.
+
+The recovered November 7 draft records 21 focused adapter/bridge/scope checks
+and discovery of 19 completed workflows in its allyl entry. Its enlarged
+browser check timed out and the configured destination probe returned
+ConnectTimeout; neither establishes live export acceptance. No new live
+openBIS upload was performed during the later GUI/scientific acceptance.
+The noncontiguous-CAS work does not newly qualify shared-export/import round
+trips for those prepared references. See the
+[current ORCA scope](aiida-aiidalab-platform.md#november-710-orca-gui-acceptance-and-noncontiguous-cas).
 
 ## Repository Map
 
@@ -1420,6 +1448,9 @@ it must preserve the live authoritative-manifest check.
 
 ## November 6: ORCA whole-entry export
 
+**Historical PR state:** the November 7–11 continuation above supersedes the
+ORCA merge status and shared-export head below; older validation keeps its date.
+
 **Verified November 6, 2026.** [ORCA #38](https://github.com/nanotech-empa/aiidalab-orca/pull/38)
 at `3de76cadf6bce05a304d56546e96df85013b53b5` delegates to
 [openBIS #153](https://github.com/nanotech-empa/aiidalab-openbis/pull/153)
@@ -1553,6 +1584,7 @@ owns the completed non-ELN app merges and the separate legacy-version policy.
 
 ## Update History
 
+- **2026-11-11:** Recovered the CASSCF/correlation adapter continuation, rechecked draft #153's exact head and retained whole-entry/stored-data/schema boundaries plus unresolved live-export acceptance.
 - **2026-11-06:** Added ORCA whole-entry scope/category/storage contracts,
   canonical companion heads and actual app validation; recorded the import
   collision/final bridge and unchanged live-schema boundary. Reverified legacy

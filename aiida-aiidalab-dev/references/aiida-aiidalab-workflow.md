@@ -17,6 +17,36 @@ Do not infer installed capabilities from an unmerged component's documentation.
 Preserve versioned worker prefixes/Codes and active DMRG/QPU jobs. A source/docs change alone does
 not justify restarting workers or replacing the shared research checkout.
 
+## Composing a fix into a shared research preview
+
+Check the canonical component and the installed assembly separately. A component
+based on an older parent may lack working import routes, validation guards or
+entry points already installed by another chat. Compose the focused delta onto
+an installed-copy candidate, review that diff, and compare the full entry-point
+map before replacing files. Record before/candidate hashes and keep a reversible
+backup; do not copy an older whole file merely because its feature tests pass.
+
+Determine how changed code is loaded before scheduling a daemon reload. A pure
+helper read from package resources at submission and copied into the job can
+take effect without reloading cached backend classes. A changed cached CalcJob
+class may need a graceful restart. Coordinate a free point, preserve checkpoint
+content and pause flags, and compare them afterward; do not play or kill processes
+as part of activating a source patch. Existing authorization governs the exact
+activation; explain any additional permission required by an explicit rule or
+an actual tool rejection rather than inventing another approval gate.
+
+Review the complete helper graph when qualifying GUI resource controls. Hidden
+validators, automatic PDOS, catalog/export, cube and render stages need effective
+budgets too. Check stored CalcJob options and thread environments, sequential
+completion, stale-review invalidation and duplicate-submit prevention. A reused
+result must disclose its original resources/storage policy and that no new job
+runs; new requested settings do not describe an old calculation.
+
+For checksum-gated native inputs, stage the file under an unchecked name. Make
+the native program's expected filename available only after verification passes.
+Test a verifier that never starts, as well as a digest mismatch: a serial shell
+can continue after a failed helper launcher.
+
 ## Environment Checks
 
 For real-instance testing, first collect:

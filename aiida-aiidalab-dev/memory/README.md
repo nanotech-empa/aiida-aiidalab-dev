@@ -61,7 +61,7 @@ instance's continuation is recorded separately there.
 | Surface/Nanoribbons finalization | Surfaces, [Nanoribbons](https://github.com/nanotech-empa/aiidalab-empa-nanoribbons) | [Current Empa handoff](topics/aiida-aiidalab-platform.md#november-4-empa-merge-and-release-continuation) |
 | openBIS/ELN | [openBIS](https://github.com/nanotech-empa/aiidalab-openbis), [ELN](https://github.com/aiidalab/aiidalab-eln) | [ELN/openBIS exports and held stack](topics/eln-openbis.md#november-6-orca-whole-entry-export) |
 | Deployment configuration | [Empa setup](https://github.com/nanotech-empa/aiidalab-empa-setup), [ALPS config](https://github.com/nanotech-empa/aiidalab-alps-files) | Platform and [development workflow](../references/aiida-aiidalab-workflow.md) |
-| ORCA, CASCI, Dyson/Kondo, IR/Raman and QPU/simulator energies | [ORCA app](https://github.com/nanotech-empa/aiidalab-orca), its [agent index](https://github.com/nanotech-empa/aiidalab-orca/blob/main/docs/agents/README.md), app-owned chat guides | [Current ORCA/PDOS/export handoff](topics/aiida-aiidalab-platform.md#november-6-orca-pdos-and-shared-openbis-export), [spin conventions](topics/spin-polarized-systems.md#november-4-dyson-populations-and-quantum-solver-spin) |
+| ORCA, CASSCF/CASCI, correlation/optical spectra, Dyson/Kondo and QPU/simulator energies | [ORCA app](https://github.com/nanotech-empa/aiidalab-orca), its [agent index](https://github.com/nanotech-empa/aiidalab-orca/blob/main/docs/agents/README.md), app-owned chat/test guides | [GUI acceptance and noncontiguous CAS](topics/aiida-aiidalab-platform.md#november-710-orca-gui-acceptance-and-noncontiguous-cas), [CASSCF/spin boundaries](topics/spin-polarized-systems.md#november-710-casscf-weights-and-prepared-orbital-identity), [shared export](topics/eln-openbis.md#november-711-orca-casscf-and-correlation-export-continuation) |
 
 The planned third instance has no verified runtime/profile/source identity yet.
 Before importing or replacing anything, compare its own versions and dirty
@@ -92,6 +92,23 @@ its original checkout rather than republished as newly verified evidence.
 The existing GUI-test tab-cleanup rule is carried into the shared instructions.
 A pushed memory branch is distinct from merged main and from publication of
 the scientific feature branches; recheck all three before a fresh installation.
+
+## November 11 ORCA synchronization
+
+The installed package matched merged main `a84449e` before this continuation,
+including today's CP2K/XPS update. ORCA memory still stopped on November 6.
+The preserved November 7 draft is now reconciled with later merges, CASSCF/
+correlation/optical implementation, L00–L19 localhost GUI acceptance and the
+two native noncontiguous-CAS pilots completed November 10. Mutable app PR/CI,
+runtime and installed component hashes were rechecked November 11. PR70 stays
+draft; no app merge, scientific job or daemon reload belongs to this update.
+
+Skills and developer memory are packaged in the same **private** repository,
+`nanotech-empa/aiida-aiidalab-dev`. Real output files and complete private audit
+reports are not included. The original dirty draft checkout is preserved;
+this focused branch starts from current main and retains the CP2K records.
+Publication of this branch does not merge it into main or release the app.
+Fresh installations must select the published branch until it is merged.
 
 ## Reading Memory Safely
 
