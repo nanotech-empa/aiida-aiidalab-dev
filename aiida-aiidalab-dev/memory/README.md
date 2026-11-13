@@ -52,6 +52,7 @@ instance's continuation is recorded separately there.
 
 | Work | Repositories | Memory to read |
 | --- | --- | --- |
+| Shared conversational assistant and app integrations | [AiiDAlab AI assistant](https://github.com/nanotech-empa/aiidalab-ai-assistant), each host app's `assistant.json` and app-owned agent/workflow guides | [Platform: shared assistant](topics/aiida-aiidalab-platform.md#shared-ai-assistant-repository-and-openbis-migration-plan-november-13-2026), [ELN/openBIS assistant migration](topics/eln-openbis.md#shared-assistant-migration-audit-november-13-2026) |
 | QE / BandUPpy unfolding | [Empa QE postprocess](https://github.com/nanotech-empa/aiidalab-empa-qe-postprocess), [backend](https://github.com/nanotech-empa/aiida-nanotech-empa), [BandUPpy](https://github.com/band-unfolding/banduppy) | [QE/BandUPpy](topics/qe-banduppy-unfolding.md) |
 | CP2K unfolding and STM/SPM | [SPM](https://github.com/nanotech-empa/cp2k-spm-tools), backend, [Surfaces](https://github.com/nanotech-empa/aiidalab-empa-surfaces) | [Unfolding](topics/cp2k-unfolding-sparse-overlap.md), [SPM/skewed cells](topics/cp2k-spm-skew-cells.md) |
 | CP2K molecular XPS / GAPW core holes | [Surfaces](https://github.com/nanotech-empa/aiidalab-empa-surfaces), [backend](https://github.com/nanotech-empa/aiida-nanotech-empa) | [Molecular XPS handoff](topics/aiida-aiidalab-platform.md#cp2k-molecular-xps-and-surfaces-handoff-november-2026), [removal-channel conventions](topics/spin-polarized-systems.md#cp2k-core-hole-spin-channels-november-2026) |

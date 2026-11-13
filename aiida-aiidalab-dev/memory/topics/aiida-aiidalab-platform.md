@@ -1,7 +1,7 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Active development ecosystem
-- **Last updated:** 2026-11-11
+- **Last updated:** 2026-11-13
 - **ORCA acceptance verification:** native/GUI evidence through 2026-11-10; PR heads, CI, installed component hashes and runtime rechecked November 11. See the current handoff below; older ORCA implementation/merge gates are historical.
 - **CP2K XPS verification:** 2026-11-11 for the molecular feature sources, native single-site validation, partial-result browser navigation and scoped monitoring recovery below. This does not re-verify unrelated ORCA/openBIS drafts or establish a released production protocol.
 - **ORCA/export verification:** 2026-11-06 for PDOS/export PR heads, installed source, canonical app review and memory synchronization; earlier scientific evidence retains its date and scope. Historical October 25 XPS notes were recovered without checking current jobs.
@@ -19,6 +19,45 @@
 - **QE review verification:** 2026-10-12 for merged QE #1598 and companion verifiers, XSpec v0.4.1, deferred UI issues and core #7419 draft state. Local QE tests apply to `babda77`, not the later merged head; no deployment or live process repair was performed by this memory update.
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 - **Upload/retrieval verification:** 2026-10-12 for aiida-core #7726/#7730/#7731/#7732 heads, draft/review state, CI and the Fiza/Edan discussion on #7729; October 11 branch-update and CI-investigation evidence is recorded below. Implementation and local test evidence retain their original scope and limits.
+
+## Shared AI assistant repository and openBIS migration plan (November 13, 2026)
+
+The previously local shared assistant is now published as the private repository
+[`nanotech-empa/aiidalab-ai-assistant`](https://github.com/nanotech-empa/aiidalab-ai-assistant),
+created November 13, 2026. Remote `main` was verified at
+`f645665b7d8ffb302de10eb301697337f2d343e2`; the functional implementation is
+the earlier `c4a892172c34eaf05dbac0de315e3068bce479d6` plus the repository's
+licence, citation and software-credit packaging. The local editable checkout
+remains on `feature/shared-app-assistant` at `c4a8921`, so current remote state
+must be fetched before future changes.
+
+The package is the intended common conversation layer, not a second copy inside
+every scientific app. It already provides ChatGPT/Codex subscription sign-in,
+OpenAI/Anthropic/CSCS providers, persistent shared conversations, image input,
+provider-independent structured tools, review-gated actions, read-only AiiDA
+inspection, openBIS inspection/navigation, Git-backed guidance and reviewed
+live-memory corrections. Apps integrate through an adapter plus `assistant.json`
+and app-owned workflow/agent guides. Tools, schemas and validation remain owned
+by the app that understands the scientific operation; the common package owns
+conversation, provider, authentication, safety and presentation concerns.
+
+**Migration decision:** replace app-specific LLM orchestration progressively,
+but preserve and adapt useful domain tools rather than deleting them. The first
+pilot is `aiidalab-openbis`: extract/test Fabio's query semantics behind the
+shared tool registry, reach read-only parity, embed the common panel, retain the
+old chatbot behind a rollback flag, and retire it only after tool-level and
+browser acceptance. The openBIS details and current gaps are in the linked
+[ELN/openBIS audit](eln-openbis.md#shared-assistant-migration-audit-november-13-2026).
+Subsequent apps should repeat this pattern with small app-owned adapters and
+acceptance fixtures, rather than expanding one unrestricted global tool set.
+
+The requested target voice UX is browser microphone input without a separate
+text-send step. The proposed implementation uses WebRTC with automatic turn
+detection, optional visible transcript, and independently selectable written
+and/or spoken replies. This is a planned capability, not present in the verified
+repository. Browser credentials must remain ephemeral and server-mediated;
+ChatGPT/Codex subscription login and OpenAI Realtime API authorization are
+separate contracts and must not be presented as interchangeable until verified.
 
 ## November 7–10: ORCA GUI acceptance and noncontiguous CAS
 
