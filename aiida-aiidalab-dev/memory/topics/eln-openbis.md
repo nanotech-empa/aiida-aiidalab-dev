@@ -1,13 +1,45 @@
 # ELN and openBIS Integration
 
 - **Status:** Legacy openBIS v0.1.2 and ELN v0.1.4 are available. Modern #128 -> #132 -> #133 remains held/draft; ORCA exporter #153 adds an installed, read-only validated preview without lifting the existing merge gates.
-- **Last updated:** 2026-11-11
+- **Last updated:** 2026-11-13
 - **ORCA continuation verification:** November 11 for shared-export PR153's head/draft state; November 7/8 local adapter evidence retains its date. No new live export/schema test is claimed.
 - **Current verification:** 2026-11-06 for the ORCA export companion heads, installed review, legacy v0.1.2 and held-stack status below. Earlier numerical, schema and browser evidence retain their own dated source and limits.
 - **CDXML verification:** 2026-10-12 for current PR/pin and installed-source state; the affected consumer and integrated notebook tests were performed October 11. Earlier live-openBIS/browser evidence retains its dated scope.
 - **Latest verification scope:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-26 for the stable legacy release, exact refreshed PR heads/bases/draft state, merge regressions and dependency-test limitations. September 25 dev205/browser evidence below applies to its dated head, not automatically to the refreshed stack.
 - **Last verified:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-25 for draft nanotech-empa/aiidalab-openbis#133 and the installed app at `ded3d24`, its focused/full tests, dev205 end-to-end molecular creation test, preview scaling and live-manifest cache synchronization; 2026-09-23 for nanotech-empa/aiidalab-openbis#128 AQE 4/AQE 5 compatibility at `a923dd46`, nanotech-empa/aiidalab-openbis#132 divergence, export-UI order and startup profiling/validation, and the original CDXML reconstruction/search inventory; 2026-09-16/17 for live multi-root/large-upload evidence and dev cleanup receipts; earlier dated records below retain their original validation scope
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md)
+
+## Shared assistant migration audit (November 13, 2026)
+
+Read-only source comparison found complementary implementations. Fabio's
+`ai_agent/tools.py` contains domain-specific queries for objects by identifier,
+name and date; substances, crystals, two-dimensional materials and reaction
+products; sample provenance and measurements; simulations related to molecules,
+crystal concepts and reaction products; document retrieval; and an openBIS-to-
+AiiDA simulation import. Its LangGraph wrapper supports OpenAI/Gemini but keeps
+memory in-process, reads credentials from environment variables, creates a
+global openBIS session at import time and includes a write/import tool. The
+focused tests currently cover molecule-parent and substance matching only.
+
+The shared assistant's `openbis.py` instead has six bounded, credential-redacted
+read-only capabilities: connection status, schema inspection, paginated search,
+recent activity, versioned guide retrieval and links into the existing GUI. It
+uses the standard ELN configuration, one client per operation, same-origin TLS,
+server-side filtering where available and a transport that rejects non-read
+methods. It does not yet reproduce Fabio's typed material/sample/provenance
+queries or import operation.
+
+Therefore replacement is feasible but parity is not yet established. Preserve
+Fabio's domain semantics as tested app-owned query services, normalize their
+results to plain JSON, remove global sessions and N+1 lazy-object traversal,
+and register read-only operations with the shared assistant. Keep simulation
+import and all other mutations routed through the existing reviewed openBIS GUI
+until a separately designed, explicitly confirmed action contract exists. Test
+parity against representative inventories and relationship graphs, including
+pagination, permissions, missing links, duplicate names, chemistry identity and
+error redaction, before switching the notebook UI. The currently dirty
+`feature/product-cxsmiles` checkout contains unrelated export work and must not
+be used as the migration implementation worktree.
 
 ## November 7–11: ORCA CASSCF and correlation export continuation
 
