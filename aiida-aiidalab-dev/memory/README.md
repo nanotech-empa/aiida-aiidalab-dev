@@ -61,7 +61,7 @@ instance's continuation is recorded separately there.
 | CDXML, structure editing and cubes | [Empa widgets](https://github.com/nanotech-empa/aiidalab-widgets-empa), [widgets-base](https://github.com/aiidalab/aiidalab-widgets-base), [cubehandler](https://github.com/nanotech-empa/cubehandler) | [Platform: CDXML](topics/aiida-aiidalab-platform.md#cdxml-importer-editor-and-pr-recovery-2026-10-09), [ELN/openBIS](topics/eln-openbis.md) |
 | Surface/Nanoribbons finalization | Surfaces, [Nanoribbons](https://github.com/nanotech-empa/aiidalab-empa-nanoribbons) | [Current Empa handoff](topics/aiida-aiidalab-platform.md#november-4-empa-merge-and-release-continuation) |
 | openBIS/ELN | [openBIS](https://github.com/nanotech-empa/aiidalab-openbis), [ELN](https://github.com/aiidalab/aiidalab-eln) | [ELN/openBIS exports and held stack](topics/eln-openbis.md#november-6-orca-whole-entry-export) |
-| Deployment configuration | [Empa setup](https://github.com/nanotech-empa/aiidalab-empa-setup), [ALPS config](https://github.com/nanotech-empa/aiidalab-alps-files) | Platform and [development workflow](../references/aiida-aiidalab-workflow.md) |
+| Deployment configuration and clean-instance installation | [Empa setup](https://github.com/nanotech-empa/aiidalab-empa-setup), [ALPS config](https://github.com/nanotech-empa/aiidalab-alps-files) | [Setup readiness and later localhost acceptance](topics/aiida-aiidalab-platform.md#setup-readiness-and-localhost-acceptance-november-2026), [development workflow](../references/aiida-aiidalab-workflow.md) |
 | ORCA, CASSCF/CASCI, correlation/optical spectra, Dyson/Kondo and QPU/simulator energies | [ORCA app](https://github.com/nanotech-empa/aiidalab-orca), its [agent index](https://github.com/nanotech-empa/aiidalab-orca/blob/main/docs/agents/README.md), app-owned chat/test guides | [GUI acceptance and noncontiguous CAS](topics/aiida-aiidalab-platform.md#november-710-orca-gui-acceptance-and-noncontiguous-cas), [CASSCF/spin boundaries](topics/spin-polarized-systems.md#november-710-casscf-weights-and-prepared-orbital-identity), [shared export](topics/eln-openbis.md#november-711-orca-casscf-and-correlation-export-continuation) |
 
 The planned third instance has no verified runtime/profile/source identity yet.
@@ -117,6 +117,21 @@ completed-test tab rule also applies to Surfaces/QE: their active campaign
 handoff records cleanup of thirteen completed tabs while retaining active and
 pending-review sessions. Browser-agent handoffs must carry this rule explicitly;
 record reopening information first and preserve unrelated tabs/drafts.
+
+## November 13 setup and testing-handoff reconciliation
+
+Published main `8b5b4cb` lacked the November 5 selective-setup/Tigu-onboarding
+work and the later November 11–13 localhost-installer decisions. The existing
+platform topic now records both, with the setup/configuration PR heads rechecked
+on November 13. They remain draft and unmerged. The active testing handoff keeps
+their empty-container, localhost-only acceptance phase last; this memory update
+does not authorize starting that phase or merging either application PR.
+
+The August Daint known-host fix is historical: setup PR13 merged on November 1.
+Its old instruction to open a PR is replaced by the current paired-draft and
+fresh-instance acceptance follow-up. Installer implementation, Code registration
+and real GUI execution remain separate qualification layers. No new topic was
+needed, and unrelated dirty memory drafts were preserved.
 
 ## Reading Memory Safely
 

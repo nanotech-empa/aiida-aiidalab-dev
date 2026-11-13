@@ -2,6 +2,7 @@
 
 - **Status:** Active development ecosystem
 - **Last updated:** 2026-11-13
+- **Setup/readiness verification:** 2026-11-13 for setup PR14/configuration PR13 heads and draft/unmerged state, the merged Daint host-key prerequisite, and the later localhost-only installation/acceptance decisions. The 69-test implementation evidence is dated November 5; no fresh-container or remote acceptance was performed by this memory update.
 - **ORCA acceptance verification:** native/GUI evidence through 2026-11-10; PR heads, CI, installed component hashes and runtime rechecked November 11. See the current handoff below; older ORCA implementation/merge gates are historical.
 - **CP2K XPS verification:** 2026-11-11 for the molecular feature sources, native single-site validation, partial-result browser navigation and scoped monitoring recovery below. This does not re-verify unrelated ORCA/openBIS drafts or establish a released production protocol.
 - **ORCA/export verification:** 2026-11-06 for PDOS/export PR heads, installed source, canonical app review and memory synchronization; earlier scientific evidence retains its date and scope. Historical October 25 XPS notes were recovered without checking current jobs.
@@ -19,6 +20,199 @@
 - **QE review verification:** 2026-10-12 for merged QE #1598 and companion verifiers, XSpec v0.4.1, deferred UI issues and core #7419 draft state. Local QE tests apply to `babda77`, not the later merged head; no deployment or live process repair was performed by this memory update.
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 - **Upload/retrieval verification:** 2026-10-12 for aiida-core #7726/#7730/#7731/#7732 heads, draft/review state, CI and the Fiza/Edan discussion on #7729; October 11 branch-update and CI-investigation evidence is recorded below. Implementation and local test evidence retain their original scope and limits.
+
+## Setup readiness and localhost acceptance, November 2026
+
+### Maintained implementation and verification scope
+
+The November 5 work prepares future users and clean instances; it is not a
+repair request for the working container. GitHub state was rechecked on
+November 13. The paired implementation remains **draft and unmerged**, targeting
+`main` in each repository:
+
+| Owner | Branch | Verified head |
+| --- | --- | --- |
+| [Setup PR14](https://github.com/nanotech-empa/aiidalab-empa-setup/pull/14) | `feature/selective-safe-setup` | `d6ec14cb0c697c1bf9fb9c1544c4eb9a2ef31829` |
+| [Configuration PR13](https://github.com/nanotech-empa/aiidalab-alps-files/pull/13) | `feature/setup-readiness-checks` | `c07b336b2e72dc2f1f302c80315eb1af02d67749` |
+
+The setup app consumes the companion schema-2 bundle, including
+`runtime-catalog.yml`, `connection-help.yml` and selected installation tasks.
+Do not mix that configuration with the older consumer or implement a second
+localhost-registration route. Maintained recovery/acceptance sources are the
+[recreation runbook](https://github.com/nanotech-empa/aiidalab-empa-setup/blob/d6ec14cb0c697c1bf9fb9c1544c4eb9a2ef31829/docs/recreate-personal-docker.md),
+[clean-instance checklist](https://github.com/nanotech-empa/aiidalab-empa-setup/blob/d6ec14cb0c697c1bf9fb9c1544c4eb9a2ef31829/docs/clean-instance-acceptance.md)
+and [runtime installation guide](https://github.com/nanotech-empa/aiidalab-alps-files/blob/c07b336b2e72dc2f1f302c80315eb1af02d67749/docs/runtime-installation.md).
+Their fixed commits record the reviewed starting point; later qualified
+runtime/source identities must be reconciled before installation.
+
+### User-facing safety and configuration behavior
+
+- Users select computers, independent project accounts and any subset of codes.
+  Unselected resources are kept. Computers/codes absent from the catalog default
+  to **Keep**, with explicit deactivation choices. Existing Computer replacement
+  is opt-in and blocked when it would implicitly retire kept codes. Scientific
+  nodes are not deleted or rewritten. Affected unfinished work blocks changes.
+- **CSCS Kubernetes** keeps scientific execution remote. **Personal Docker**
+  offers optional native localhost definitions, with ARM64-specific choices only
+  on ARM64. `mac-localhost` means Linux inside the Docker container on the Mac,
+  with AiiDA label `localhost`, `core.local`/`core.direct`; it is not the macOS
+  host. Local-only setup needs no CSCS certificate. PythTB is an app Python
+  dependency, not a fictional executable Code.
+- Configuration refresh happens only through **Inspect updates**: synchronize
+  the selected ALPS branch first, preserve compatible accounts/selections/paths,
+  and inspect that revision. Startup reads the cache; branch selection and Apply
+  do not fetch. A first Inspect can clone the absent configuration checkout.
+  Newly discovered resources are not silently selected during refresh. Failed
+  sync stops planning; changed choices or another session's local revision
+  invalidate Apply. This lets maintainers edit the catalog without forcing
+  immediate user action through background version polling.
+- Apply preserves unrelated SSH entries with backups, uses batch SSH/timeouts,
+  bootstraps the supported ALPS host-key route and rejects changed trusted keys.
+  It checks selected uenvs/runtimes and runs only their supporting tasks before
+  registration. It no longer replaces the user's remote `.bashrc`. A failed
+  installation can leave owned files behind; retry must review that partial
+  state rather than claim transactional rollback.
+
+The catalog adds ORCA and its helpers for Tigu/personal Docker, BandUPpy workers,
+new SPM/sparse-overlap/unfolding and optional local QE/support tools. ORCA is
+excluded on Daint. BandUPpy already has an isolated-prefix installer; the
+existence of other native Code definitions does not mean their executables are
+automatically installed. Licensed ORCA and several native prefixes remain
+explicit prerequisites at these draft heads. Quantum-worker updates/new
+deployments remain deferred within this setup series; preserve existing
+identities. That scope does not cancel independently authorized app/worker
+testing in another campaign.
+
+### SSH onboarding and the Ritom failure class
+
+Every selected remote has a visible guide, also printed when its SSH check
+fails. ALPS users need valid CSCS credentials; install/open MFA CSCS and
+refresh/renew its certificate when needed. Unlock a passphrase-protected key
+through the normal agent. The setup app does not answer empty-password prompts.
+
+Existing Tigu access follows Docker → ELA → `jump1.empa.ch` → Tigu. The CSCS
+identity and Empa identity are separate. In the existing route, ELA's
+`ssh-add -t 5` temporarily loads its Empa key through the forwarded Docker agent;
+the private-key file can stay on ELA. A container's own `id_rsa` can be a
+different key and is not an equivalent migration shortcut. A new container
+needs valid CSCS credentials, its own working agent and the intended proxy
+configuration, not copied old agent environment/socket paths. Reusing the same
+registered key/account requires no new registration. The November 5 read-only
+inspection found that existing ELA public identity in Tigu's `authorized_keys`;
+this is dated account-specific evidence, not a promise about new accounts.
+
+For new access, **Prepare new Tigu key on ELA** explicitly creates/reuses an
+unencrypted Ed25519 pair at `~/.ssh/aiidalab-tigu/id_ed25519` on ELA. The action
+discloses the empty passphrase needed by the non-interactive proxy, preserves
+default keys, checks pair identity/ownership, refuses incomplete/symlink pairs,
+and keeps its private file on ELA with mode 600. Preparation disables agent
+forwarding; normal proxy use temporarily loads the chosen key. Only the public
+part is displayed in a copyable request to `aliaksandr.yakutovich@empa.ch`:
+
+> Please add the following public SSH key to my account on both the jump host and Tigu. Please confirm when access is active on both systems.
+
+The request includes CSCS and Empa/Tigu usernames and asks for referral if
+another administrator manages Tigu. The app sends no email and cannot grant
+first access. Both servers must authorize the identity; adding it on Tigu
+requires an already working login or its administrator. First-use trusted host
+keys for the jump host and Tigu must also be established with SCI-IT's
+instructions; the custom proxy fails strictly when trust is missing or changed.
+The editable Empa username defaults to the CSCS username. A blank ELA-key
+setting preserves the old default-key route; preparation selects the dedicated
+path and invalidates the plan. Validated account/path values feed both OpenSSH
+and AiiDA proxy definitions, removing the earlier fixed jump-host username.
+Updating an existing AiiDA Computer's saved route still requires explicit
+computer replacement/review.
+
+The reported CP2K/uenv failure on Ritom showed why image-list presence is not a
+readiness test: `store.squashfs` existed, but parent-directory access/group
+ownership prevented mounting. Slurm could fail before scheduler stdout/stderr
+was produced. The user reported a manual directory-traversal workaround and
+CSCS pointed to its [Ritom migration guidance](https://docs.cscs.ch/software/uenv/management/#migration-to-ritom).
+The app now attempts the selected image/view mount for already-listed images
+and after each missing-image pull, with repository/version/group/path
+diagnostics and distinct migration/quota/missing-image guidance. It does not
+automatically move repositories to Capstor or broaden scratch permissions with
+chmod/chown. The workdir change from configuration
+[PR10](https://github.com/nanotech-empa/aiidalab-alps-files/pull/10), merged
+September 17, does not prove that uenv repositories or old RemoteData migrated.
+Login checks cannot certify compute-node mounts or scheduler launch.
+
+### Validation already performed and its limits
+
+On November 5 the suite passed **69 tests** with Python 3.12.11, AiiDA 2.9.2
+and disposable `AIIDA_PATH`/profiles. Coverage included real localhost CLI
+registration through the widget/planner, keep/deactivate and running-work
+guards, SSH/config safety, failed uenv mounts/pulls, private source snapshots,
+and opt-in key preparation using only disposable local keys. Both actual Tigu
+proxy templates rendered and shell-parsed with default and distinct Empa
+accounts. The final email-wording follow-up passed its 12 focused tests.
+Targeted Ruff and companion changed-file pre-commit checks passed. Installed
+AiiDAlab was 26.6, below the declared 26.9 minimum; this is historical test
+evidence, not qualification of a supported fresh image. No remote key creation,
+email, remote installation, scientific submission or daemon restart was needed
+for that implementation validation.
+
+The snapshot exporter/runbook preserves package/source revisions, dirty source
+archives and Computer/Code identities privately. It does not export the live
+AiiDA database, credentials or licensed binaries, and does not release/merge
+ORCA or ITensor previews. Current environment, source, provenance and native
+runtime identity must each be checked in the destination instance.
+
+### Later testing decisions supersede the immediate broad acceptance plan
+
+The active November 11–13 testing campaign retained the same PR14/PR13 pair but
+placed **setup acceptance last**, after application testing, in a **second empty,
+independently isolated container**, initially **localhost only**. The original
+checklist's Tigu/Daint/Eiger steps remain broader product requirements; they
+are outside this later run. Do not start images, implement new installers or
+expand setup merely because the memory is being synchronized. The campaign
+continues to hold those actions and the application PR merges until that phase.
+
+Three separate verdicts are required: verified executable acquisition/install,
+AiiDA Computer/Code registration, and real tiny native execution through the
+GUI with retrieval/parsing/resources/reopening. A preinstalled runtime, Code
+record, `--version`, mock or successful application campaign cannot establish
+clean installation by the setup app. Begin future acceptance with PythonJob,
+then the existing BandUPpy installer, then native families in small groups,
+leaving CSCS accounts/certificates unset for the localhost-only run.
+
+The later installer plan extends the maintained selected-task route using the
+same scripts/manifests from the GUI and future Docker preparation. It calls for
+versioned immutable prefixes, verified sources/artifact checksums, architecture,
+native MPI/libraries/data, clear progress/logs and idempotent completed-prefix
+reuse. Incomplete/unknown/mismatched prefixes must be diagnosed, not overwritten;
+validate first and register last. Test missing executable/plugin/data, wrong
+architecture, bad checksum and interrupted-prefix retry with disposable inputs.
+Preserve custom registrations, scientific state, research, old containers and
+temporary backups through the first finalization/test cycle. No silent x86 emulation,
+global shell mutation, hidden package upgrade or automatic recursive cleanup.
+
+Retain the qualified runtime recipes for CP2K plus basis/potential data, QE and
+its selected helpers/pseudopotentials, SPM/PPAFM, CubeHandler offscreen rendering,
+licensed ARM64 ORCA with matching MPI/Fortran, and model runtimes. These native
+families need actual installer work and separate scientific/GUI qualification;
+PythTB remains an app dependency. The November 11 plan's assessment of official
+stack2026.1032 was not an acceptance result or an instruction to rebuild the
+subsequently aligned working environment. Later ORCA/DMRG/Block2 registration
+corrections belong in the eventual reconciled recipes; do not freeze the
+November 5 catalog as the final scientific runtime selection.
+
+Apply the existing [release/installation preflight](../../references/release-preflight.md)
+to the intended canonical composition and real import/metadata/source evidence
+before future acceptance. Preserve older test receipts at their original
+identities; new documentation does not transfer PASS to a new runtime. Check
+the latest testing handoff and retained exclusions before resuming a case.
+
+Private continuation locators, consulted November 13, are
+`/home/jovyan/opt/surfaces-gui-campaign-20261110/HANDOFF.md` and its
+`release-completeness-audit-20261111/arm64-bootstrap-inventory/LOCALHOST-INSTALLER-PLAN.md`.
+They locate the ongoing campaign rather than form a portable runtime dependency.
+The latter plan's consulted SHA-256 was
+`a5e50dbefae8304ffeb5cbeafa98b890d55814dddf1a3492d95950976e7af5c0`.
+Future agents must reconcile later handoff changes; the self-contained decisions
+above and maintained repository sources remain available without copying the
+private campaign or its scientific files into memory.
 
 ## Shared AI assistant repository and openBIS migration plan (November 13, 2026)
 
@@ -3201,6 +3395,14 @@ As of 2026-08-19 the change remains uncommitted and has no PR; it must be tested
 in a genuinely fresh container before publication. Do not replace host-key
 checking with `StrictHostKeyChecking=no`.
 
+**Superseded publication status, verified November 13:** the canonical
+[setup PR13](https://github.com/nanotech-empa/aiidalab-empa-setup/pull/13)
+merged on November 1 as `44d54832fe9d5e394d79ac28335126f2058b9990`.
+The older paragraph preserves the August observation. Current selective setup,
+SSH onboarding and the later empty-container acceptance hold are recorded in
+[the November setup continuation](#setup-readiness-and-localhost-acceptance-november-2026);
+do not open another PR from the historical dirty fix branch.
+
 The setup report also correctly identified two installed code definitions that
 differed from the selected integration configuration. `cubehandler-0.1.0` used
 `core.shell` instead of `nanotech_empa.cubehandler`, while the preview sparse
@@ -4324,11 +4526,13 @@ These are separate from the backend/PBE0 work.
 - Review the published Surfaces a2 and nanoribbons a0 integration stacks and
   their open component PRs; the alpha releases do not imply upstream merges.
 
-- Test `aiidalab-empa-setup` branch `fix/daint-known-host-alias` in a fresh
-  container with no existing SSH config or known-host entry; if one Inspect /
-  Apply cycle reaches Daint without terminal interaction or a page reload,
-  rebase it onto current `main` and open a focused PR against `main`; refresh
-  the derived alpha assembly only after that canonical PR moves.
+- Keep setup PR14 and configuration PR13 draft/unmerged until their separate
+  empty-container acceptance phase, after the current application campaign.
+  Follow the [November setup continuation](#setup-readiness-and-localhost-acceptance-november-2026):
+  localhost-only first, with acquisition, registration and real GUI execution
+  independently qualified. Remote onboarding/compute acceptance stays separate.
+  The earlier Daint host-key publication task is already resolved by merged
+  setup PR13; do not reopen the historical dirty branch as a new fix.
 - Review and merge `aiidalab-mfa-cscs#20`, then verify the first released app
   version containing the permission repair in a Kubernetes-backed instance.
 
@@ -4361,6 +4565,8 @@ These are separate from the backend/PBE0 work.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-11-13:** Imported the November 5 selective setup, explicit configuration refresh, Tigu/ELA public-key onboarding and Ritom/uenv readiness work; reverified the paired draft heads and superseded the old Daint-fix publication task. Reconciled later testing decisions: setup last, separate empty localhost-only acceptance, reusable native installers and independent installation/registration/GUI verdicts. Earlier 69-test evidence remains dated; no new runtime or scientific acceptance was performed.
 
 - **2026-11-11:** Reconciled the unpublished CASSCF draft with November 7/8 merges, completed L00–L19 GUI tests and native noncontiguous QRO/restricted pilots, independent Hamiltonian/vector checks, immutable failures, exact deployed composition, draft #70/CI and remaining scope. Preserved the separate CP2K update and all scientific data.
 - **2026-11-11:** Imported CP2K/Surfaces molecular XPS implementation and local-only source heads, the first accepted CoPc beta half-hole state, failed solver attempts, exact recovery semantics and still-queued controlled follow-ups. Kept supported-stack, AE-region and Au-slab validation open.
