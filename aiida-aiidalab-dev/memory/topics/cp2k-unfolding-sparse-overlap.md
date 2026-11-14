@@ -1,12 +1,49 @@
 # CP2K Unfolding and Sparse Overlap
 
-- **Status:** Unfolding and shared DFT components are merged; source-pinned SPM deployment, official feature release and combined scientific/ALPS acceptance remain distinct.
-- **Last updated:** 2026-11-04
+- **Status:** Current CP2K hBN workflow and projections qualified functionally on the finite path; official releases and broader scientific/ALPS coverage remain distinct.
+- **Last updated:** 2026-11-14
+- **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
 - **Current verification:** 2026-11-04 for the scoped source/PR/release continuation below; numerical and browser evidence retain their own dated source and limits.
 - **October 31 verification:** read-only release/PR/branch inspection and current continuation plan; no new runtime installation, numerical tests or deployment.
 - **October 14 verification:** geometry/core/CLI/frontends merged, Surfaces #284 and ALPS #11 refreshed/green or locally validated, and exact current preview pins. October 13 native graphene validation retains its exact assembled source.
 - **Last verified:** 2026-10-14 for current PR/release/preview state; 2026-10-12 for the #199 merge, tools #24 review gate and backend #228 CI; October 11 audit checked all four tools PRs. September 26 numerical results and older real CP2K/Daint tests retain their original dates.
 - **Related topics:** [platform](aiida-aiidalab-platform.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md)
+
+## November 14: maintained Surfaces hBN unfolding acceptance
+
+The current SPM source is `a0e486a12ad0102c6af5f9a9572c2449ec26e81e`, shared
+backend `43577b4b0bafdd449352685311c785420f2e3a39`; the current app source is
+listed in the platform closure. Older draft/preview queue entries below retain
+their dates and do not imply that those PRs still need merging.
+
+S09 actual GUI prepared a72atom hBN 6 × 6 primitive model: detS=36, 36 folded
+samples and 7 on-path points. Independent basis/atom mapping and reciprocal K/M
+checks passed, with mapping displacement below 5e-13 Å. Automatic primitive
+selection and explicit path review remain separate controls.
+
+ARM-native admission found the SCF form hardcoded ELPA/AVX 2 even though the
+backend already supported a choice. Focused
+[Surfaces 354](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/354)
+exposes that existing option; it does not change the physical algorithm or
+install a different binary. The user-reviewed form then submitted exactly one
+workflow `835173c9-bb8c-4e5f-a562-150e2e60f0e0`, with three serial native stages:
+OT8MPI ×1 thread, diagonalization 8MPI ×1 thread, helper 1 CPU. All finished 0, no retry.
+Forty-one scoped native checks and actual projection/window/k-map/fresh-reopen
+GUI checks passed. Completed pages and passive sampler were closed.
+
+This finite functional case computed only 8 empty **supercell** MOs on a7point
+path. It is not a dense conduction-band dispersion, full-BZ sum-rule check or
+cross-code energy-convergence study. GUI NPZ/plot downloads were not claimed
+where the actual page did not provide them. No CP2K repetition was used as a
+substitute for the separately agreed full-path QE/BandUPpy B05 case; see
+[the QE topic](qe-banduppy-unfolding.md#november-1314-complete-current-guinative-route-and-final-hbn-overlay).
+
+Sparse overlap/basis validation and newer lifecycle code were preserved during
+current-base ports. Do not restore old whole files from preview branches or
+silently assume a path request creates extra native folded points. Official SPM/
+backend/app releases containing the tested tree remain publication work, distinct
+from this existing-container scientific/GUI evidence and future ALPS acceptance.
+
 
 ## Repository Ownership
 
@@ -496,6 +533,8 @@ Official SPM v1.6.0 still predates the feature bundle; no new unfolding
 scientific calculation or ALPS acceptance was performed by this memory update.
 
 ## Update History
+
+- **2026-11-14:** Current CP2K hBN workflow and projections qualified functionally on the finite path; official releases and broader scientific/ALPS coverage remain distinct. Earlier dated science retains its original source identity; no test was rerun by this memory update.
 
 - **2026-11-04:** Imported the unpublished October continuation, then superseded its pending state with merged explicit-basis/MPI/multi-file/form contracts; retained separate numerical and deployment gates.
 

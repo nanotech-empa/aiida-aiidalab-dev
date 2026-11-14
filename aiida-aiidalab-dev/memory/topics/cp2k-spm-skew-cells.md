@@ -1,12 +1,109 @@
 # CP2K SPM Tools and Skewed Cells
 
-- **Status:** Skewed/unfolding, threshold, p-tip memory and multi-file basis changes are merged; official SPM feature release and final combined scientific/ALPS acceptance remain.
-- **Last updated:** 2026-11-04
+- **Status:** Modern Surfaces/NEB/PDOS/shared cube and Nano original-cube/LDOS corrections merged and scoped actualGUI/native checks completed; scientific and timing limits retained.
+- **Last updated:** 2026-11-14
+- **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
 - **Current verification:** 2026-11-04 for the scoped source/PR/release continuation below; numerical and browser evidence retain their own dated source and limits.
 - **October 31 verification:** read-only release/PR/branch inspection and current continuation plan; no new runtime installation, numerical tests or deployment.
 - **October 14 verification:** five SPM feature PRs merged, threshold #36/issue #31 and memory issue #10 still open, latest published SPM v1.6.0, and the corrected aiida-cp2k #230/#231/#234 heads/CI. Numerical validation below retains its October 13 source and limits.
 - **Last verified:** 2026-10-14 for current PR/release/preview state and the gap-parser correction; 2026-10-11/12 for CP2K #230/#231/#232 and the skewed-tools/viewer PR state; mathematical and real-run evidence below retains its original dates.
 - **Related topics:** [platform](aiida-aiidalab-platform.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [spin systems](spin-polarized-systems.md)
+
+## November 13–14: GUI/native acceptance, cube/render and restart corrections
+
+**Current campaign source:** Surfaces
+`e67f03840b10b318f95b5de90dfdb2a19001ac87`, backend
+`43577b4b0bafdd449352685311c785420f2e3a39`, SPM
+`a0e486a12ad0102c6af5f9a9572c2449ec26e81e`, shared widgets
+`8a97ed1ab7b448217ec165df3a3ba48a7495e9dc`, cubehandler
+`245db38e6a01279c3d911b4217fdf3757033ae14`. Earlier open-PR statements below
+are dated history, not current merge instructions. See the platform closure for
+current installation/hold decisions.
+
+### Real structure/NEB and PDOS behavior
+
+CH4 bare/slab and NH3 editor tests checked atom order, rigid placement, common
+cell/PBC, immutable stored geometry and representation extras independently.
+Visual supercells never became scientific geometry. Saved style fields survived
+fresh reopen/node switching; explicit same-node Load can retain unsaved geometry/
+style on official widgets-base 3.0.1, the known uninstalled #832 limitation.
+Effective native XYZ/PERIODIC may differ from sourceFFF when preserving the
+original 12 Å model; an unapplied NONE/MT suggestion is not the executed input.
+Gold slab tests were editor-only, not native gold calculations.
+
+NH3 geometry root `065c9d8a-479c-4561-b359-fd9cdde8c13d` and mirrored-endpoint
+SCF `4b73d0c8-8597-48cf-901f-f743c6414f2f` were serial Standard/PBE-D3,
+12 Å periodic, 4 MPI ×1 thread. The exact N reflection preserved H coordinates and
+pair distances; the frozen 1 meV endpoint-energy comparison passed. Historical
+NH3 NEB/restart/H2/adsorption evidence was reconciled before new submissions.
+
+Surfaces #345 corrected a real contradiction: the rebuilt dropdown showed 1 while
+the linked grouping model/helper still used 5. It restores reverse synchronization
+and preserves valid divisors during rebuild; one model remains the source of
+truth. Fifteen real GUI layouts (larger Daint layouts form-only) passed Show/tab
+changes. Separate backend #244 fixes `int(NPROC_REP/tasks_per_node)` yielding zero
+initial-SCF machines: allocate one complete replica environment with positive
+integer factorization, preserving requested threads and parent options.
+Surfaces #346 / QE postprocess #9 / Nano #97 refreshed all consuming pins. The CH4 native
+regression passed actual 2MPI-SCF→4 MPI-BAND allocation and GUI results/export,
+but BAND walltime / root exit 391 remained partial science, not a converged path.
+
+Surfaces #348 removed nested output scrolling from canonical app pages and fresh
+Search GUI. Surfaces #349 and the coordinated backend reader use repository APIs
+for packed PDOS objects rather than assuming loose-file paths. The failure is
+not evidence that users deleted files or that core lost the results. Fresh
+44 atom benzene/hBN PDOS root `d1901e23-40a1-4a16-a604-6da042c25757` completed
+serial OT/diagonalization at 4MPI ×1 thread; three-curve GUI, selections/Ylimits,
+FWHM, PNG/SVG/CSV and fresh reopen passed. Preserve the intentional common
+energy reference and existing projection semantics; no legacy array rewriting.
+
+### Original-grid registration and shared rendering
+
+Nanoribbons root `67881dcb-8301-4c3a-bc04-9faf45c6b666` completed 13 serial
+native children 0 for C8H4/QE 7.5. Full original cubes exposed a real crop defect:
+55.99999999999999 truncated to 55 while atoms used 56, shifting registration by
+about 0.078125 Å. Backend #246 uses one integer crop origin consistently; focused
+offline original-cube tests passed. Existing misregistered ArrayData remains
+historical, not silently repaired. Nano #101 exposes supported original cube-file
+viewing; corrected original 2D/3D/LDOS/download/reopen passed without repeating
+SCF/bands. Nano #102 fixes Γ–X endpoint weights for 12 inclusive samples:1 at 0/11,
+2 internally, preserving energies/Gaussians/cubes and k↔−k symmetry. An independent
+full-BZ reconstruction and actual text/IGOR exports passed. The older Nano 3D
+viewer remains explicit; a new shared CubeViewer port was not silently claimed.
+
+The shared Surfaces/ORCA viewer uses the same EMPA CubeViewer, with full original
+grid rendering and periodic model. A small user-approved two-H2O control root
+`d68422eb-d5ba-45be-8ee1-159872eed412` produced threeSCFs, two fragment
+optimizations and charge-difference helper `8a5d50b4-48c2-4c20-81e2-b98ffa6a51df`.
+The fragment-only walltime stop exposed a missing restart-handler override:
+normal GeoOpt/diagonalization already enabled it; it was not a general core
+regression. Exactly one separately authorized supported replay reused saved
+geometry and preserved other stages. Backend #247 adds the focused override.
+
+A first render segfaulted without headless GL yet was wrongly accepted 0; the
+next complete image exposed a camera crop. Preserve both failed/incorrect image
+records. Backend #248 validates required render outputs; an existing qualified
+headless launcher was bound without a new system-library install. Cubehandler #35
+corrected NGL's **rotation after translation**, `R(p+t)` rather than `Rp+t`,
+consistently for atoms/grid/plane, with projection tests and coordinated app pins.
+The final separately approved 800 × 800 render
+`ea877412-98a5-48a1-9ba5-d339e0cab221` passed native/actualGUI/freshreopen,
+PNG SHA-256 `31266b364f42d9379dcdfb70a12081e4989a293d73c58f98c8200ca6f7eb0b00`.
+No density/geometry was changed to fix the camera. First-load saved-view Restore
+timing remains unfixed; the tested settled second Restore is recorded honestly.
+
+### Limits and maintained owners
+
+Keep F01 AFM's scientific map anomaly and T01's constant-current fallback limits;
+functional/export success does not establish their missing physical checks.
+Home live process display can lag while fresh reopen is correct; no official
+Home/widget-base patch was silently installed. Surfaces #355/#356 separately fix
+the SCF heading and retired-section links, with 119 targeted tests plus actual
+Edit/Store/FromViewer/Show/grouping checks; no scientific formulas changed.
+Use app-owned fixes compatible with official dependencies; external #820/#832 still
+need review/release. New native faults follow Carlo's explicit retry decision,
+not automatic reruns or arbitrary tightened physical tolerances.
+
 
 ## Repository and PR State
 
@@ -502,6 +599,8 @@ acceptance remain open. The prior pending #36/#10/#31 and upstream CP2K release
 claims are superseded, not reasons to recreate PRs.
 
 ## Update History
+
+- **2026-11-14:** Modern Surfaces/NEB/PDOS/shared cube and Nano original-cube/LDOS corrections merged and scoped actualGUI/native checks completed; scientific and timing limits retained. Earlier dated science retains its original source identity; no test was rerun by this memory update.
 
 - **2026-11-04:** Preserved unpublished multi-file/PBE0 reviews; superseded memory/threshold and CP2K release gates with verified merges, exact memory evidence and remaining deployment/scientific limits.
 

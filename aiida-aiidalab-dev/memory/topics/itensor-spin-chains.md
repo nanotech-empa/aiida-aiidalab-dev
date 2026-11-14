@@ -1,7 +1,8 @@
 # ITensor Spin Chains, Model Hamiltonians and Adaptive Spectra
 
-- **Status:** L50 BLAS8 continuation completed successfully with all results retrieved; L101 remains explicitly terminated; integrated spin-graph/Hubbard ED/DMRG work and BLAS source are pushed on separate unmerged feature branches, pending scientific review and an integration decision
-- **Last updated:** 2026-11-04
+- **Status:** Complete general-spin/Hubbard Model app/backend integrated; tiny ED/DMRG/M06/M07 actualGUI/native cases closed with limits. Old paused research remains protected.
+- **Last updated:** 2026-11-14
+- **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
 - **Handoff verification:** 2026-11-04 for published branch heads, November 2 squash merges and migration boundaries; no scientific calculation was rerun.
 - **Last verified:** 2026-10-30 for L50 completion, retrieved files, Recovered history state, intentionally paused predecessors, installed runtime versions and exact GitHub branch heads; October 23 for independent Hubbard ED/DMRG and browser validation; October 26 for selective parent recovery and history regression tests. Earlier benchmarks retain their dated scope.
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md), [spin-polarized systems](spin-polarized-systems.md)
@@ -10,6 +11,61 @@ This topic covers Julia/ITensor spin and Hubbard model Hamiltonians, graph input
 DMRG/ED validation, Daint CPU optimization, and AiiDA orchestration. It is distinct
 from the electronic-structure spin-channel behavior indexed in
 [spin-polarized systems](spin-polarized-systems.md).
+
+## November 13–14: complete Model app integrated and tiny GUI suite closed
+
+**Supersedes the old chain-only/held-feature integration queue for this
+campaign.** Carlo explicitly required the latest complete app, including the
+Hamiltonian editor and Hubbard solvers; the September fixed-input/Gonçalo TODO
+was not a new prohibition on exposing already-implemented parameters.
+Current main commits are app
+`b80d059fca3e7fe121a031484079850d5295faf1` and backend
+`4f7f2f963bacb5e870fc118842004e31609c7c55`. The current-base paired integration
+preserved 27 editor/general-spin/Hubbard/runtime/static implementation blobs from
+the selected `d4f189f4ad9f9496758bfda8a4806716441e48c2` branch exactly, then
+added focused current-base recovery/export fixes. Both supported-core CI jobs
+passed on the reviewed integration heads.
+
+The actual browser suite exercised editor/model compilation, general mixed-spin
+and Hubbard ED/DMRG, supported localhost paths, views, exports and durable
+reopening. It did not qualify an unfinished physics path by inventing a tiny
+chain-only substitute. New native stages were serial and small, with exact
+budgets recorded per GUI review. Existing numerical checks remained active.
+
+The official Julia 1.12.6 Linux aarch 64 binary was checksum-verified. The frozen
+committed Project/Manifest and private depot were prepared separately; fresh GUI
+kernels and Code wrappers use the supported `ITENSOR_SPIN_JULIA_DEPOT` binding or
+guarded documented fallback. Do not point a new GUI at an unrelated old depot.
+Official Block2 0.5.4 cp312 Linux aarch 64 used a **standard pip --prefix layout** with
+`lib/python3.12/site-packages` in its scoped launcher environment. A trial
+`--target` layout broke launcher RECORD ownership and was rejected rather than
+weakening the checker. This is a native-runtime prefix, not the abandoned pyBIS
+dependency-prefix workaround. Existing runtime hashes/recipes are retained for
+future maintained setup #14/catalog #13 installers.
+
+M06 initially failed before spectral tasks because the recorded native launch
+path was wrong; no ground state rerun was justified. After focused backend/app
+corrections and explicit user recovery authorization, only the owned paused
+child was stopped. Recovery root `e4960c15-345e-4c4b-8348-348d8cccc4b0` reused
+ground state `7daffadf-6ede-463c-8c4f-173bbc59f7ad` and completed 9/9 spectral
+tasks; an18-state same-kernel reference audit passed. Original failed root
+`41247945-20b1-4152-a2de-e348dcba0227` remains distinct preserved provenance.
+Actual browser downloads/reopen and stale-link invalidation passed after
+[app 7](https://github.com/nanotech-empa/aiidalab-itensor-spectra/pull/7) /
+[8](https://github.com/nanotech-empa/aiidalab-itensor-spectra/pull/8).
+
+M07 root `56d73fdd-361d-42d9-bc74-e041bffcc0a7` tested the reviewed sector
+selection at−1/+0.5 meV and ground-sector-only 9tasks, with 81 checks against an
+eight-state dense reference. Corrected selected sectors/exports/reopen passed;
+optional manifold/race/scale/convergence limits remain explicit. Current app/
+backend commits are in the private release handoff; metadata 0.4.3.dev 0 does not
+constitute a published official release.
+
+This modern Model/ORCA DMRG inclusion does **not** revive old paused L50/L101/
+QPU/research experiments. Their dated checkpoints and validated results below
+stay protected, and no historical production record was relabelled or restarted.
+Fresh full-environment and setup/install acceptance remain later phases.
+
 
 ## Verified Current State
 
@@ -1202,6 +1258,8 @@ special-casing one benchmark.
   52da05d2-7c91-4332-a40d-e1ade9787b98
 
 ## Update History
+
+- **2026-11-14:** Complete general-spin/Hubbard Model app/backend integrated; tiny ED/DMRG/M06/M07 actualGUI/native cases closed with limits. Old paused research remains protected. Earlier dated science retains its original source identity; no test was rerun by this memory update.
 
 - **2026-11-04:** Recorded the canonical full-page results fix, verified app/skill
   squash merges and task-branch cleanup, rechecked published spin/Hubbard heads,

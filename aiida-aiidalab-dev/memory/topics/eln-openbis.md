@@ -1,13 +1,80 @@
 # ELN and openBIS Integration
 
-- **Status:** Legacy openBIS v0.1.2 and ELN v0.1.4 are available. Modern #128 -> #132 -> #133 remains held/draft; ORCA exporter #153 adds an installed, read-only validated preview without lifting the existing merge gates.
-- **Last updated:** 2026-11-13
+- **Status:** Legacy ELN0.1.5 published immutably before modern ELN/openBIS integration. Modern stack aligned with real supported dependencies; production writes/releases and external reviews remain separate.
+- **Last updated:** 2026-11-14
+- **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
 - **ORCA continuation verification:** November 11 for shared-export PR153's head/draft state; November 7/8 local adapter evidence retains its date. No new live export/schema test is claimed.
 - **Current verification:** 2026-11-06 for the ORCA export companion heads, installed review, legacy v0.1.2 and held-stack status below. Earlier numerical, schema and browser evidence retain their own dated source and limits.
 - **CDXML verification:** 2026-10-12 for current PR/pin and installed-source state; the affected consumer and integrated notebook tests were performed October 11. Earlier live-openBIS/browser evidence retains its dated scope.
 - **Latest verification scope:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-26 for the stable legacy release, exact refreshed PR heads/bases/draft state, merge regressions and dependency-test limitations. September 25 dev205/browser evidence below applies to its dated head, not automatically to the refreshed stack.
 - **Last verified:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-25 for draft nanotech-empa/aiidalab-openbis#133 and the installed app at `ded3d24`, its focused/full tests, dev205 end-to-end molecular creation test, preview scaling and live-manifest cache synchronization; 2026-09-23 for nanotech-empa/aiidalab-openbis#128 AQE 4/AQE 5 compatibility at `a923dd46`, nanotech-empa/aiidalab-openbis#132 divergence, export-UI order and startup profiling/validation, and the original CDXML reconstruction/search inventory; 2026-09-16/17 for live multi-root/large-upload evidence and dev cleanup receipts; earlier dated records below retain their original validation scope
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md)
+
+## November 12–14: published compatibility release and modern integration
+
+**Supersedes the earlier Fabio-held modern-stack status for the current
+campaign.** Fabio approved and merged ELN #95 to
+`729108927ff72cf7202dbb1b9cc69b3bf626e712`. On the user's explicit instruction,
+official **ELN v0.1.5** was published from that reviewed merged tree before the
+modern integration. Annotated tag 8ae7a481 targets 729108; publisher and tag CI
+succeeded. GitHub/PyPI wheel and sdist SHA/size matched, 26 artifact checks passed
+and eight package sources matched. Setuptools setup.cfg/egg_info normalization
+was documented rather than mislabelled source drift. The earlier hosted
+Python 3.9.25/core 2.6.3 recipe was not an available disposable local environment;
+do not claim a new published-wheel runtime test that was not run. Shared legacy
+guide/constraints update backend #243 merged 5bac4301; immutable compatibility
+artifacts and other frozen legacy releases were preserved.
+
+Modern ELN #93 was refreshed on 729108, 11 tests passed on Python 3.12/core 2.9.4/
+official widgets-base 3.0.1, and the user explicitly exercised repository-owner
+authority for this one merge. It was squash-merged to
+`fec283aa85d192b428fd42edc38dd47a8f74eefa`; that exception did not lift any
+external widgets-base review hold. Modern ELN still reports 0.1.5 metadata but
+has different content from immutable legacy 0.1.5 and needs a distinct modern
+release; never retarget the old tag/artifact.
+
+OpenBIS #128 refreshed the modern implementation onto the then-current official
+legacy master while preserving Fabio's #145–152 synchronization/instrument/
+measurement work. The reviewed squash merges are #128 (`63c20c79`),
+#132 (`1dbe7a0`), #133 (`ab6cdd30`), #153 (`6cf9b7e0`) and #154 (`27aec550`).
+PR #154 is the stored optical/NTO export companion to ORCA #41; it is explicitly
+included, with stored-only/no-remote-fetch boundaries. Parent PRs #114/#120/#123–127
+were closed only after preserved-head module/content proof of incorporation.
+No production schema/chemistry publication or live-server write was implied.
+
+Metadata followups aligned modern scientific dependencies to supported official
+ASE 3.29.0, scikit-learn 1.9.1, RDKit 2026.9.2 and official pyBIS 7.0.0rc6, plus
+the tested real LangChain/provider API and Langfuse 5.2.0 callback line. Real SDK
+imports/no-argument CallbackHandler, 390 tests without unused-provider mocks,
+normal pip check and source/import/declaration preflight passed. Qualified
+openBIS main is `8ee85327a0006b2c8bf68932537a5fe620899f5a`.
+
+### Normal pyBIS installation and review boundaries
+
+Official pyBIS 7rc wheels accidentally package 31 top-level dependency test files,
+two colliding with other packages' generic tests. Clean official 6.9 lacked that
+packaging mistake, but switching API lines or inventing a private prefix solely
+for unused dependency tests was an unnecessary detour. Carlo explicitly chose
+normal official 7rc6 pip installation with a tiny exact overlap backup/rollback.
+No custom binding, vendor patch, silent downgrade or upstream fixed-release wait
+was imposed. The current app imports ordinary global pybis 7. Actual runtime
+collisions would need their own impact diagnosis; all owners use the same rule.
+
+External widgets-base #820 (origin preservation) and 832 (same-node explicit reload)
+remain open, review-held and uninstalled on official 3.0.1. An inherited 820
+preview inclusion claim was corrected to held on November 14, preserving 387
+decision rows and identical actual source. Sasha was already requested on both;
+one authorized reminder is linked in the platform topic. Do not reintroduce the
+old f2773b82 fork pin or private reload overlays while refreshing modern apps.
+
+[openBIS 156](https://github.com/nanotech-empa/aiidalab-openbis/pull/156),
+head `d64dfaa6759fa841f1724fbd3a0e416b3dcbbce3`, is Fabio's new two-Markdown
+documentation proposal. On November 14 it was open, had no reviews and was
+reported nonmergeable. It was inventoried, not automatically merged or installed.
+Older openBIS proposals remain semantic-review candidates, not automatically
+retired from missing method names. Assistant feature migration below remains
+deferred; shared-source hosting/license publication did not switch the live UI.
+
 
 ## Shared assistant migration audit (November 13, 2026)
 
@@ -1615,6 +1682,8 @@ status is superseded). The [platform handoff](aiida-aiidalab-platform.md#novembe
 owns the completed non-ELN app merges and the separate legacy-version policy.
 
 ## Update History
+
+- **2026-11-14:** Legacy ELN0.1.5 published immutably before modern ELN/openBIS integration. Modern stack aligned with real supported dependencies; production writes/releases and external reviews remain separate. Earlier dated science retains its original source identity; no test was rerun by this memory update.
 
 - **2026-11-11:** Recovered the CASSCF/correlation adapter continuation, rechecked draft #153's exact head and retained whole-entry/stored-data/schema boundaries plus unresolved live-export acceptance.
 - **2026-11-06:** Added ORCA whole-entry scope/category/storage contracts,

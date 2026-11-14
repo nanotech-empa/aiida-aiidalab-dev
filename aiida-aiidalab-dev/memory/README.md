@@ -133,6 +133,28 @@ fresh-instance acceptance follow-up. Installer implementation, Code registration
 and real GUI execution remain separate qualification layers. No new topic was
 needed, and unrelated dirty memory drafts were preserved.
 
+## November 14 modern-campaign closure and synchronization
+
+The existing Edge manual campaign is executed with recorded limits, not a
+blanket scientific-convergence or release claim. Updated existing topics cover
+canonical source completeness, preserved accepted ORCA/DMRG, Surfaces/NEB/PDOS/
+cube corrections, complete Model/Hubbard and Nano cases, final hBN/BandUPpy,
+integrated mode candidate, modern ELN/openBIS after immutable legacy publication,
+and the official-release/review/setup-last boundaries.
+
+The installed skill matched25 current-main files before this update; two local
+request-driven GitHub triage edits were preserved for publication. Latest
+canonical main was8151253, including PR68 tab cleanup, PR69 executable preflight,
+PR70 assistant memory and PR71 setup handoff. Older dirty draft checkouts were
+preserved; this update starts on a separate clean current-base worktree.
+
+The final app source fingerprint is9b96a7a6; policy-only correction of inherited
+widgets-base820 inclusion yields manifest51849a02 without runtime change. Exact
+identities and scope are in the platform/QE topics. Fresh independent full rerun
+and setup14/catalog13 remain later phases. No app source, package, service or
+scientific operation belongs to this memory publication. A pushed branch is
+distinct from merged main; publication status must be stated explicitly.
+
 ## Reading Memory Safely
 
 1. Read this index and only the topic files relevant to the task.
