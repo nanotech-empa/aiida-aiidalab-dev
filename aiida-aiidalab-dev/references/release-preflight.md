@@ -53,6 +53,32 @@ scope or prove semantic preservation by itself. Review that evidence before
 marking an item verified. Set evidence expiry to a short campaign window and
 refresh it when the intended upstream stack changes.
 
+### Completeness and explicit exclusions
+
+Matching current `main` proves identity, not that every agreed feature reached
+that branch. Reconcile original runtime inventories, preserved branches and
+recorded decisions by functional group: introducing PR, current owner,
+replacement/retirement evidence, selected content and tests. Missing paths or
+entry-point names are candidates for this review, not a restoration list. A
+research/XPS branch may carry general fixes; review those deltas individually.
+Preserve accepted modern features without reviving deferred research workers.
+
+Keep every expected PR represented exactly once, including held/deferred items.
+Recheck inherited preview decisions against later user instructions. An open
+upstream PR must not remain marked required/included merely because an earlier
+fork contained it while the selected official release does not. In the November
+2026 campaign this affected widgets-base820; the runtime was already the correct
+official release, and only the old inclusion claim needed correction.
+
+Keep development freshness separate from release compatibility. Develop a fix
+on current canonical main/master, and check consumers against selected supported
+official dependency artifacts. An explicitly approved unreleased candidate may
+be GUI-qualified at its exact SHA, with its needed API, review owner and missing
+official release recorded separately. It is not a permanent branch/commit
+substitute in final published requirements. Maintainer review holds remain in
+force unless that specific repository's owner explicitly authorizes otherwise.
+Technical administrative access alone is not that authorization.
+
 ## Execute and retain the receipt
 
 Use the exact Python environment that will run the application:
@@ -93,6 +119,19 @@ A relevant source, installed metadata, import-origin or manifest change rejects
 the old qualification, even if the new source separately passes its updated
 manifest. Run fresh kernels/pages and the affected acceptance after the new
 composition is reviewed. Do not transfer PASS to a new assembly implicitly.
+
+Reassess affected evidence before submitting new science. Compare actual prior
+GUI/native cases, source methods, native inputs and data identities; a new
+fingerprint or a stale pending checkbox alone is not a reason to repeat a
+calculation. Keep the original evidence fingerprint and record why it remains
+applicable, needs a GUI-only retest, or needs genuinely new native evidence.
+
+For a policy-only decision correction, preserve the old manifest/receipt and
+prove all canonical file maps, imports, declarations, metadata and actual source
+fingerprint unchanged. Derive and check the corrected manifest from the explicit
+decision. This does not relabel old observations or require new native jobs.
+For a source change, use fresh kernels/pages for affected controls even when the
+package imports from an editable checkout.
 
 ## Example decision shape
 

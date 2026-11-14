@@ -1,7 +1,8 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
-- **Status:** Active development ecosystem
-- **Last updated:** 2026-11-13
+- **Status:** Existing Edge agreed manual suite executed with explicit scientific/UI limits; owned principal features merged. Fresh complete rerun, setup-last and required official dependency releases remain.
+- **Last updated:** 2026-11-14
+- **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
 - **Setup/readiness verification:** 2026-11-13 for setup PR14/configuration PR13 heads and draft/unmerged state, the merged Daint host-key prerequisite, and the later localhost-only installation/acceptance decisions. The 69-test implementation evidence is dated November 5; no fresh-container or remote acceptance was performed by this memory update.
 - **ORCA acceptance verification:** native/GUI evidence through 2026-11-10; PR heads, CI, installed component hashes and runtime rechecked November 11. See the current handoff below; older ORCA implementation/merge gates are historical.
 - **CP2K XPS verification:** 2026-11-11 for the molecular feature sources, native single-site validation, partial-result browser navigation and scoped monitoring recovery below. This does not re-verify unrelated ORCA/openBIS drafts or establish a released production protocol.
@@ -20,6 +21,185 @@
 - **QE review verification:** 2026-10-12 for merged QE #1598 and companion verifiers, XSpec v0.4.1, deferred UI issues and core #7419 draft state. Local QE tests apply to `babda77`, not the later merged head; no deployment or live process repair was performed by this memory update.
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 - **Upload/retrieval verification:** 2026-10-12 for aiida-core #7726/#7730/#7731/#7732 heads, draft/review state, CI and the Fiza/Edan discussion on #7729; October 11 branch-update and CI-investigation evidence is recorded below. Implementation and local test evidence retain their original scope and limits.
+
+## November 11–14 modern campaign: current closure and boundaries
+
+**Supersedes the earlier preview/held-stack/old-runtime queue descriptions for
+this campaign.** On November14 Carlo confirmed that the main/master branches of
+the owned modern apps contain the principal agreed, tested features. This means
+the existing-container manual campaign was executed with explicit limits; it
+does not mean universal scientific convergence, completed upstream releases or
+completed fresh-environment acceptance.
+
+The final candidate uses Python3.12.11, core2.9.4, AiiDAlab26.10.0 and official
+widgets-base3.0.1. The official QE app is the deliberately protected
+**v26.11.0 / `9354723e9e9a6f336beb05b2aab81013a1a1b891`** in both consumers.
+Carlo expressly forbids modifying/reinstalling that official app or reviving
+older substitutes. Ordinary GUI configuration/submission remains allowed.
+The main QE app and the separately owned EMPA postprocess app have distinct owners.
+
+### Qualified composition and executable evidence
+
+The final read-only preflight passes with manifest
+`51849a02874cef101044dade7b059a49bda52f9dc9c57e75970b943d5ca0cf2c`
+and actual-source fingerprint
+`9b96a7a6f4e605904ba655413ce30cde06ac9953ca4eda99d11c442f108d78fd`.
+All387 expected decision IDs have exactly one row, including explicit holds.
+Nineteen distinct runtime Git roots have matching intended heads and clean
+tracked sources; owned default heads were rechecked. Official release and
+explicit candidate selections are exceptions to blindly following upstream
+main. Generated numbered notebooks/checkpoints are not canonical source.
+
+| Component | Qualified source commit |
+| --- | --- |
+| ORCA app and companion backend | `d23481702ecce4cf62ad366421309dc7f67bfe1d` |
+| Surfaces, both consumers | `e67f03840b10b318f95b5de90dfdb2a19001ac87` |
+| aiida-nanotech-empa | `43577b4b0bafdd449352685311c785420f2e3a39` |
+| CP2K SPM | `a0e486a12ad0102c6af5f9a9572c2449ec26e81e` |
+| EMPA widgets | `8a97ed1ab7b448217ec165df3a3ba48a7495e9dc` |
+| Cubehandler | `245db38e6a01279c3d911b4217fdf3757033ae14` |
+| EMPA QE postprocess | `83f771f7ef8bc8fdef4d865e1c00995ef231c4a3` |
+| PythTB app | `bcd5a69c94f9ba10b9151d60d21cf6e54c56ddeb` |
+| Model Hamiltonians app | `b80d059fca3e7fe121a031484079850d5295faf1` |
+| Model backend | `4f7f2f963bacb5e870fc118842004e31609c7c55` |
+| Nanoribbons | `db6a5780239d1d03e139738021e949ea7971ece1` |
+| Vibroscopy explicit candidate | `817071ae8ef31328294d3e4f4e41e20fdfed21bc` |
+| Modern ELN | `fec283aa85d192b428fd42edc38dd47a8f74eefa` |
+| Modern openBIS | `8ee85327a0006b2c8bf68932537a5fe620899f5a` |
+
+The B05 GUI/native observations retain their actual manifest
+`34b614dca033d32171bac162a2d2766ffb41156b6b862be9e763a047c6c7544e`.
+The later51849a manifest corrects only an inherited widgets-base820 decision
+from required/included preview content to held/notinstalled. Every canonical
+file map, import, declaration, distribution requirement and actual-source hash
+remained identical; no new science or GUI rerun was needed. Original receipts,
+including mechanical failed probes, are retained rather than overwritten.
+
+### Consolidation, preservation and restored Surfaces entry points
+
+The initially outdated environment was aligned in the **existing** aiidalab_edge
+container through reviewed, pinned source/artifact commands, official wheels,
+actual metadata/import checks and guarded worker admission. No replacement
+image, Docker commit/pull/build or silent profile migration was used. The
+PostgreSQL client/server were15.18; `pg_dump`/`pg_restore` existed in the service
+Conda prefix despite being absent from the ordinary app PATH. Online repository
+backup used disk-objectstore's public consistency protocol and was independently
+copied/verified off-container. Temporary backup deletion was authorized only
+after the first finalization/test cycle, not as automatic blanket cleanup.
+
+The reviewed initial alignment preserved all24,379 then-existing nodes and
+added four runtime Codes. Later explicitly reviewed cleanup deleted499 test/
+Wenze nodes and489 exact local directories while preserving15,235 protected
+nodes and247 classified UUID workdirs. A separate, later user-requested ORCA
+manual-test cleanup removed1,076 connected campaign nodes,98 local directories
+and692 unreferenced repository objects, preserving24,383 preceding nodes,
+including the four Codes. These are different dated protection inventories,
+not interchangeable totals. Retired ORCA test UUIDs remain historical evidence;
+do not recreate them or claim they still reopen in the live database.
+
+Matching main hashes alone initially missed newer implemented Surfaces content.
+Preserved original sources/backups proved the launcher/icon/XPS branch was not
+lost. Focused current-base [Surfaces343](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/343)
+removed the stale dlink causing SCF startup failure while retaining the supported
+structure manager. [344](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/344)
+restored icons and an informational **CP2K XPS · Work in progress** launcher.
+Both consumers were deliberately aligned; actual fresh-home/SCF/WIP zero-native
+GUI checks passed. Original prototype scientific sources remain preserved.
+
+Missing old ORCA filenames or entry points were review candidates, not a
+restore list. A historical443-process/44-missing-entry-point inventory did not
+authorize reviving old workers. Current modern ORCA, shared CubeViewer,
+GUI-qualified DMRG and agreed QPU/ideal-simulator routes remain intact. Older
+paused research, external-orbital import/ACCCI research and XPS science remain
+separate. General fixes on research/XPS branches must still be reviewed
+individually; branch names do not establish either inclusion or exclusion.
+
+### Actual manual campaign and remaining limits
+
+Carlo ultimately assigned one agent this whole existing-container campaign,
+including real Playwright/Chromium GUI operation, Git/install/preflight and
+native/resource records. The earlier Primary-only Chrome division is historical.
+Existing Chromium worked using ephemeral child library paths from already
+installed runtimes; no new browser/system library installation was needed.
+Rendered widgets, NGL geometry, plots, real browser downloads and fresh reopen
+were exercised. Backend tests were not substituted for browser acceptance.
+
+- ORCA L00–L21 plus the separately planned noncontiguous-CAS group completed.
+  [PR73–79](https://github.com/nanotech-empa/aiidalab-orca/pull/73) were merged to
+  `2dd71529ec90ec3400e2fa3b7f73444c22a3e87a` and affected fresh GUI retests passed.
+  Later camera pin and mode-dependency metadata updates left those ORCA
+  implementation/backend bytes unchanged. Preserve per-case fingerprints.
+- Surfaces navigation/editor/styles/resources, CH3PBE/PBE0, NH3 endpoints,
+  NEB/restart/replica, adsorption, fresh PDOS and shared cube/render were checked.
+  November10 NH3 S04/S06 evidence already existed; a redundant later NH3 run
+  `812bddbd-961c-4874-aa6a-34c94570c2d9` was supported-killed with its child,
+  and both native/GUI terminal states were verified. A new hash or stale pending
+  checkbox is not a reason to rerun completed science.
+- Shared grouping [Surfaces345](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/345)
+  restored model-to-dropdown synchronization through Show/rebuild. Fifteen real
+  layouts, including form-only Daint metadata, passed. Separate backend
+  [244](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/244) fixed the
+  optional initial SCF's one-replica MPI factorization; all consumer pins and
+  editable metadata were reconciled. CH4 regression
+  `8cdbad4d-7faf-486a-b573-737ee843772d` exercised2MPI initialSCF then4MPI BAND.
+  Functional allocation/results/export/reopen passed; root391/BAND400 remain
+  honest partial-walltime science, not a converged NEB.
+- [Surfaces355](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/355)
+  fixed the SCF result heading; [356](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/356)
+  unlinked retired InputDetails sections so Edit/Store/FromViewer insertion keeps
+  the intermediate row.119 targeted tests and actual fresh GUI/Show/grouping
+  passed. Native formulas/geometry and earlier scientific evidence were retained.
+- PythTB TB00–TB05, complete Model ED/DMRG/Hubbard cases, Nanoribbons corrected
+  source/LDOS, CP2K unfolding, integrated mode projection and final full-path
+  QE/BandUPpy B05 were exercised; details live in their existing topics.
+
+Functional execution is not blanket scientific approval. Retain the F01 AFM
+map anomaly, T01 constant-current fallback limitation, optional832 same-node
+reload issue, Home live-monitor lag (fresh reopen correct), shared saved-view
+first-load Restore timing, unobserved transient-running/hidden-animation-timer/
+alternate-exporter branches and finite native/cutoff/band-window coverage.
+The Si ASE/Phonopy standard mass-table mismatch is a real upstream followup,
+not intrinsically invalid physics; see the spin/projection topic.
+
+### Releases, open PRs and next phase
+
+All22 attribution/licensing documentation PRs were merged, including assistant
+documentation. The private shared assistant repository preserves the original
+history; MIT2026nanotech-empa and confirmed authors Carlo Antonio Pignedoli /
+Fabio Lopes are recorded. Assistant feature integration remains deferred.
+
+November14 read-only GitHub audit found33 open PRs across nanotech-empa:12
+explicitly deferred,6 automated maintenance,8 older proposals requiring semantic
+review before any supersession claim,6 other-project proposals and Fabio's new
+[openBIS156](https://github.com/nanotech-empa/aiidalab-openbis/pull/156) documentation.
+It found no required included campaign PR still open after correcting820.
+Counting user-authored external proposals and known required aiida-orca89 gave51
+distinct open PRs. This is a dated inventory, not a mandate to merge/close all.
+
+External [820](https://github.com/aiidalab/aiidalab-widgets-base/pull/820) and
+[832](https://github.com/aiidalab/aiidalab-widgets-base/pull/832) remain open and
+uninstalled pending maintainer review. Sasha `yakutovicha` was already formally
+requested on both; Daniel Hollas also on832. On Carlo's explicit instruction,
+one [combined reminder](https://github.com/aiidalab/aiidalab-widgets-base/pull/832#issuecomment-6883728474)
+was posted and read back. No review request was duplicated, merge performed or
+branch protection changed. The connector's comment403 was handled with the
+already authenticated `cpignedoli` gh account; no credentials were exposed.
+
+Final publication needs official dependency releases containing tested APIs,
+especially [aiida-orca89](https://github.com/ezpzbz/aiida-orca/pull/89) and the
+explicit mode candidate/followup. Their development commits are qualification
+identities, not permanent substitutes for official dependency releases. Own apps/
+shared packages also need releases containing the tested trees; unchanged
+distribution version strings do not establish release-content equivalence.
+
+The **complete suite rerun on a fresh independent environment**, then setup14 /
+catalog13 localhost installation acceptance **last**, remain a separate phase.
+No fresh image/container action was performed here. Preserve research/profile,
+licensing requirements and verified reusable Julia/ITensor/Block2 recipes.
+Private campaign evidence is indexed by `PHASE1-RESULT-20261114.json`,
+`CASE-MATRIX.json`, `OPEN-PR-REPORT.md` and the dependency-release handoff;
+these are locators in the preserved campaign, not deployable runtime inputs.
+
 
 ## Setup readiness and localhost acceptance, November 2026
 
@@ -4565,6 +4745,8 @@ These are separate from the backend/PBE0 work.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-11-14:** Existing Edge agreed manual suite executed with explicit scientific/UI limits; owned principal features merged. Fresh complete rerun, setup-last and required official dependency releases remain. Earlier dated science retains its original source identity; no test was rerun by this memory update.
 
 - **2026-11-13:** Imported the November 5 selective setup, explicit configuration refresh, Tigu/ELA public-key onboarding and Ritom/uenv readiness work; reverified the paired draft heads and superseded the old Daint-fix publication task. Reconciled later testing decisions: setup last, separate empty localhost-only acceptance, reusable native installers and independent installation/registration/GUI verdicts. Earlier 69-test evidence remains dated; no new runtime or scientific acceptance was performed.
 

@@ -229,6 +229,34 @@ requirement metadata from a freshly tested, frozen legacy installation.
 - Push follow-up commits rather than force-pushing unless the user asks for history cleanup.
 - After every push or automated bot change, inspect the authoritative GitHub PR file list and full diff against the current base. Local status and the latest commit alone cannot reveal unrelated files already present in the PR or changes added by automation.
 
+### Request-driven triage for Carlo
+
+When triaging GitHub activity on Carlo's behalf, start or reopen work only for
+a comment that explicitly mentions `@cpignedoli` and asks him to take action,
+or for a task Carlo assigns directly. Read the comment and surrounding
+discussion to identify the requested action and whether it is already satisfied.
+A quoted mention, thanks, acknowledgement, review-request badge or notification,
+rebase, push, force-push, or changed head alone is not a new task. Do not launch
+another review, calculation, test run, or public reply solely because of one of
+those events.
+
+This criterion determines whether there is a task; it does not replace source
+freshness checks for an authorized task. Once work is requested, inspect the
+current head and reuse applicable evidence before deciding which checks need
+to be repeated.
+
+An organization-wide open-PR count is not the unfinished app queue. Separate
+explicitly included campaign fixes, held upstream reviews, deferred scientific
+work, release drafts, automated maintenance and older proposals outside the
+agreed scope. Keep exact heads/bases and reasons. An old PR is not automatically
+superseded; closing it needs content/incorporation or an explicit retirement
+decision. Respect an explicitly local-only cleanup request.
+
+Existing reviewer requests do not need to be repeated. When the user explicitly
+asks for a reminder, inspect recent comments first and send one focused reminder
+covering the relevant PRs. Verify the published comment and retain review holds;
+the reminder itself does not authorize merge, installation or external release.
+
 ### Practical importance of review findings
 
 Start with normal and reasonably foreseeable user workflows. For a proposed

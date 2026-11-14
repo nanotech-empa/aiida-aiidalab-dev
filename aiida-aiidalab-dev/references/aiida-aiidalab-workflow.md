@@ -335,6 +335,30 @@ Installer constraint enforcement discussed in
 [aiidalab/aiidalab#537](https://github.com/aiidalab/aiidalab/pull/537)
 is a design proposal, not an already implemented platform guarantee.
 
+Assess packaging collisions by supported-runtime impact. Generic top-level
+dependency `tests/` files can collide without affecting an application's runtime
+imports. Record exact affected files and recovery bytes, and apply the same
+criterion to all owners. Do not invent an ownership-precedence rule or require
+a private prefix, downgrade, upstream release wait or extra deployment mechanism
+solely to protect unused dependency tests. Actual runtime/source collisions need
+their own diagnosis. The November 2026 pyBIS 7 wheel case used normal pip with an
+exact small overlap backup; its packaging issue was disclosed separately.
+
+Distinguish executable installation, runtime verification, AiiDA Code/Computer
+registration and a real GUI-submitted execution. A catalog entry or existing Code
+does not install its scientific binary. Keep reusable installers in maintained
+setup/catalog sources, not private session memory. Native runtime metadata must
+match the public app selector's actual contract; do not duplicate a qualified
+runtime merely because its Code extras were registered in the wrong shape.
+
+For reviewed service control, retain an action/phase receipt even if a later
+postcondition fails. Query supported current status and bounded readiness before
+repeating a control: a stale daemon PID file after stop, or a consumer count of
+zero during worker startup, does not by itself mean that the control failed.
+Preserve the failed observation and reconcile the actual state. Consistent
+online disk-objectstore preservation uses its public backup protocol, rather
+than a plain tar of a live SQLite pack index and packs.
+
 ## Widget and background-task lifetime
 
 Separate three questions: can the kernel exit, can discarded widgets be

@@ -1,7 +1,8 @@
 # Spin-Polarized Systems
 
-- **Status:** Collinear spin validated in QE/CP2K unfolding and the audited PythTB MFH case; broader spin modes remain open
-- **Last updated:** 2026-11-11
+- **Status:** Accepted modern spin/optical/DMRG routes preserved; integrated mode candidate actualGUI passed with explicit external release and standard mass-table followup.
+- **Last updated:** 2026-11-14
+- **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
 - **ORCA continuation:** November 7–10 CASSCF/SA, GUI spin checks and noncontiguous QRO/restricted qualification; Git/runtime status rechecked November 11. The older prototype's missing-CASSCF statement is superseded below.
 - **CP2K XPS verification:** 2026-11-11 for neutral-doublet/removal-channel bookkeeping, numbered-kind guesses and one accepted beta half-hole CoPc C1s state. Other molecular states and SOC/multiplet physics are not validated by that pilot.
 - **Current verification:** 2026-11-04 for the scoped source/PR/release continuation below; numerical and browser evidence retain their own dated source and limits.
@@ -15,6 +16,66 @@ Quantum spin-chain calculations implemented with Julia/ITensor are a distinct
 many-body topic rather than an extension of the electronic-structure spin
 channels indexed here. Their physics, checkpointing, and Daint orchestration
 are recorded in [ITensor spin chains](itensor-spin-chains.md).
+
+## November 12–14: accepted modern spin routes and mode-candidate boundary
+
+The modern campaign retained the complete homogeneous ORCA/Model DMRG and
+agreed ideal-simulator/QPU-related interfaces while deferring older paused
+research experiments. Missing historical process entry points did not authorize
+restoring old workers. See the platform closure for exact current sources.
+
+Actual ORCA L00–L21 plus noncontiguous-CAS pilot GUI/native evidence covers
+selected-state and state-averaged CASSCF, explicit normalized root weights and
+independent frozen readbacks, energy-only correlation corrections, separate
+singlet/triplet optical families, CASCI sector source identity, Dyson CG/spin
+conventions, Kondo channel normalization and ideal-simulator/full-reference spin
+pairing. Sampled-space spin contamination/support warnings remain scoped to that
+approximate space; a successful full reference is separate. No silent energy
+alignment, normalization or solver/tolerance fallback was introduced.
+
+The L16 default full-TDDFT triplet request failed the native residual criterion
+and exposed no accepted spectrum. After the user explicitly authorized exactly
+ETol 1e-12/RTol 2.5e-7, retry
+`6a7cffe9-3609-4bf9-a4c3-de50baea1134` completed both families and preserved the
+failed entry. Singlet/triplet residuals were 1.35881e-7/1.3187e-8; triplet NTOs
+were honestly labelled unqualified rather than fabricated. This was not an
+automatic retry. Those disposable ORCA campaign records were subsequently
+user-deleted; UUIDs now identify retired evidence, not live reopen targets.
+
+### Vibrational mode participation: tested candidate, missing official release
+
+The explicitly selected candidate is
+`817071ae8ef31328294d3e4f4e41e20fdfed21bc`, combining the reviewed#189 feature
+with already-merged #194 setup changes. **Upstream #192 is also already merged**;
+official 1.3.2/current upstream line omits the mode-participation feature. Do not
+silently replace the approved candidate, merge/revert 192 or invent a future
+minimum version. Carlo coordinates the needed official feature release/review.
+The original 13 C1/C2 real AiiDA→Phonopy kind-conversion tests and Andrés's answer
+remain evidence, not missing work to restart without a source concern.
+
+Integrated real GUI used the existing 74atom C58H16 dataset, parent
+`3982d3ab-2506-4a67-a7ac-544c82d9e825`, vibration result
+`507799ac-0589-4b3a-82c8-b096bbb79479`. C1 maps to atom 56 and C2 to atom 55.
+Actual phononDOS/Raman/IR selected/complement/all/empty/numeric-index guards,
+separate polarized/depolarized Raman, browser JSON/Plotly arrays and fresh
+reopen passed. Participation uses mass-weighted displacements before Lorentzian
+broadening; complementary curves recover the full spectrum. No new phonon job
+or modification of stored masses was made. Exact-degenerate blocks were not
+present in this dataset; previous unit evidence remains distinct. NAC/all
+polarization geometries and forceconstant convergence were not requalified by
+viewing. Canonical phonopy@localhost registration used the existing 3.5.1 binary,
+was idempotent and did not install/downgrade numerical packages.
+
+An existing Si dataset exposed ASE 28.085 versus Phonopy 28.0855 mass tables.
+This ordinary table difference is a **real usability defect**, not intrinsically
+invalid physics. [Upstream 196](https://github.com/aiidalab/aiidalab-qe-vibroscopy/pull/196),
+head `29cf1140dd78b4f9965e9799d3638d695c77e175`, proposes relative 0.1% mapping
+tolerance and stored Phonopy masses for participation. On November 14 it was
+open/unreviewed and **not installed** in this candidate. Its author-reported 38
+tests/Safari check belong to that PR, not this campaign's current GUI proof.
+Required upstream review, candidate reconciliation and official-release decision
+remain before adopting that fix; do not relax isotope/mapping guards silently.
+
 
 ## November 7–10: CASSCF weights and prepared-orbital identity
 
@@ -433,6 +494,8 @@ check includes doublets and quartets and matches the full reference within
 These tests do not certify an incomplete projected space as full-CAS converged.
 
 ## Update History
+
+- **2026-11-14:** Accepted modern spin/optical/DMRG routes preserved; integrated mode candidate actualGUI passed with explicit external release and standard mass-table followup. Earlier dated science retains its original source identity; no test was rerun by this memory update.
 
 - **2026-11-11:** Reconciled CASSCF/SA implementation, orbital-objective versus spectral weights, family-local optical spin roots, energy-only correlation limits and new prepared-reference identity checks; kept the separate CP2K update intact.
 - **2026-11-11:** Recorded CP2K neutral/reference and full/half-hole spin populations, preservation of numbered-kind guesses, one accepted beta state and the remaining scalar/SOC/multiplet boundaries.
