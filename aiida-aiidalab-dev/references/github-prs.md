@@ -317,25 +317,52 @@ reviewer control. Verify the effective permission after it changes.
 
 ### Public-write safety
 
-Before creating or editing a PR, issue, review reply, or public comment:
+**Mandatory gate: do not publish or merge until every reference and intended
+closing action has been verified.** This applies to new and edited PR/issue
+bodies, comments, reviews, commit messages and generated squash messages.
 
-1. Resolve the exact `owner/repository`, object number, base branch, head branch,
-   and current head commit. Do not infer a repository from a bare number copied
-   from another discussion.
-2. Write cross-repository references as `owner/repository#number` or as a full
-   URL. Use bare `#number` only when the referenced object belongs to the same
-   repository as the body or comment.
-3. Preserve the established formatting and style of files primarily authored
+1. Resolve the exact destination `owner/repository`, object number, base/head
+   branches and current head commit. A number copied from another discussion
+   does not establish its repository.
+2. Enumerate every issue/PR reference in the final outgoing text. Verify its
+   intended repository, number and title from authoritative GitHub metadata.
+   Use `owner/repository#number` or a full URL for **every** cross-repository
+   reference. An app name before a bare number does not change GitHub's link
+   target, and an earlier qualified reference does not qualify later numbers.
+   Bare `#number` is permitted only for a verified object in the destination
+   repository. Use qualified references throughout multi-repository summaries,
+   including table cells, follow-up sentences and link labels that could be
+   mistaken for local references. If ownership is unresolved, stop the write
+   and resolve it; never guess or publish first and check later.
+3. Check automatic-closing syntax separately. Inspect the PR body, included
+   commit messages and proposed squash message for `close`, `closes`, `closed`,
+   `fix`, `fixes`, `fixed`, `resolve`, `resolves`, `resolved` and punctuation
+   variants followed by a reference. A full URL does **not** prevent automatic
+   closure. Use a closing expression only when closing that exact verified
+   target is intended and authorized by the task. For related or dependent
+   work, use neutral wording such as `Companion PR:` or `Related work:`; never
+   label a companion link `fix:`. Before merging, repeat this check on the
+   current GitHub body/messages and inspect linked closing targets when exposed.
+   Correct accidental closing expressions before proceeding.
+4. Preserve the established formatting and style of files primarily authored
    by someone else. Keep compatibility edits focused; do not combine them with
    cosmetic restructuring unless the restructuring is required and explained.
-4. Send multiline Markdown through a body file or standard input. Do not pass
-   escaped `\\n` sequences that may render literally, and do not rely on shell
-   quoting that can expand command substitutions or corrupt backticks.
-5. Read the object back from GitHub after every mutation and inspect the
-   rendered body or comment, links, base/head, current head commit, and PR diff.
-   Correct malformed or stale text by editing the original when that preserves
-   the discussion; do not add a second noisy correction comment unless the
-   correction itself needs an audit trail.
+5. Send multiline Markdown through a structured tool argument, body file or
+   standard input. Do not pass escaped `\\n` sequences that render literally,
+   or shell quoting that expands command substitutions or corrupts backticks.
+6. Read the object back from GitHub after every mutation. Verify the published
+   text and actual link targets, state, base/head, current head commit and PR
+   diff. After merging, verify intended closure effects; if another object
+   closes unexpectedly, inspect its timeline/closing source before attributing
+   the action to the user. Correct malformed or stale text in the original
+   object when that preserves the discussion; avoid a noisy correction comment
+   unless an audit trail is needed.
+
+Example: text posted in `nanotech-empa/aiidalab-ai-assistant` referring to the
+PDOS PR must say `nanotech-empa/aiidalab-empa-surfaces#358` or use its full URL.
+`Surfaces #358` would link to the wrong repository. A safe companion reference
+is `Companion PR: nanotech-empa/aiidalab-empa-surfaces#358`; a closing keyword
+before that otherwise correct reference can still close it unintentionally.
 
 ## Bug and Feature Intake
 
