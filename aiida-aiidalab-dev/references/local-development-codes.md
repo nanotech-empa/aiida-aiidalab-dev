@@ -8,6 +8,38 @@ For Daint, use `aiidalab-empa-setup` and `aiidalab-alps-files`; see
 HRSTM is deliberately out of scope here. Add it only after its local runtime,
 wrapper, architecture requirements, and smoke test have been reviewed.
 
+## Reuse maintained installers
+
+Before reconstructing an environment, read the dated
+[setup/Tigu handoff](../memory/topics/aiida-aiidalab-platform.md#november-16-maintained-installers-and-tigu-module-preparation)
+and inspect the maintained [catalog installation guide](https://github.com/nanotech-empa/aiidalab-alps-files/blob/0fb5b72ea348865452b10e5867ee0930afde1c5a/docs/runtime-installation.md).
+The historical commands below remain evidence for their stated platforms and
+versions; they are not instructions to downgrade a newer agreed deployment.
+
+The existing catalog owns `install-local-runtime.py`,
+`prepare-itensor-runtime.py`, per-family artifact/source locks and the Tigu
+module entry point. The setup app owns selection, inspection and registration.
+Use these same recipes for user and administrator deployments instead of a
+parallel installer or copying old binary prefixes. The November 16 pair remains
+draft/unmerged; check current heads and qualification before using it.
+
+- Reuse completed matching installations. Preserve unknown or failed prefixes;
+  distinguish their evidence from successful module receipts.
+- Adapt native artifacts, MPI/compiler libraries and data paths to the actual
+  architecture/OS. A valid resolver plan or `pip check` does not establish ELF
+  or glibc compatibility. A newer-library error alone does not establish that
+  the host glibc must be upgraded; first check the selected package/build route.
+- Retain Block2's standard prefix/launcher ownership and the committed Julia
+  Project/Manifest. An x86_64 dependency closure can differ from ARM64 without
+  changing the selected scientific source or reconstructing its environment.
+- Match the executable variant to the Code: a single-process OpenMP `ssmp` CP2K binary is not
+  a substitute for `psmp` in an MPI-enabled Code. If a source build is needed,
+  use the selected release's own build tooling and explicit accelerator choices.
+- Keep installation/import checks, module/MPI infrastructure checks, AiiDA
+  registration and real GUI/scientific execution as separate verdicts. Reuse of
+  an existing module proves no fresh install; a version/import probe proves no
+  scientific calculation.
+
 ## ORCA and Open MPI numeric-type support
 
 For licensed ORCA binaries, match the Open MPI version named by the

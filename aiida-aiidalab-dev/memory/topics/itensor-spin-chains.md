@@ -1,7 +1,8 @@
 # ITensor Spin Chains, Model Hamiltonians and Adaptive Spectra
 
 - **Status:** Complete general-spin/Hubbard Model app/backend integrated; tiny ED/DMRG/M06/M07 actualGUI/native cases closed with limits. Old paused research remains protected.
-- **Last updated:** 2026-11-14
+- **Last updated:** 2026-11-16
+- **Native preparation verification:** 2026-11-16 for the unchanged frozen Model environment prepared/imported on x86_64 Tigu and native Block2 module checks; no new ED/DMRG/spectral calculation or research continuation.
 - **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
 - **Handoff verification:** 2026-11-04 for published branch heads, November 2 squash merges and migration boundaries; no scientific calculation was rerun.
 - **Last verified:** 2026-10-30 for L50 completion, retrieved files, Recovered history state, intentionally paused predecessors, installed runtime versions and exact GitHub branch heads; October 23 for independent Hubbard ED/DMRG and browser validation; October 26 for selective parent recovery and history regression tests. Earlier benchmarks retain their dated scope.
@@ -11,6 +12,40 @@ This topic covers Julia/ITensor spin and Hubbard model Hamiltonians, graph input
 DMRG/ED validation, Daint CPU optimization, and AiiDA orchestration. It is distinct
 from the electronic-structure spin-channel behavior indexed in
 [spin-polarized systems](spin-polarized-systems.md).
+
+## November 16: reuse the frozen Model and Block2 installation procedures
+
+The maintained setup/catalog continuation is recorded in the
+[platform handoff](aiida-aiidalab-platform.md#november-16-maintained-installers-and-tigu-module-preparation).
+Carlo explicitly requires reusing installation knowledge instead of rebuilding
+the procedure from memory fragments. Backend
+`4f7f2f963bacb5e870fc118842004e31609c7c55` and official Julia 1.12.6 were retained
+for the Tigu x86_64 preparation. The committed environment exactly matches the
+November 11 qualified preparation:
+
+| File | SHA-256 |
+| --- | --- |
+| `Project.toml` | `d57ca8566d07e89f7a9270de236d16f922da3277ef2c1cc3a71de26a52daa148` |
+| `Manifest.toml` | `82e919f11c298f6bb9882cd4a3772c47cfd93aaffea3018d3f7b30662e9be28a` |
+
+The existing `prepare-itensor-runtime.py` instantiated/precompiled that frozen
+environment and imported its libraries successfully, then published a completed
+module receipt. Compute-only preparation does not bind or replace a GUI home
+depot. A clean exact source capsule supplied the private backend without copying
+credentials or a research environment to the compute node. Any administrator
+delivery of this source remains private. No new solver implementation, package
+re-resolution, numerical qualification or ED/DMRG/spectrum was claimed.
+
+Block2 remains official 0.5.4 with owned launcher/standard-prefix checks.
+Its x86_64 wheel declares MKL dependencies absent from the ARM64 wheel; the
+complete architecture-specific dependency closure was used and native imports/
+module checks passed. Do not copy ARM64 wheels or unrelated old research
+prefixes. Installation/module evidence does not transfer the earlier GUI/native
+DMRG results onto a new runtime or resume any older paused worker.
+
+The setup/catalog pair stays draft/unmerged pending independent supported
+fresh-instance acceptance. Modern DMRG/Hubbard/editor capabilities and all
+earlier scientific evidence/limitations are retained.
 
 ## November 13–14: complete Model app integrated and tiny GUI suite closed
 
@@ -1259,6 +1294,7 @@ special-casing one benchmark.
 
 ## Update History
 
+- **2026-11-16:** Recorded reuse of the exact committed Julia Project/Manifest for successful Tigu x86_64 preparation/imports and architecture-specific Block2 dependencies. Cross-linked maintained setup owners; no new solver, numerical test or paused research continuation.
 - **2026-11-14:** Complete general-spin/Hubbard Model app/backend integrated; tiny ED/DMRG/M06/M07 actualGUI/native cases closed with limits. Old paused research remains protected. Earlier dated science retains its original source identity; no test was rerun by this memory update.
 
 - **2026-11-04:** Recorded the canonical full-page results fix, verified app/skill

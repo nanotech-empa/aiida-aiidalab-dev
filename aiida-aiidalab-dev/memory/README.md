@@ -61,7 +61,7 @@ instance's continuation is recorded separately there.
 | CDXML, structure editing and cubes | [Empa widgets](https://github.com/nanotech-empa/aiidalab-widgets-empa), [widgets-base](https://github.com/aiidalab/aiidalab-widgets-base), [cubehandler](https://github.com/nanotech-empa/cubehandler) | [Platform: CDXML](topics/aiida-aiidalab-platform.md#cdxml-importer-editor-and-pr-recovery-2026-10-09), [ELN/openBIS](topics/eln-openbis.md) |
 | Surface/Nanoribbons finalization | Surfaces, [Nanoribbons](https://github.com/nanotech-empa/aiidalab-empa-nanoribbons) | [Current Empa handoff](topics/aiida-aiidalab-platform.md#november-4-empa-merge-and-release-continuation) |
 | openBIS/ELN | [openBIS](https://github.com/nanotech-empa/aiidalab-openbis), [ELN](https://github.com/aiidalab/aiidalab-eln) | [ELN/openBIS exports and held stack](topics/eln-openbis.md#november-6-orca-whole-entry-export) |
-| Deployment configuration and clean-instance installation | [Empa setup](https://github.com/nanotech-empa/aiidalab-empa-setup), [ALPS config](https://github.com/nanotech-empa/aiidalab-alps-files) | [Setup readiness and later localhost acceptance](topics/aiida-aiidalab-platform.md#setup-readiness-and-localhost-acceptance-november-2026), [development workflow](../references/aiida-aiidalab-workflow.md) |
+| Deployment configuration and clean-instance installation | [Empa setup](https://github.com/nanotech-empa/aiidalab-empa-setup), [ALPS config](https://github.com/nanotech-empa/aiidalab-alps-files) | [Current maintained installers and Tigu modules](topics/aiida-aiidalab-platform.md#november-16-maintained-installers-and-tigu-module-preparation), [earlier setup/readiness decisions](topics/aiida-aiidalab-platform.md#setup-readiness-and-localhost-acceptance-november-2026), [reusing installation procedures](../references/local-development-codes.md#reuse-maintained-installers) |
 | ORCA, CASSCF/CASCI, correlation/optical spectra, Dyson/Kondo and QPU/simulator energies | [ORCA app](https://github.com/nanotech-empa/aiidalab-orca), its [agent index](https://github.com/nanotech-empa/aiidalab-orca/blob/main/docs/agents/README.md), app-owned chat/test guides | [GUI acceptance and noncontiguous CAS](topics/aiida-aiidalab-platform.md#november-710-orca-gui-acceptance-and-noncontiguous-cas), [CASSCF/spin boundaries](topics/spin-polarized-systems.md#november-710-casscf-weights-and-prepared-orbital-identity), [shared export](topics/eln-openbis.md#november-711-orca-casscf-and-correlation-export-continuation) |
 
 The planned third instance has no verified runtime/profile/source identity yet.
@@ -154,6 +154,23 @@ identities and scope are in the platform/QE topics. Fresh independent full rerun
 and setup14/catalog13 remain later phases. No app source, package, service or
 scientific operation belongs to this memory publication. A pushed branch is
 distinct from merged main; publication status must be stated explicitly.
+
+## November 16 setup/Tigu continuation
+
+The existing platform and ITensor topics now record the current schema 4 draft
+pair, 112/36 tests and exact-head CI, the reused native installers and unchanged
+frozen Julia environment, and ten actual Tigu installation/module families with
+two-rank MPI checks. The latest CPU-only CP2K 2026.2 requirement and unresolved
+binary-library/glibc compatibility are explicit; no system glibc upgrade was
+concluded or requested. No scientific job or fresh-container acceptance belongs
+to these installation checks. The private administrator handoff is prepared,
+not sent, and both application PRs remain draft/unmerged.
+
+The historical Edge PASS remains dated November 14. The November 16 observed
+runtime preflight fails with platform/source drift; do not turn that historical
+receipt into a current acceptance claim. Older setup schemas/heads are preserved
+as superseded snapshots, not recreated as another bootstrap. No new topic was
+needed and unrelated dirty drafts remain preserved.
 
 ## Reading Memory Safely
 
