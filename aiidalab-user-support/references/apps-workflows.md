@@ -9,6 +9,21 @@
 - Refresh resources or select codes manually only when supported by the current app.
 - A temporary downgrade requires an exact known-working version and preservation of the current error report; avoid hybrid environments.
 
+## Native runtime installation versus workflow execution
+
+Locate the maintained app/setup recipe before recommending another bootstrap.
+Capture the actual executable, architecture, library-loader error and selected
+runtime version. A resolver or `pip check` can succeed while a native library
+requires a newer glibc than the host; this is not proof that system glibc must
+be upgraded. Check for a compatible build or the release's official build route
+while preserving the user's selected scientific version and existing system.
+
+Keep four observations separate: executable acquisition/install, imports or
+module/MPI checks, AiiDA Computer/Code registration, and actual workflow
+execution with parsed results/reopening. Reusing a preinstalled module is not
+fresh-install evidence. Match the executable variant and MPI to the Code; a
+serial binary does not become MPI-capable by launching several copies.
+
 ## Workflow triage
 
 - Ask for the scientific objective before choosing an app.

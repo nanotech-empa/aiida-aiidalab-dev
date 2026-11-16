@@ -1,9 +1,9 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** Existing Edge agreed manual suite executed with explicit scientific/UI limits; owned principal features merged. Fresh complete rerun, setup-last and required official dependency releases remain.
-- **Last updated:** 2026-11-14
+- **Last updated:** 2026-11-16
 - **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
-- **Setup/readiness verification:** 2026-11-13 for setup PR14/configuration PR13 heads and draft/unmerged state, the merged Daint host-key prerequisite, and the later localhost-only installation/acceptance decisions. The 69-test implementation evidence is dated November 5; no fresh-container or remote acceptance was performed by this memory update.
+- **Setup/readiness verification:** 2026-11-16 for refreshed draft PR14/configuration PR13, schema4, 112/36 tests, exact-head CI and ten Tigu installation/module receipts plus two-rank MPI infrastructure checks. CP2K remains blocked by the selected binary closure's glibc requirements; no Tigu scientific or fresh-instance acceptance is claimed. Earlier November5/13 evidence remains dated below.
 - **ORCA acceptance verification:** native/GUI evidence through 2026-11-10; PR heads, CI, installed component hashes and runtime rechecked November 11. See the current handoff below; older ORCA implementation/merge gates are historical.
 - **CP2K XPS verification:** 2026-11-11 for the molecular feature sources, native single-site validation, partial-result browser navigation and scoped monitoring recovery below. This does not re-verify unrelated ORCA/openBIS drafts or establish a released production protocol.
 - **ORCA/export verification:** 2026-11-06 for PDOS/export PR heads, installed source, canonical app review and memory synchronization; earlier scientific evidence retains its date and scope. Historical October 25 XPS notes were recovered without checking current jobs.
@@ -21,6 +21,144 @@
 - **QE review verification:** 2026-10-12 for merged QE #1598 and companion verifiers, XSpec v0.4.1, deferred UI issues and core #7419 draft state. Local QE tests apply to `babda77`, not the later merged head; no deployment or live process repair was performed by this memory update.
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 - **Upload/retrieval verification:** 2026-10-12 for aiida-core #7726/#7730/#7731/#7732 heads, draft/review state, CI and the Fiza/Edan discussion on #7729; October 11 branch-update and CI-investigation evidence is recorded below. Implementation and local test evidence retain their original scope and limits.
+
+## November 16: maintained installers and Tigu module preparation
+
+**Supersedes the older setup heads/schema and the claim that Tigu module
+automation is only a proposal.** Carlo requested an executable installer for
+all selected codes, first tested in the personal Tigu account, then usable by
+Sasha for administrator modules. The policy is a compatible versioned module
+first, complete selected per-user installation otherwise. Reuse the recorded
+installation procedures; do not create another bootstrap foundation.
+
+### Current paired sources and implementation owner
+
+Both PRs are still **draft, open and unmerged**. Their current-main sources,
+authoritative file lists and exact-head CI were rechecked November 16:
+
+| Owner | Candidate head | Current default base |
+| --- | --- | --- |
+| [Setup PR14](https://github.com/nanotech-empa/aiidalab-empa-setup/pull/14) | `1c8271cb85c1ac989fc6c7648d6c3d13063fece2` | `e612e7f7f60004fd19847e29e86c5e7122912c3c` |
+| [Catalog PR13](https://github.com/nanotech-empa/aiidalab-alps-files/pull/13) | `0fb5b72ea348865452b10e5867ee0930afde1c5a` | `a530a0763209af6b5cb17a4bf8df184860875710` |
+
+The consumer and catalog now use **schema 4**; older consumers refuse it before
+Apply. The setup CI explicitly selects that catalog commit. Local isolated
+tests pass **112 setup cases** and **36 installer/module cases**. All four
+core 2.8.0/2.9.4 × AiiDAlab 26.9.0/26.10.0 jobs pass on the setup head, as does
+catalog CI. These are implementation/compatibility tests, not GUI installation
+or scientific qualification. The original 105 non-local catalog definitions
+remain semantically unchanged; original heads/history and failed prefixes were
+preserved, and both development trees are clean.
+
+Maintained implementation is in the existing repositories:
+
+- [Runtime recipes and installation guide](https://github.com/nanotech-empa/aiidalab-alps-files/blob/0fb5b72ea348865452b10e5867ee0930afde1c5a/docs/runtime-installation.md)
+  and [administrator handoff](https://github.com/nanotech-empa/aiidalab-alps-files/blob/0fb5b72ea348865452b10e5867ee0930afde1c5a/docs/tigu-modules-for-administrator.md).
+- Catalog `scripts/install-local-runtime.py` and
+  `prepare-itensor-runtime.py` retain the existing runtime/frozen-environment
+  preparation. `install-tigu-modules.sh` / `deploy-tigu-modules.py` expose it
+  through versioned modulefiles; `apply-tigu-stack.py` stages exact sources and
+  reuses completed providers before invoking installation.
+- Setup verifies the exact remote checker, recipe, module and executable
+  identities before any Code lifecycle write, including Block2/Model metadata.
+  Nested account/prefix variables resolve without replacing AiiDA scheduler or
+  shell fields. Optional command-scoped configuration/SSH directories support
+  independent checks without changing normal defaults.
+
+There are 29 optional module-backed Code definitions and a distinct
+`tigu-modules` Computer using its package-matching `mpirun` route. Existing
+Tigu identities/launch definitions are preserved. This is catalog preparation:
+no production Computer/Code was registered or retargeted in the account test.
+The real setup verifier successfully reused the completed BandUPpy provider
+through the established authenticated route, with no reinstall or registration.
+Authentication failure does not trigger an install fallback. Informational
+SSH stderr from the normal proxy is separated from the verified JSON result.
+
+### Actual installation/module evidence and remaining CP2K blocker
+
+The verified target is Linux x86_64, Ubuntu 20.04/glibc 2.31 with Lmod 6.6 and
+Slurm. Native source-build/import tasks were limited to two CPUs/12 GiB; the
+installer also bounded its own descendants' affinity. No scientific input,
+AiiDA job, paused-process control or live Edge activation was involved.
+
+| Family | Selected runtime and observed result |
+| --- | --- |
+| BandUPpy | Official 1.0.0 worker/full wheel closure installed; imports, pip check, module load and later existing-module reuse pass. |
+| QE | User-selected 7.5 native closure; executable startup/import/module checks and two-rank package-MPI probe pass. No SCF/bands run. |
+| Block2 | Official 0.5.4 x86_64 wheel with its declared MKL closure; owned launcher/import/module checks pass. No DMRG job. |
+| Julia | Official 1.12.6 x86_64 artifact/version/module checks pass. |
+| Model | Backend 4f7f2f963bacb5e870fc118842004e31609c7c55; unchanged committed Project/Manifest instantiated/precompiled and imports pass, then module receipt. No ED/DMRG/spectrum. |
+| ORCA helpers | Exact selected canonical standalone dispatchers and separate released numerical worker dependencies import/load successfully; no AiiDA package installed on the compute node. |
+| Rendering | Selected CubeHandler 245db38e6a01279c3d911b4217fdf3757033ae14 and official native graphics closure pass import/module checks. No render or cube comparison. |
+| Support | Locked native Bader/Wannier90/SKEAF/Phonopy/PPAFM/Critic2 sources, dependencies/data and module checks pass. Critic2 official tag 1.6 identifies itself internally as 1.4.339 development; retain both identities. |
+| ORCA | Existing licensed site 6.1.1 and matching OpenMPI 4.1.1 verified/exposed read-only; maintained integer/real/complex numeric-type probe passes on two ranks. No ORCA calculation. |
+| Gaussian | Existing licensed site 16 executable/module checks pass; no binary copying or scientific execution. |
+| CP2K/SPM | Selected official CP2K 2026.2 closure fails native loading on this host; no completed family/module qualification. Installing the SPM package does not qualify CP2K. |
+
+Thus **ten of eleven families have completed module receipts**, not eleven
+scientifically qualified codes. The overall corrected installation receipt
+retains `FAILED_FAMILIES_RETAINED` for CP2K. Failed attempts/logs and all older
+research/site prefixes remain intact. Subsequent two-rank MPI checks complete
+successfully with no scientific input.
+
+The initial CP2K closure lacked the Libint SONAME required by the unchanged
+binary. Selecting its compatible official 2.13.1 line resolved that mismatch
+but exposed further libraries requiring glibc 2.32–2.38 on the glibc 2.31 host.
+The solver was already targeting 2.31; some library metadata omitted that native
+requirement. A successful solve/pip check is not ABI evidence, and this finding
+does **not** establish that Tigu's system glibc should be upgraded.
+
+Carlo explicitly requires the **latest official CP2K release, CPU only**.
+On November 16 that is [v2026.2](https://github.com/cp2k/cp2k/releases/tag/v2026.2),
+with MPI+OpenMP `psmp`, CUDA/HIP/OpenCL disabled. Do not substitute an older
+release or the release's single-process OpenMP `ssmp` asset in the MPI-enabled Code. The official
+`cp2k-2026.2.tar.bz2` SHA-256 is
+`f9bd86f580f57a53a0768c0045d1417f9f9a1d66d851ed7f662f496200043373`.
+If a compatible binary closure is unavailable, use that release's own
+`tools/toolchain/install_cp2k_toolchain.sh` and `build_cp2k.sh`; a working CPU
+source-build recipe has **not yet been implemented or qualified** here. No
+host glibc change, software downgrade or speculative binary patch was made.
+
+Other retained installation corrections explain the current recipes: x86
+Block2 needs its wheel-declared MKL dependencies; PPAFM needs its declared
+pydantic/toml dependencies; percent-encoded Conda version epochs must be decoded
+once before constructing offline file URIs; QE7.5 has no standalone help/version
+option, so its bounded no-input startup probe expects the specific missing
+CONTROL termination and keeps diagnostics outside canonical source roots.
+
+### Private delivery, live-runtime boundary and next work
+
+The same installer can target a user-owned or administrator-authorized shared
+prefix/module tree. Existing licensed programs are exposed without copying.
+The exact clean private Model source can be delivered in a checksum-verified
+capsule without sending GitHub credentials to a compute node. A private handoff
+archive has been prepared for Carlo to give Sasha, including reusable scripts,
+locks and that source capsule; it contains no profile/home, credentials,
+scientific data or licensed binary. **No message or archive has been sent to
+Sasha**, and no request to upgrade system glibc was sent. The complete
+all-family administrator deployment remains incomplete while CP2K is blocked.
+
+The original successful Edge manifest51849a02/source9b96a7a6 remains historical.
+The November 16 development preflight against that expectation **fails** with 21
+errors and observed source
+`dbdcb999a5af81cc56ef88285d5d52994f097fcaae4abec02b2479ebe82b8df6`:
+actual AiiDAlab 26.6 is below the declared 26.9 floor and differs from qualified
+26.10, with additional source/import drift. No cause was inferred and no new
+expected manifest was derived from installed bytes. Current-base source
+remediation may proceed; live acceptance requires a reconciled PASS.
+
+This setup/Tigu work changed no live Edge app/package/profile/service/scientific
+state and started no Docker image/container. Both application PRs remain draft
+until independent supported empty-instance acceptance. Keep installation,
+registration, native infrastructure and real tiny GUI/scientific/reopen tests
+separate. Preserve modern DMRG/Model/QPU functionality, old research/checkpoints,
+official-QE-app protection, frozen legacy and external-review/release holds.
+
+Private continuation evidence is indexed by
+`SETUP-READINESS-20261116/TIGU-MODULES/{FINAL-HANDOFF.json,SOURCE-REVIEW-PACKET.json,EXISTING-PROCEDURE-REUSE.json,CP2K-CPU-TARGET.json}`
+under the existing modern campaign. These are evidence locators, not runtime
+inputs. Next: resolve the CPU-only CP2K compatibility/build route, then finish
+the independent supported setup GUI/install/registration/execution acceptance.
 
 ## November 11–14 modern campaign: current closure and boundaries
 
@@ -202,6 +340,11 @@ these are locators in the preserved campaign, not deployable runtime inputs.
 
 
 ## Setup readiness and localhost acceptance, November 2026
+
+The November5/13 source heads and schema below are historical. The
+[November16 continuation](#november-16-maintained-installers-and-tigu-module-preparation)
+supersedes them and records real Tigu installation/module work; the independent
+fresh-instance acceptance gate remains in force.
 
 ### Maintained implementation and verification scope
 
@@ -4746,6 +4889,7 @@ These are separate from the backend/PBE0 work.
 
 ## Update History
 
+- **2026-11-16:** Reconciled current-main setup/catalog schema4 drafts,112/36 tests and exact-head CI; ten actual Tigu module families and MPI infrastructure checks; recorded recipe reuse, latest CPU-only CP2K2026.2 and the unresolved native glibc mismatch. Preserved private delivery, failed-runtime qualification and fresh-instance/scientific acceptance boundaries. No new topic or scientific operation.
 - **2026-11-14:** Existing Edge agreed manual suite executed with explicit scientific/UI limits; owned principal features merged. Fresh complete rerun, setup-last and required official dependency releases remain. Earlier dated science retains its original source identity; no test was rerun by this memory update.
 
 - **2026-11-13:** Imported the November 5 selective setup, explicit configuration refresh, Tigu/ELA public-key onboarding and Ritom/uenv readiness work; reverified the paired draft heads and superseded the old Daint-fix publication task. Reconciled later testing decisions: setup last, separate empty localhost-only acceptance, reusable native installers and independent installation/registration/GUI verdicts. Earlier 69-test evidence remains dated; no new runtime or scientific acceptance was performed.
