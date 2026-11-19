@@ -510,3 +510,25 @@ zero-based atom indices, `gamma_only`, the 1x1x1 k-point choice,
 `assume_isolated`, code resources and the pseudopotential family. Report
 scientific output as a smoke-test result with its exact inputs, not as a
 reference value.
+
+
+## Common structure-editor tools in the embedded assistant
+
+Keep reusable geometry-chat tools in `nanotech-empa/aiidalab-ai-assistant` and bind
+them explicitly to the host's current ASE draft and native widget callback.
+Surfaces/Nanoribbons use `StructureTools`; ORCA and PythTB have app-owned bindings.
+Provide bounded one-based atom/neighbor inspection, revision-checked previews,
+application and undo. Pending edits retain serialized ASE data only. Preserve
+cell/PBC, constraints, source provenance and manual edits; never mutate stored
+scientific nodes or implicitly run a solver. Test actual host widget updates and
+review invalidation as well as tool-level geometry. All providers receive the
+same guide/tool contract.
+
+Retain native group distances/angles unless a scientific change was explicitly
+agreed. A rigid orientation correction can align CH2's H-H direction with a local
+sheet normal (global Z only for a sheet in XY). Verify covariance on tilted
+structures, exact internal-distance preservation and contacts. Keep an explicit
+reference/torsion and a raw-native orientation option. The UI's rounded axis
+strings must not silently replace precise tool arguments. Distinguish an added
+=CH2 group from adding one H to an existing CH termination; clarify consequential
+valence/hybridization/charge/spin choices. Guides cannot replace missing bindings.
