@@ -25,6 +25,14 @@ The private key should normally be owner-only (`0600`). Use `chmod 600` only aft
 
 Change one layer at a time. Do not combine regeneration, replay, and computer reconfiguration.
 
+First identify the actual selected Computer UUID and transport from the process
+or app. An old imported source Computer without local AuthInfo does not prove
+that the configured submission Computer has lost access. Matching labels or
+hostnames are insufficient. Apply CSCS certificate advice only to the actual
+CSCS route; diagnose other SSH sites on their own evidence. For a network
+timeout, check routing/VPN separately from authentication before calling the
+service unavailable.
+
 ## Mutable history
 
 Slack records legacy keys, MFA, short and seven-day certificates, a new SSH service, and browser/device login. These procedures conflict because they belong to different periods. Never present a historical recipe as current policy.

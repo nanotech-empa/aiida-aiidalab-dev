@@ -11,8 +11,8 @@ wrapper, architecture requirements, and smoke test have been reviewed.
 ## Reuse maintained installers
 
 Before reconstructing an environment, read the dated
-[setup/Tigu handoff](../memory/topics/aiida-aiidalab-platform.md#november-16-maintained-installers-and-tigu-module-preparation)
-and inspect the maintained [catalog installation guide](https://github.com/nanotech-empa/aiidalab-alps-files/blob/0fb5b72ea348865452b10e5867ee0930afde1c5a/docs/runtime-installation.md).
+[setup/Tigu handoff](../memory/topics/aiida-aiidalab-platform.md#november-1718-complete-setup-candidate-and-deployment-boundaries)
+and inspect the maintained [catalog installation guide](https://github.com/nanotech-empa/aiidalab-alps-files/blob/3e6185f58c0ccb8232ce25ef9c19e4fe2c01c0bc/docs/runtime-installation.md).
 The historical commands below remain evidence for their stated platforms and
 versions; they are not instructions to downgrade a newer agreed deployment.
 
@@ -20,8 +20,8 @@ The existing catalog owns `install-local-runtime.py`,
 `prepare-itensor-runtime.py`, per-family artifact/source locks and the Tigu
 module entry point. The setup app owns selection, inspection and registration.
 Use these same recipes for user and administrator deployments instead of a
-parallel installer or copying old binary prefixes. The November 16 pair remains
-draft/unmerged; check current heads and qualification before using it.
+parallel installer or copying old binary prefixes. The paired PRs remain
+draft/unmerged; check current heads and qualification before using them.
 
 - Reuse completed matching installations. Preserve unknown or failed prefixes;
   distinguish their evidence from successful module receipts.
@@ -39,6 +39,37 @@ draft/unmerged; check current heads and qualification before using it.
   registration and real GUI/scientific execution as separate verdicts. Reuse of
   an existing module proves no fresh install; a version/import probe proves no
   scientific calculation.
+
+### Current platform responsibilities
+
+- Mac localhost here means **Linux aarch64 inside Docker**, not macOS binaries.
+  QE 7.5 executables/registrations belong to the official QE app. Setup should
+  recognize compatible existing Codes and guide installation of that app when
+  missing, rather than offering to hide them or introducing a duplicate QE
+  installer. Use its supported explicit Computer option where required.
+- Keep PythonJob where the actual QE-PP dependency requires it, with a compatible
+  Python Code on each supported Computer. Native PythTB execution is a separate
+  CalcJob contract, not PythonJob. PythTB targets localhost/Tigu, not Daint;
+  Gaussian is Tigu-only and ORCA is excluded from Daint.
+- Tigu's tested personal Lmod stack does not prove an administrator Spack
+  deployment or availability to another user. Separate reproducible recipes,
+  final shared prefixes/module permissions and per-user SSH/account/scratch/
+  AiiDA registration. Preserve licensed archive requirements.
+- Prefer existing Daint uenvs; additional images may be shared through a registry
+  or group-accessible repository with the required permissions. Image access
+  and each user's writable Model/Julia engine/depot are different concerns.
+- For a Jupyter-launched native BandUPpy worker, isolate plotting environment
+  variables during install checks, import probes and Code execution. The
+  maintained worker selects `MPLBACKEND=Agg`; notebook plotting stays unchanged.
+- Parse a remote JSON manifest from stdout only, preserving SSH/proxy stderr as
+  diagnostics even on success. Validate protocol and artifact identity; do not
+  make malformed JSON acceptable by discarding arbitrary text around it.
+- Native version banners can differ from official source tags. For Critic2 tag
+  1.6 the verified build prints development 1.4.339; verify the pinned recipe,
+  data smoke and executable receipt rather than inventing a banner version.
+- A pip-installed backend need not be a Git checkout. Source-capsule preparation
+  must obtain and verify the selected commit independently of `find_spec()`;
+  retain committed Julia Project/Manifest and worker identities.
 
 ## ORCA and Open MPI numeric-type support
 

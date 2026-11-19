@@ -45,6 +45,14 @@ cross-links from related topics.
 
 ## Work and repository routing
 
+For the November18 chat handoff, start with
+[setup/schema5 and deployment boundaries](topics/aiida-aiidalab-platform.md#november-1718-complete-setup-candidate-and-deployment-boundaries),
+[production CP2K WFN discovery](topics/aiida-aiidalab-platform.md#november-18-production-cp2k-wfn-discovery-and-modern-core-policy),
+the **unpublished** [native PythTB/Wannier pair](topics/aiida-aiidalab-platform.md#november-18-native-pythtb-mfh-wannier-and-stored-openbis-candidate)
+and its [real openBIS review](topics/eln-openbis.md#november-18-native-pythtb-export-and-real-server-review).
+The [other-chat handoffs](topics/aiida-aiidalab-platform.md#november-1518-other-chat-assistant-review-and-research-handoffs)
+distinguish the assistant draft, upstream merges and preserved older research.
+
 Use this map when a fresh instance resumes a task. These are repository and
 memory owners, not claims that every local checkout is current. The other
 instance's November 4 inventory is preserved in the platform topic; the ORCA
@@ -61,13 +69,38 @@ instance's continuation is recorded separately there.
 | CDXML, structure editing and cubes | [Empa widgets](https://github.com/nanotech-empa/aiidalab-widgets-empa), [widgets-base](https://github.com/aiidalab/aiidalab-widgets-base), [cubehandler](https://github.com/nanotech-empa/cubehandler) | [Platform: CDXML](topics/aiida-aiidalab-platform.md#cdxml-importer-editor-and-pr-recovery-2026-10-09), [ELN/openBIS](topics/eln-openbis.md) |
 | Surface/Nanoribbons finalization | Surfaces, [Nanoribbons](https://github.com/nanotech-empa/aiidalab-empa-nanoribbons) | [Current Empa handoff](topics/aiida-aiidalab-platform.md#november-4-empa-merge-and-release-continuation) |
 | openBIS/ELN | [openBIS](https://github.com/nanotech-empa/aiidalab-openbis), [ELN](https://github.com/aiidalab/aiidalab-eln) | [ELN/openBIS exports and held stack](topics/eln-openbis.md#november-6-orca-whole-entry-export) |
-| Deployment configuration and clean-instance installation | [Empa setup](https://github.com/nanotech-empa/aiidalab-empa-setup), [ALPS config](https://github.com/nanotech-empa/aiidalab-alps-files) | [Current maintained installers and Tigu modules](topics/aiida-aiidalab-platform.md#november-16-maintained-installers-and-tigu-module-preparation), [earlier setup/readiness decisions](topics/aiida-aiidalab-platform.md#setup-readiness-and-localhost-acceptance-november-2026), [reusing installation procedures](../references/local-development-codes.md#reuse-maintained-installers) |
+| Deployment configuration and clean-instance installation | [Empa setup](https://github.com/nanotech-empa/aiidalab-empa-setup), [ALPS config](https://github.com/nanotech-empa/aiidalab-alps-files) | [Current complete setup candidate](topics/aiida-aiidalab-platform.md#november-1718-complete-setup-candidate-and-deployment-boundaries), [historical setup/readiness decisions](topics/aiida-aiidalab-platform.md#setup-readiness-and-localhost-acceptance-november-2026), [reusing installation procedures](../references/local-development-codes.md#reuse-maintained-installers) |
 | ORCA, CASSCF/CASCI, correlation/optical spectra, Dyson/Kondo and QPU/simulator energies | [ORCA app](https://github.com/nanotech-empa/aiidalab-orca), its [agent index](https://github.com/nanotech-empa/aiidalab-orca/blob/main/docs/agents/README.md), app-owned chat/test guides | [GUI acceptance and noncontiguous CAS](topics/aiida-aiidalab-platform.md#november-710-orca-gui-acceptance-and-noncontiguous-cas), [CASSCF/spin boundaries](topics/spin-polarized-systems.md#november-710-casscf-weights-and-prepared-orbital-identity), [shared export](topics/eln-openbis.md#november-711-orca-casscf-and-correlation-export-continuation) |
 
 The planned third instance has no verified runtime/profile/source identity yet.
 Before importing or replacing anything, compare its own versions and dirty
 sources with these dated records. A Git source handoff does not migrate AiiDA's
 database, binary repository, broker, authentication or external scratch files.
+
+## November 18 cross-chat synchronization audit
+
+Before editing, all27 installed developer-skill files matched fetched canonical
+main `ff7aa81cdf80e7d3d8466a9c303f7e627a17f035` exactly. The installed directory
+is a file copy without Git; the separate source repository is Git-managed.
+The old dirty source worktrees were preserved. This focused update starts from
+that main on `docs/memory-modern-handoffs-20261118`.
+
+Coverage is six accessible independent local conversations, including resumed
+segments, plus their referenced private reports: the modern GUI/production/
+PythTB campaign, coordination/registry work, scientific assistant, openBIS
+continuation, ORCA scan proposal and older quantum-app research. Automatic
+review threads/internal reasoning were excluded. This is not a claim of access
+to every Mac/desktop chat. No raw transcripts, conversation databases or
+credentials were copied into this repository; no chat was archived or deleted.
+
+Existing topics now retain the latest implementations, exact source state,
+real tests, supersessions and remaining actions. Reusable instructions cover
+the core2.9.4 policy, imported-computer WFN fallback, platform-owned installers,
+native export/packed payloads, cross-user lineage and source/installed skill
+synchronization. Support references receive only generic diagnosis guidance;
+their anonymized Slack corpus/watermark is unchanged. No new topic was needed.
+Publication of this update remains separate from local preparation/installation;
+verify its final remote/merge identity before relying on it from fresh chats.
 
 ## November 6 synchronization audit
 

@@ -62,6 +62,24 @@ inventing a new schema or running a server migration.
 
 ## Import and Download
 
+- For cross-user lineage, record the original external object in standard
+  `Data.source` before first store. Stored scientific attributes are immutable;
+  do not retrofit them or overwrite the original source on later transfers.
+  Editing/conversion does not automatically copy this field. Follow explicit
+  provenance to the original ancestor and preserve the required archive inputs;
+  retaining UUIDs alone is not a complete round-trip proof. Keep openBIS-specific
+  resolution in its plugin, not in generic widgets-base.
+- Native result adapters should retain the original CalcJob UUID and frozen
+  model/source references, not manufacture an inline snapshot. Read only stored
+  payloads and test single-root archive export without unrelated parent jobs or
+  remote fetches. Repository streams may be packed/nonseekable: copy a bounded
+  NPZ payload to a seekable temporary file before NumPy/ZIP readers require seek.
+  Compare raw payload precision separately from serialized AiiDA attributes;
+  do not alter scientific arrays to make rounded attributes match.
+- Diagnose network reachability, including the user's VPN, separately from
+  authentication and server state. A connection timeout does not establish a
+  server outage or permission to clear origin metadata.
+
 - Group selected simulation results by their unique archive/provenance object and import each archive once. Let AiiDA UUID deduplication restore the connected provenance graph.
 - Importing an archive does not install missing AiiDA plugins, apps, viewers, codes, or credentials; report those as user-environment responsibilities.
 - An unclassified simulation can still be importable when it links an AiiDA archive. A simulation without an archive is data-only and should expose its non-preview datasets for download instead.

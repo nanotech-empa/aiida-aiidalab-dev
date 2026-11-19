@@ -1,9 +1,10 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
-- **Status:** Existing Edge agreed manual suite executed with explicit scientific/UI limits; owned principal features merged. Fresh complete rerun, setup-last and required official dependency releases remain.
-- **Last updated:** 2026-11-16
+- **Status:** Existing Edge agreed manual suite executed with explicit limits. Principal accepted app features are merged; the complete native PythTB/openBIS extension and setup/catalog remain unpublished candidates. Fresh-instance qualification and required official dependency releases remain distinct.
+- **Last updated:** 2026-11-18
+- **Latest handoff scope:** November 17–18 setup/schema 5 and personal Tigu/Daint preparation; production CP2K WFN correction; unpublished native PythTB/Wannier/openBIS candidate; cross-chat assistant/registry/research boundaries. This memory update performs no app activation, job control or acceptance.
 - **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
-- **Setup/readiness verification:** 2026-11-16 for refreshed draft PR14/configuration PR13, schema4, 112/36 tests, exact-head CI and ten Tigu installation/module receipts plus two-rank MPI infrastructure checks. CP2K remains blocked by the selected binary closure's glibc requirements; no Tigu scientific or fresh-instance acceptance is claimed. Earlier November5/13 evidence remains dated below.
+- **Setup/readiness verification:** 2026-11-18 for schema 5 draft heads and 8890 UI-only evidence; November17 records 15 Tigu provider families, repaired CPU CP2K2026.2 and seven Daint image checks. The previous glibc blocker is resolved for that selected personal build. Full fresh-instance and shared Spack deployment qualification is not claimed; earlier evidence remains dated below.
 - **ORCA acceptance verification:** native/GUI evidence through 2026-11-10; PR heads, CI, installed component hashes and runtime rechecked November 11. See the current handoff below; older ORCA implementation/merge gates are historical.
 - **CP2K XPS verification:** 2026-11-11 for the molecular feature sources, native single-site validation, partial-result browser navigation and scoped monitoring recovery below. This does not re-verify unrelated ORCA/openBIS drafts or establish a released production protocol.
 - **ORCA/export verification:** 2026-11-06 for PDOS/export PR heads, installed source, canonical app review and memory synchronization; earlier scientific evidence retains its date and scope. Historical October 25 XPS notes were recovered without checking current jobs.
@@ -22,7 +23,347 @@
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 - **Upload/retrieval verification:** 2026-10-12 for aiida-core #7726/#7730/#7731/#7732 heads, draft/review state, CI and the Fiza/Edan discussion on #7729; October 11 branch-update and CI-investigation evidence is recorded below. Implementation and local test evidence retain their original scope and limits.
 
+## November 17–18: complete setup candidate and deployment boundaries
+
+This supersedes the November 16 schema 4 heads, visible `tigu-modules` selection
+and unresolved CP2K glibc blocker below. The old failures remain evidence, not
+current instructions to downgrade a code or upgrade system glibc.
+
+### Exact paired source and simpler user interface
+
+Fresh GitHub readback November 18: both existing PRs are **open, draft and
+unmerged**, not superseded by another app/catalog pair:
+
+| Owner | Branch | Exact reviewed candidate | Default base |
+| --- | --- | --- | --- |
+| [Setup PR14](https://github.com/nanotech-empa/aiidalab-empa-setup/pull/14) | `feature/selective-safe-setup` | `12f678f38cf4786531cc4aed245e242d14b1f174` | `e612e7f7f60004fd19847e29e86c5e7122912c3c` |
+| [Catalog PR13](https://github.com/nanotech-empa/aiidalab-alps-files/pull/13) | `feature/setup-readiness-checks` | `3e6185f58c0ccb8232ce25ef9c19e4fe2c01c0bc` | `a530a0763209af6b5cb17a4bf8df184860875710` |
+
+The pair uses **schema 5**. It detects installed frontend applications, including
+QE property plugins only with their host; a backend package alone is not an
+installed app. Common helpers are deduplicated. Deployment is inferred and the
+user chooses localhost, one Tigu or Daint, not Code lists and executable/prefix
+paths. Meaningful account/resource inputs remain. No separate user-facing
+`tigu-modules` Computer choice is intended.
+
+Existing unexpected Codes default to **Keep**, with explicit hide checkboxes
+and rename consent for a real identity conflict. Preserve UUIDs and old links.
+Known local QE/PP/PythonJob/Critic2 registrations are recognized; missing local
+QE guides the user to install the official QE app, not to hide its Codes.
+Changing installed apps/catalog invalidates an already prepared Apply plan.
+Licensed ORCA archive discovery accepts only the selected verified artifact.
+
+At this head, setup reports 169 passing CI cases plus one optional Model skip
+on its recorded compatibility jobs; catalog reports 64 cases. Keep each log's
+actual selection/matrix rather than adding counts from different runs. The
+native bundle identity remains
+`dcc91914fe879625c4e0a6432f1db7780d0a07844876bba930efab7eb21711b6`;
+schema/UI changes did not rebuild these native artifacts. The modern core
+2.9.4-only policy below is separate from historical 2.8 compatibility evidence.
+
+### Supported code responsibilities and real installation evidence
+
+- **Mac localhost is Linux ARM64 Docker.** Official QE app installs QE **7.5**
+  and owns local QE registration; its explicit `--computer localhost` route
+  worked. An unnecessary official-QE PR1615 was closed without installation;
+  do not revive it or patch the official app for this setup work.
+- PythonJob remains required for actual QE-PP helpers, with a compatible
+  Python Code on each supported Computer. The earlier blanket exclusion was
+  corrected. This does not turn native PythTB into PythonJob or prove that
+  Raman directly submits PythonJob.
+- PythTB supports localhost/Tigu, **not Daint**; Gaussian is Tigu-only;
+  **Daint excludes ORCA**. Retain the modern accepted Block2/Model/quantum
+  features, without reviving old paused research workers.
+- Personal Tigu Lmod installation completed **15 provider families / 32
+  consumer bindings**, using `/store/cpi/opt/empa-stack-20261116/modulefiles`.
+  Central modules were not changed. CPU MPI/OpenMP CP2K **2026.2 psmp** was
+  repaired with five same-version native library rebuilds on GCC 9.4/glibc 2.31;
+  system glibc was not upgraded and CP2K was not downgraded.
+- Daint reuses the selected existing QE 7.5/CP2K 2026.2 uenvs and seven prepared
+  images covering SPM/Cray MPI, Python/BandUPpy, rendering/EGL, Block2/Julia,
+  modern quantum, support and wan2skeaf. Exact built-recipe/image import checks
+  passed without science. A registry `service::` selector is not a new API or
+  permission to publish under CSCS's namespace. Group-readable images are
+  possible with repository/registry permissions; per-user writable Model
+  engine/depot remains separate.
+
+Sasha later chose **Spack** for the shared Tigu organization. The existing
+tested provider recipes/locks and private handoff kit should supply that work;
+personal Lmod success does **not** qualify the final Spack prefixes, group ACLs,
+shared module visibility or a second AiiDAlab user's registration. Each user
+still needs SSH/MFA, allocation, scratch and AiiDA configuration. Licensed
+ORCA/Gaussian archives remain subject to access rights. No message or archive
+was sent as part of this memory update.
+
+### Fresh-instance defects corrected in the same paired PRs
+
+The ARM64 instance on port 8890 previously registered 40 localhost Codes,
+31/32 Tigu Codes including PythTB, and 22 Daint Codes. These are registration
+counts, **not** native calculation qualification. Targeted fixes preserve:
+
+- Tigu quantum manifest parsing from **stdout**, with proxy authentication
+  notices retained separately in stderr diagnostics; protocol/identity and
+  malformed-JSON rejection remain strict.
+- Native BandUPpy install/probe/Code execution uses `MPLBACKEND=Agg`; the
+  inherited Jupyter inline backend broke the worker, not notebook plotting.
+- Critic2 official tag 1.6's verified source reports development **1.4.339**.
+  Match receipt/source/executable identity and its passing data smoke instead
+  of demanding the literal banner 1.6.
+- Model and fallback PythTB source capsules fetch/verify the exact selected
+  source even after non-editable pip installation; `find_spec()` is not proof
+  of a Git checkout. Model backend is now public; no visibility change is
+  authorized by this record. Existing Daint ITensor installation task 5374810
+  must be checked/reused rather than duplicated; no final success is inferred
+  from its initial Slurm submission.
+- Tigu's Paramiko 3.5.1 `public_blob` failure was distinguished from the local
+  private 3.5.1.post1 overlay. The maintained route uses supported OpenSSH with
+  strict host trust, not an unpublished Paramiko patch. Earlier localhost/
+  Daint 6/6 transport tests do not prove Tigu scientific submission.
+
+The newest 8890 UI alignment/preflight verified app/catalog imports and the
+simple selection/reconciliation display, without Apply, installer execution,
+Code changes or services. A Home/MFA/setup-only instance correctly reports no
+scientific apps. **Complete fresh-instance install/registration/transport/native
+acceptance remains pending**, as does final setup/catalog merge. The frozen
+Model environment and earlier Edge acceptance are not a fresh-install proof.
+
+Private evidence locators, supplementary to the Git refs above:
+
+- `modern-gui-campaign-20261111/SETUP-READINESS-20261116/COMPLETE-DEPLOYMENT/`:
+  `WORKING-HANDOFF.md`, `FINAL-REVIEW-PACKET.json`,
+  `TIGU-FINAL-15-MODULE-RECEIPTS.json`,
+  `TIGU-CP2K-NATIVE-REPAIR-RECEIPT.json`,
+  `DAINT-FINAL-BUILT-SOURCE-PROOF.json`, `DAINT-FINAL-IMAGE-CHECKS.json`.
+- Its sibling `FRESH-INSTANCE-FIXES-20261117/HANDOFF.md` and final packet retain
+  earlier failures, exact reprobes and the UI-only acceptance boundary.
+- `TIGU-SPACK-HANDOFF-20261118/README.txt` is the proposed administrator kit,
+  not evidence of a site-wide Spack deployment.
+
+## November 18: production CP2K WFN discovery and modern core policy
+
+Original NEB `85404826-c4d4-4ec3-a990-b383b2d6f52b` excepted before creating
+any native child. Automatic WFN discovery tried an imported source Computer
+without local AuthInfo. The selected configured Daint destination was usable;
+the defect was not proof that its credentials or Code were broken.
+
+[Backend PR249](https://github.com/nanotech-empa/aiida-nanotech-empa/pull/249)
+reviewed head `b56b5834f7147d1ae186750db571524069e2ff2c` was squash-merged as
+`8fc26bf36bb30e06fe3983f4614e2c2199f6d97f`. Shared discovery and seven Surfaces
+forms/consumer pins were aligned. Attempt automatic reuse when no path is
+provided unless Skip was explicitly chosen. Check optional candidates through
+the selected destination's identity/account; skip missing/unreadable candidates
+and retain fresh initial SCF when none works. Do not mask destination transport
+failures or weaken a required explicit restart path. Original imported
+Computer/RemoteData/provenance remain intact. Builder/provenance tests cover
+both branches and 15 replicas; the backend run reports **662 passing tests**.
+
+The two subsequently user-requested production NEBs are distinct protected jobs:
+
+| Root UUID | Native child UUID | Slurm job at submission |
+| --- | --- | --- |
+| `7de7f725-3451-4031-b9fc-bf94c5ab21cf` | `8d2a62a0-03f4-4bd5-a3bc-03d7e8ce8814` | 5384890 |
+| `753c444b-c52a-4f44-89db-c7a6d457dbae` | `6fad795d-edd1-415f-908b-1c1e01636b37` | 5385000 |
+
+Recorded settings: 15 replicas/group3, NPROC_REP64; 40 nodes ×8 MPI ×4 threads,
+86400s, existing Daint CP2K 2024.3 uenv. Both WFN paths were verified and no fresh
+SCF was needed. These are submission-time facts, not a current convergence
+claim; the memory task did not control or rerun them. Do not confuse this
+production uenv with the new Tigu CP2K 2026.2 installer.
+
+Production source preflight after alignment was
+`e64ff4fee7f8836c5556d4d6c333eebdeb28de26bdcf1816b5d6f29ad80cd283` /
+`afe0bd40266e13e9552e6f7291687b13ffcff77a97a578c87cc4341fc1131f9e`.
+Private evidence: `PRODUCTION-28172-20261118/DIAGNOSIS.json` under the existing
+campaign directory. Historical local identifiers in report names are locators,
+not portable node references.
+
+Carlo explicitly retired the modern owned core 2.8 CI matrix: **Python>=3.12,
+aiida-core>=2.9.4, CI core 2.9.4**. The eleven-repository requirements/CI batch
+was authorized and merged; setup14 remains draft. This supersedes the earlier
+named >=2.8 modern migration exception, not immutable Python 3.9/core 2.6.3
+compatibility releases or external upstream support policies. A newer runtime
+alone was not the justification; the explicit support decision was.
+
+## November 18: native PythTB, MFH, Wannier and stored openBIS candidate
+
+This is **implemented and tested, but unpublished**, separate from production
+main. Existing [PythTB PR8](https://github.com/nanotech-empa/aiidalab-tb/pull/8)
+remains draft at `d9ab3fb5760fd6c06c297b280bd08ff79b00b20f`; its original
+worktree is preserved. Complete new work is uncommitted in:
+
+- `/home/jovyan/work/pythtb-unified-execution-20261118`, based on canonical
+  `c5791ce3201e2e4690462480f07ffe4eb31d6385`.
+- `/home/jovyan/work/openbis-native-pythtb-20261118`, based on canonical
+  `6d54314d52c041be2e1be5c0699c24784056b0b1`.
+
+Both normal production app checkouts remain unchanged. Review/commit the
+candidate, refresh existing PR8, prepare its openBIS companion, pass exact-head
+CI and normal canonical alignment before claiming delivery. Setup14/catalog13
+must then consume the real reviewed commit and complete worker capability/hash
+contract; do not invent a future source SHA or keep the old model-only binding.
+
+### One execution route, preserved Hamiltonian
+
+TB/MFH, selected orbitals and Wannier use the same native
+`aiida.calculations:empa_tb.calculate` CalcJob and `pythtb@computer` GUI
+Review→Submit→Open route, including localhost. No PythonJob or hidden inline
+fallback. Postprocessing consumes saved model/density data without another SCF.
+
+The original model/numerics/worker/Wannier implementation remains unchanged.
+Base engine identity:
+`3e19ed6e153c5678687e7ab2b2e240f52b0ac620655ff03a30848f92c049fca3`;
+new native postprocessor identity:
+`488b15042c6ce0c0de5589d21b2a58b07d79ffc5f075156582b1fa841a3df809`.
+The exact candidate worker wheel SHA is
+`0f3cc75a3a39f93d7b337e6737f5f24260a3ebc044f801bf91f9b6ca9df9fb54`,
+not an official release merely because its metadata says 0.1.0.
+
+Carlo approved a wrapper for PythTB 2.0.2 Wannier's periodic-axis convention:
+cyclic lattice-row permutation plus a proper Cartesian rotation puts the ribbon
+axis on X; centers/coordinates return to the original frame. Atom order,
+pair distances, hoppings, mean field and H(k) are preserved. Skewed/rotated
+axis 0/1/2 cases and the inverse transform were tested. No external PythTB patch
+or downgrade was used.
+
+### Actual native and browser results
+
+Tests used an independent `pythtb-qualification-20261118` profile with its own
+SQLite/objectstore/ZeroMQ, not the live profile or a copied research database.
+Eight original GUI jobs completed0: benzene local/Tigu energies/orbitals and
+7AGNR MFH local/Tigu plus a selected orbital. Benzene's six π levels are
+[-5.4,-2.7,-2.7,2.7,2.7,5.4]eV, local/Tigu error 1.78e-15 eV. The C14H4 ribbon
+has 14 π sites, U 2 eV, t −2.7 eV, 41 G–X–G points; MFH converged in 56 iterations,
+residual 8.581e-9 and local/Tigu band error 1.87e-14 eV. Its spin density is
+effectively zero: this does **not** qualify magnetic ordering.
+
+Representative source models: benzene
+`ec19a994-0872-410b-87bd-bfb5a595c09e` / Tigu
+`e8b76656-9ce6-4880-8b27-0531ff6d906e`; ribbon local
+`3b4018d9-5afe-4b97-8f07-b7d792707452` / Tigu
+`89848483-80ab-4acb-82aa-469f7e451325`.
+
+Two subsequent real GUI Wannier jobs completed0 from that saved Tigu MFH:
+localhost `2860c273-b33b-424c-875b-34ee3227f62d` and Tigu
+`f6137e17-751e-4a50-8851-2189188f25c5` (Slurm 16001). Both used the full 14-orbital
+subspace/spin, 11 k points, window[-10,10]eV with E−U/2 reference, no
+disentanglement, one requested process/thread, 1GiB/600s. Independent band error
+was <=2.58e-14 eV and local/Tigu difference 2.40e-14 eV. Native timing/CPU accounting
+is sparse; do not invent peak memory or actual CPU use from requested limits.
+Near-zero full-subspace spreads retained their ~1e-13Å² roundoff.
+
+The native/export audit passed 53 checks; exactly ten total jobs and no extra
+SCF. The app run passed156 cases, native export tests10; 427 other openBIS cases
+passed with two unchanged legacy collection errors recorded separately.
+Actual browser plots, resource-review invalidation, invalid nW 15 rejection,
+two downloaded ZIPs, exact reopening and finished-request reuse were exercised.
+Single-root archives were really built/read; no fabricated inline snapshot.
+Detailed adapter/export evidence is in the
+[openBIS continuation](eln-openbis.md#november-18-native-pythtb-export-and-real-server-review).
+
+Current private candidate manifest/source:
+`a423e00273ec9bcc2d074284d145a6007d9b846bfa757a743e8429aaecb01471` /
+`bbb8e77763b3f3fb1c6f2a001df5919d9c1148aa525c8b64344d90245279da37`.
+Native jobs retain their earlier exact fingerprints; a later guide/export review
+does not relabel scientific evidence. Production profile/config/services were
+not changed. The private trial worker was left idle for the user's trial;
+recheck it before use. No larger-system, disentanglement or performance claim.
+
+Private resume locators under `PYTHTB-UNIFIED-GUI-20261118/` in the campaign:
+`NATIVE-WANNIER/{FINAL-HANDOFF.json,REPORT.md,NATIVE-AND-EXPORT-AUDIT.json,`
+`ACTUAL-SINGLE-ROOT-ARCHIVES.json,SCIENCE-SOURCE-EVIDENCE.json,`
+`PRIVATE-TRIAL-SERVICE-AND-CLEANUP.json}` and the two complete-candidate patches;
+`OPENBIS-NATIVE-EXPORT/AFTER-VPN-GUI-EXPORT-REVIEW.json` and
+`FINAL-AI-GUIDE-REGISTRY.json`. App/openBIS agent guides were loaded through the
+actual registry; no provider response or server write is claimed by that check.
+
+## November 15–18: other-chat assistant, review and research handoffs
+
+The shared assistant's baseline integration PR3 was squash-merged, and its
+core>=2.9.4 metadata PR5 merged as
+`adf14f7726466d477bfadec60465787d79ef16d2`. Its later scientific proposal is
+**not merged**: [assistant PR4](https://github.com/nanotech-empa/aiidalab-ai-assistant/pull/4),
+head `23a762bd60cc4aba596af72e264897a356a03ddc`, branch
+`feature/scientific-evidence-and-evals`, base638226bc. Fourteen real app-chat
+conversations covered nine scientific scenarios across seven apps plus focused
+retests; 154 isolated tests and wheel/lint/preflight passed. The suite exercised
+bounded stored NPZ/NPY inspection and scientific guidance, with actual source
+arrays checked separately. Non-CSCS SSH guidance was hypothetical; there was
+no SSH recovery, job resume/kill, QPU submission or openBIS write. Opt-in evals
+do not approve actions. Local proposal overlays are distinct from canonical
+main. Private report: `/home/jovyan/work/scientific-chat-20261115/REPORT.md`.
+
+Fresh GitHub readback corrected two older holds: widgets-base
+[PR832](https://github.com/aiidalab/aiidalab-widgets-base/pull/832) was merged by
+Sasha (`yakutovicha`) November 16 as `1c29d28c4e0dc19765fa4bc78a155cf9dc68771d`;
+official latest release is still **v3.0.1**. This removes the old review-pending
+description, not the released-dependency requirement or permission to install
+an unreleased branch. [PR820](https://github.com/aiidalab/aiidalab-widgets-base/pull/820)
+remains open at f2773b82 with review requests. Its generic Data.source redesign
+and cross-user openBIS lineage are still unresolved; see the ELN/openBIS topic.
+
+### Registry and terminal followups from the coordination chat
+
+Reports under `/home/jovyan/opt/edan-followups-20261114/` record a read-only
+SQLite migration experiment for six PythonJob process types: 257 nodes / 758 links,
+unchanged payload/repository. This did **not** migrate production. Authorized
+plugin replies and public screenshots are in `PUBLICATION-RECEIPTS.json`.
+Actual registry/runtime qualification has its own incomplete viewer/plugin
+matrix; do not infer every pending plugin passed from a successful package
+resolution or a request to test five viewers.
+
+XAS's stored-treatment getter mutation was independently reproduced on official
+0.4.1/0.4.2/current source; the isolated proposed fresh-dictionary fix changed
+four failures/one pass to five passes. Last report records it as a proposal,
+not an installed or released fix. Molecular CH4 symmetry under periodic
+space-group analysis changed with cell/rotation while molecular analysis kept
+Td; preserve the distinction rather than broadening periodic analysis to
+isolated molecules. No new implementation is implied by those discussions.
+
+Docker-stack [PR622](https://github.com/aiidalab/aiidalab-docker-stack/pull/622)
+and [PR623](https://github.com/aiidalab/aiidalab-docker-stack/pull/623) are now
+merged (fresh November 18 readback). Their terminal proof used root and
+`/user/test-user/` paths plus real WebSocket commands in isolated configuration;
+it was not a rebuild or a test of the live demo preview. Edan's later demo
+Notebook7 observation was withdrawn six minutes later; the final cause was not
+established. Do not invent a new confirmed regression or deployment resolution.
+Public discussion: [demo-server PR97](https://github.com/aiidalab/aiidalab-demo-server/pull/97#issuecomment-6982634693).
+
+### ORCA parameter scans: proposal only
+
+The November18 discussion with Eve concerns **one native ORCA CalcJob for a
+complete one-dimensional coordinate series**, not one calculation per point
+and not literally one database node. Rigid and relaxed scans differ physically.
+Initial proposed scope is energy/TDA/TDDFT, with per-point requested/actual
+angle, geometry, SCF energy, excitations/oscillator strengths and partial-failure
+state. Preserve root-crossing ambiguity; the current single-geometry optical
+reference check cannot simply be reused across a scan. ORCA Compound is a
+candidate route, not validated implementation. Await real input/output examples
+and agreement before development. No scan PR or native test was performed.
+
+### Preserved older A2 quantum research is not modern release scope
+
+The older quantum-app chat's last substantive continuation (November6) records
+neutral A2 CAS(32,32), 64 logical qubits. IBM Kingston job
+`dbj3mlpkdqps738vq5pg` used 375 circuits × 1500 shots = 562500 and 160 s actual QPU time
+within the requested 180 s cap. Saved QPY SHA
+`c78194730c1b166d0b69032d62fe49ed052d15d9c357d658cccb4c7dde18a46b`
+matched its immutable AiiDA artifact. Tigu Aer MPS is the actual-circuit
+classical route; Block2 is the distinct DMRG reference, not a statevector64-qubit
+calculation. Selected-space singlet analysis reached 16384 Cartesian determinants;
+full CAS32 convergence was not established. Phoenix throughput estimates were
+informal projections, not measured Phoenix transpilation/runtime results.
+
+Preserved evidence is under
+`/home/jovyan/work/quantum-orbitals-bootstrap/a2n-neutral-remap-20261031/`
+and `phoenix-access-20261031.json`; the original research source remains
+`/home/jovyan/opt/aiidalab-orca-assistant`. **Do not revive paused research jobs,
+restore old workers from path/entry-point differences, or replace accepted
+modern ORCA.** Modern GUI-tested DMRG and simulator features remain required.
+
 ## November 16: maintained installers and Tigu module preparation
+
+**Historical snapshot: superseded by the November17–18 section above for current
+heads, schema, Tigu CPU CP2K status and the user-facing Computer selection.**
 
 **Supersedes the older setup heads/schema and the claim that Tigu module
 automation is only a proposal.** Carlo requested an executable installer for
@@ -4888,6 +5229,8 @@ These are separate from the backend/PBE0 work.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-11-18:** Curated six accessible conversations/reports: schema5 setup and 15-family Tigu/seven-image Daint preparation; production WFN correction/core2.9.4 policy; unpublished complete native PythTB/Wannier pair; assistant/registry/ORCA-scan proposals and preserved quantum research. Reverified PR832/622/623 merges while retaining release/installation and qualification limits. No new science or app activation.
 
 - **2026-11-16:** Reconciled current-main setup/catalog schema4 drafts,112/36 tests and exact-head CI; ten actual Tigu module families and MPI infrastructure checks; recorded recipe reuse, latest CPU-only CP2K2026.2 and the unresolved native glibc mismatch. Preserved private delivery, failed-runtime qualification and fresh-instance/scientific acceptance boundaries. No new topic or scientific operation.
 - **2026-11-14:** Existing Edge agreed manual suite executed with explicit scientific/UI limits; owned principal features merged. Fresh complete rerun, setup-last and required official dependency releases remain. Earlier dated science retains its original source identity; no test was rerun by this memory update.

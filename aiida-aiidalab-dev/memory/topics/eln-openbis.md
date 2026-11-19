@@ -1,7 +1,8 @@
 # ELN and openBIS Integration
 
 - **Status:** Legacy ELN0.1.5 published immutably before modern ELN/openBIS integration. Modern stack aligned with real supported dependencies; production writes/releases and external reviews remain separate.
-- **Last updated:** 2026-11-14
+- **Last updated:** 2026-11-18
+- **Latest verification:** November18 for native PythTB/Wannier stored-result and real browser export-review evidence, cross-user lineage discussion, shared-assistant draft and widgets-base PR832's maintainer merge. No server publication or runtime change is performed by this memory update.
 - **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
 - **ORCA continuation verification:** November 11 for shared-export PR153's head/draft state; November 7/8 local adapter evidence retains its date. No new live export/schema test is claimed.
 - **Current verification:** 2026-11-06 for the ORCA export companion heads, installed review, legacy v0.1.2 and held-stack status below. Earlier numerical, schema and browser evidence retain their own dated source and limits.
@@ -9,6 +10,94 @@
 - **Latest verification scope:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-26 for the stable legacy release, exact refreshed PR heads/bases/draft state, merge regressions and dependency-test limitations. September 25 dev205/browser evidence below applies to its dated head, not automatically to the refreshed stack.
 - **Last verified:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-25 for draft nanotech-empa/aiidalab-openbis#133 and the installed app at `ded3d24`, its focused/full tests, dev205 end-to-end molecular creation test, preview scaling and live-manifest cache synchronization; 2026-09-23 for nanotech-empa/aiidalab-openbis#128 AQE 4/AQE 5 compatibility at `a923dd46`, nanotech-empa/aiidalab-openbis#132 divergence, export-UI order and startup profiling/validation, and the original CDXML reconstruction/search inventory; 2026-09-16/17 for live multi-root/large-upload evidence and dev cleanup receipts; earlier dated records below retain their original validation scope
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md)
+
+## November 18: native PythTB export and real server review
+
+The complete native PythTB/openBIS integration is a **local unpublished
+candidate**, not the deployed canonical adapter. Source/worktrees, ten actual
+GUI/native results and the two Wannier jobs are recorded in the
+[platform continuation](aiida-aiidalab-platform.md#november-18-native-pythtb-mfh-wannier-and-stored-openbis-candidate).
+The openBIS worktree is
+`/home/jovyan/work/openbis-native-pythtb-20261118`, based on
+`6d54314d52c041be2e1be5c0699c24784056b0b1`. Its companion PR/merge and normal
+source installation are still pending; existing PythTB PR8 does not yet contain
+the complete candidate.
+
+The native adapter reads the original `empa_tb.calculate` CalcJob and frozen
+model/source references. It records Code, Computer, worker base and separate
+postprocessor identities; it does not turn native results into inline snapshot
+processes or infer identity from formula alone. Saved effective PBC and parent
+model/density references are part of the result contract. Bands map to
+BAND_STRUCTURE, occupations to CHARGE_ANALYSIS, levels/orbitals/Wannier to
+MODEL_HAMILTONIAN. No fictitious global gap or ab-initio total energy is added.
+Non-convergence remains explicit, including parser exit302.
+
+Raw NPZ precision is authoritative for numeric comparison; serialized AiiDA
+attributes can round values. Packed repository streams require a bounded
+seekable temporary copy for NPZ/ZIP access. Two actual single-root Wannier
+archives were created/read and exported without requiring the parent process
+or any remote fetch, using their frozen inputs. Ten focused export tests pass;
+427 other cases pass with two unchanged legacy collection failures separately
+recorded. Native data, original model files and Codes were preserved.
+
+The server timeout was the user's inactive VPN, not evidence that openBIS was
+down. After VPN restoration on November 18, the configured development server
+returned its normal302 and **real browser export review passed** for benzene,
+MFH and direct Tigu Wannier results. The existing project/collection were
+selected through the UI. Benzene showed three reviewed cards (levels plus two
+orbitals); MFH and direct Wannier each showed five correctly linked cards.
+Converged/model/Code/Computer/worker/comment fields and actual previews matched
+stored data. **Export was not clicked: no server object/archive was published.**
+This removes the earlier reachability hold only; it is not live-write evidence.
+
+The actual shared-assistant registry loaded updated `pythtb.workflows` and
+`openbis.laboratory` guides (SHA256 a7e484da74b86fdd7d719e7bbdf57936b9ff4a4cc51812d33973ea5f5f9fe7cc
+and 598f7260f5f48a374e6e806fd613c1ea78205499ccb59fd4695978a71cf40b3c).
+That proves guide discovery, not an LLM provider response. Private reports live
+under `PYTHTB-UNIFIED-GUI-20261118/OPENBIS-NATIVE-EXPORT/`, especially
+`AFTER-VPN-GUI-EXPORT-REVIEW.json`, `AFTER-VPN-PREFLIGHT.json` and
+`FINAL-AI-GUIDE-REGISTRY.json`; native/archive reports are in its sibling
+`NATIVE-WANNIER/`. Commit/review both source candidates before delivery, and
+refresh setup/catalog against the actual final worker commit/capabilities.
+
+## November 16–18: cross-user lineage and upstream review status
+
+The required case is Alice importing molecule M from openBIS, calculating and
+exporting, then Bob importing its AiiDA archive into a different database and
+calculating/exporting again with an automatic link to the original M. No
+duplicate molecule or forced manual reselection is intended. UUID preservation
+alone cannot prove this round trip: required external identity and ancestor
+provenance must be retained.
+
+In [widgets-base PR820](https://github.com/aiidalab/aiidalab-widgets-base/pull/820#issuecomment-6920220033),
+Edan asked to keep generic widgets free of ELN/openBIS-specific logic. Standard
+`Data.source` before first store is the proposed original external-object
+record; later transfers must not overwrite it. Additional associations belong
+in plugin metadata. `user_modifications` preserves edit provenance, but edits/
+ASE conversions do **not** automatically inherit `Data.source`. Resolve the
+original ancestor where appropriate and test import/conversion/pre-store edits
+and cross-database archives. Stored attributes cannot be retrofitted. Edan's
+[later reply](https://github.com/aiidalab/aiidalab-widgets-base/pull/820#issuecomment-6924001383)
+supports the direction while noting the propagation limit. This remains a
+design/round-trip validation follow-up, not a completed implementation.
+
+Fresh November 18 GitHub readback: PR820 remains open at
+`f2773b82017d503c40751f9c082f941eef83ee33`. **PR832 is now merged**, by
+`yakutovicha` on November 16, reviewed head
+`2ff286f867368ceb2409284fb7f25a146291d029`, squash
+`1c29d28c4e0dc19765fa4bc78a155cf9dc68771d`. Its same-node geometry/representation
+reload regression and the old local overlay provenance are historical evidence,
+not new failures to reproduce. Latest official release is still **v3.0.1**;
+no unreleased install or private-cache workaround is implied. This supersedes
+the November 14 statement that both PRs were awaiting review.
+
+The shared-assistant baseline integration is merged, but scientific/eval
+[assistant PR4](https://github.com/nanotech-empa/aiidalab-ai-assistant/pull/4)
+remains draft at 23a762bd. Its 14 actual app-chat conversations and 154 isolated
+tests do not authorize openBIS writes or prove generic SSH recovery. See the
+[platform handoff](aiida-aiidalab-platform.md#november-1518-other-chat-assistant-review-and-research-handoffs).
+The older migration proposal below remains useful provenance; do not read it
+as the current merge state of all assistant work.
 
 ## November 12–14: published compatibility release and modern integration
 
@@ -60,8 +149,9 @@ No custom binding, vendor patch, silent downgrade or upstream fixed-release wait
 was imposed. The current app imports ordinary global pybis 7. Actual runtime
 collisions would need their own impact diagnosis; all owners use the same rule.
 
-External widgets-base #820 (origin preservation) and 832 (same-node explicit reload)
-remain open, review-held and uninstalled on official 3.0.1. An inherited 820
+As of November14, external widgets-base #820 (origin preservation) and 832
+(same-node explicit reload) were open, review-held and uninstalled on official
+3.0.1. PR832's later maintainer merge is recorded above. An inherited 820
 preview inclusion claim was corrected to held on November 14, preserving 387
 decision rows and identical actual source. Sasha was already requested on both;
 one authorized reminder is linked in the platform topic. Do not reintroduce the
@@ -1682,6 +1772,8 @@ status is superseded). The [platform handoff](aiida-aiidalab-platform.md#novembe
 owns the completed non-ELN app merges and the separate legacy-version policy.
 
 ## Update History
+
+- **2026-11-18:** Added native PythTB stored-result/single-root archive and actual post-VPN GUI review without publication; retained unpublished source/companion work. Recorded cross-user Data.source design limits and corrected PR832 to maintainer-merged but unreleased.
 
 - **2026-11-14:** Legacy ELN0.1.5 published immutably before modern ELN/openBIS integration. Modern stack aligned with real supported dependencies; production writes/releases and external reviews remain separate. Earlier dated science retains its original source identity; no test was rerun by this memory update.
 

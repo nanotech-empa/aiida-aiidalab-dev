@@ -1,11 +1,38 @@
 # QE and BandUPpy Unfolding
 
-- **Status:** Current owned app and backend canonical; full-path QE7.5 hBN/reference B05 native/actualGUI/export/reopen passed with explicitly partial high-conduction and convergence scope.
-- **Last updated:** 2026-11-14
+- **Status:** Current owned app and backend canonical; full-path QE 7.5 hBN/reference B05 native/actualGUI/export/reopen passed with explicitly partial high-conduction and convergence scope.
+- **Last updated:** 2026-11-18
 - **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
 - **Current verification:** 2026-11-04 for the scoped source/PR/release continuation below; numerical and browser evidence retain their own dated source and limits.
 - **Last verified:** 2026-10-12 for #216 merge and #208 current head/base/conflict/CI; September 23 implementation and scientific evidence retains its dated scope.
 - **Related topics:** [platform](aiida-aiidalab-platform.md), [spin systems](spin-polarized-systems.md)
+
+## November 15–18: scientific interpretation and installer ownership
+
+The scientific-assistant chat inspected the saved pristine neutral BN
+supercell/reference, including stored arrays and native output. Independent
+Fermi zeroing or a manual display shift does not establish doping, and static
+unfolding weights plus chosen display broadening do not measure a quasiparticle
+lifetime. Rigid reference shifts remain an intentional comparison control.
+
+It also identified native unconverged-eigenvalue warnings despite terminal
+exit0. Keep the distinction between a successful functional viewer/reference
+comparison and a fully numerically converged quantitative spectrum. This is a
+separate interpretation/convergence follow-up; it does not silently cancel the
+actual GUI/export evidence below, authorize a rerun or become a new blanket
+release blocker. The warning must accompany strong physical claims. Evidence:
+`/home/jovyan/work/scientific-chat-20261115/REPORT.md` and its reviewed case
+receipts; assistant PR4 remains draft, not an upstream QE fix.
+
+Local QE **7.5** installation/registration belongs to the official QE app.
+Schema5 setup recognizes its compatible Codes and guides app installation
+when absent. Native BandUPpy workers use Agg without changing notebook plotting;
+PythonJob remains present for the actual QE-PP consumers. The paired setup/
+catalog are still draft and fresh-instance acceptance is incomplete; see the
+[current installer handoff](aiida-aiidalab-platform.md#november-1718-complete-setup-candidate-and-deployment-boundaries).
+No official QE source change, dependency downgrade or new calculation is
+performed by this memory update. Later owned CP2K/backend pin/core-floor changes
+must be qualified separately from B05's original scientific fingerprint.
 
 ## November 13–14: complete current GUI/native route and final hBN overlay
 
@@ -341,6 +368,8 @@ No new QE submission or final production deployment was performed by this
 memory update.
 
 ## Update History
+
+- **2026-11-18:** Added the separate stored-native eigenvalue-warning/interpretation follow-up and official-QE installer ownership, preserving B05 evidence and intentional reference shifts without new science.
 
 - **2026-11-14:** Current owned app and backend canonical; full-path QE7.5 hBN/reference B05 native/actualGUI/export/reopen passed with explicitly partial high-conduction and convergence scope. Earlier dated science retains its original source identity; no test was rerun by this memory update.
 
