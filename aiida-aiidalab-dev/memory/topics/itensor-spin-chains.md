@@ -1,7 +1,7 @@
 # ITensor Spin Chains, Model Hamiltonians and Adaptive Spectra
 
 - **Status:** Complete general-spin/Hubbard Model app/backend integrated; tiny ED/DMRG/M06/M07 actualGUI/native cases closed with limits. Old paused research remains protected.
-- **Last updated:** 2026-11-16
+- **Last updated:** 2026-11-18
 - **Native preparation verification:** 2026-11-16 for the unchanged frozen Model environment prepared/imported on x86_64 Tigu and native Block2 module checks; no new ED/DMRG/spectral calculation or research continuation.
 - **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
 - **Handoff verification:** 2026-11-04 for published branch heads, November 2 squash merges and migration boundaries; no scientific calculation was rerun.
@@ -12,6 +12,25 @@ This topic covers Julia/ITensor spin and Hubbard model Hamiltonians, graph input
 DMRG/ED validation, Daint CPU optimization, and AiiDA orchestration. It is distinct
 from the electronic-structure spin-channel behavior indexed in
 [spin-polarized systems](spin-polarized-systems.md).
+
+## November 17–18: source capsules and fresh installation boundary
+
+The paired schema 5 setup/catalog continuation and exact draft heads are in the
+[platform handoff](aiida-aiidalab-platform.md#november-1718-complete-setup-candidate-and-deployment-boundaries).
+Fresh GitHub readback confirms `nanotech-empa/aiida-itensor-spin` is public;
+the November16 private-source restriction below is historical. No new visibility
+change is authorized here. Source-capsule preparation now handles non-editable
+pip installations by obtaining/verifying the exact source independently of
+`find_spec()`, retaining the committed Project/Manifest rather than resolving
+another Julia environment.
+
+On the fresh ARM64 instance, localhost/Tigu registrations and the initial Daint
+installation submission were observed. Existing Daint Slurm task 5374810 must be
+checked/reused, not duplicated; its submission alone establishes no completion
+or native solver qualification. The complete fresh-instance acceptance remains
+pending. Preserve the accepted modern Model/Hubbard/DMRG feature and earlier
+numerical evidence, while keeping older intentionally paused research protected.
+Neither installing the backend nor this memory update resumes those processes.
 
 ## November 16: reuse the frozen Model and Block2 installation procedures
 
@@ -32,8 +51,8 @@ The existing `prepare-itensor-runtime.py` instantiated/precompiled that frozen
 environment and imported its libraries successfully, then published a completed
 module receipt. Compute-only preparation does not bind or replace a GUI home
 depot. A clean exact source capsule supplied the private backend without copying
-credentials or a research environment to the compute node. Any administrator
-delivery of this source remains private. No new solver implementation, package
+credentials or a research environment to the compute node. At that date the
+source was private; its later public status is recorded above. No new solver implementation, package
 re-resolution, numerical qualification or ED/DMRG/spectrum was claimed.
 
 Block2 remains official 0.5.4 with owned launcher/standard-prefix checks.
@@ -1293,6 +1312,8 @@ special-casing one benchmark.
   52da05d2-7c91-4332-a40d-e1ade9787b98
 
 ## Update History
+
+- **2026-11-18:** Reconciled public backend source and non-editable source-capsule preparation with the frozen Julia environment; retained the Daint installation-task and fresh-native-acceptance boundary without resuming research.
 
 - **2026-11-16:** Recorded reuse of the exact committed Julia Project/Manifest for successful Tigu x86_64 preparation/imports and architecture-specific Block2 dependencies. Cross-linked maintained setup owners; no new solver, numerical test or paused research continuation.
 - **2026-11-14:** Complete general-spin/Hubbard Model app/backend integrated; tiny ED/DMRG/M06/M07 actualGUI/native cases closed with limits. Old paused research remains protected. Earlier dated science retains its original source identity; no test was rerun by this memory update.

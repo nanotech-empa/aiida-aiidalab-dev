@@ -259,6 +259,12 @@ display by rewriting stored process labels, outputs, inputs or terminal states.
 
 ## Restart and Pause Policy
 
+Preserve the workflow's supported automatic walltime/restart behavior. A native
+walltime stop with a usable WFN is not by itself an exhausted-retry failure;
+inspect the actual parent restart handler, attempt limit and saved checkpoint
+before requiring manual intervention. Do not reduce existing automatic retries
+while adding UI limits or defensive guards.
+
 AiiDA 2.8 adds `BaseRestartWorkChain.on_unhandled_failure` and
 `pause_on_max_iterations`, but does not enable the desired behavior merely
 because core was upgraded. An unset unhandled-failure policy aborts, and the
@@ -271,6 +277,22 @@ values so later UI or caller-level overrides remain possible. Validate the
 actual submitted builder and deliberately interrupt a small local child
 calculation; a specification-level port check alone does not prove pause and
 resume behavior.
+
+## CP2K automatic WFN discovery and imported provenance
+
+When no WFN path is supplied, attempt the app's automatic compatible-WFN search
+unless the user explicitly selected Skip. An imported source Computer may lack
+local AuthInfo even though the selected submission Computer is configured and
+reachable. Access a candidate through the selected destination's verified
+identity/account; matching hostnames alone do not establish access equivalence.
+Preserve original Computer/RemoteData nodes and provenance.
+
+An inaccessible or missing optional candidate should be diagnosed and skipped;
+if none is usable, let the workflow build its normal fresh initial SCF. Do not
+swallow a real destination transport/configuration error or weaken an explicitly
+required restart path. Test both discovery and actual child-builder branches
+with imported provenance and a copy of parent options. A registered Code or
+successful raw SSH probe alone does not prove the AiiDA submission route.
 
 ## Read-only inspection authorization
 

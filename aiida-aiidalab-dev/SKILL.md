@@ -28,9 +28,9 @@ Use this skill as the shared operating procedure for EMPA AiiDA and AiiDAlab wor
   `references/daint-alps.md`.
 - Protect scientific meaning. Before patching FFTs, extrapolation, coordinate transforms, periodic-boundary handling, pseudopotential/input generation, provenance semantics, HPC wrappers, or anything affecting physical results, explain the diagnosis and ask the AI user whether the change makes scientific sense.
 - Distinguish defensive software guards from physical validity. A guard that prevents a crash must not hide a physically invalid input; warnings should say what scientific assumption may be violated.
-- For the modern EMPA application line, enforce Python >=3.12, `aiida-core` >=2.9.2, and AiiDAlab >=26.9.0 (release `v26.09.0`, the current-release baseline explicitly chosen on 2026-09-26). Do not extend support to older versions or leave older targets in affected CI/test metadata without an explicit exception. Distinguish this support-policy decision from what is actually installed or declared; report remaining alignment work instead of claiming the whole ecosystem already meets it. This rule does not override the support policy of a mature upstream project when contributing directly upstream.
+- For the modern EMPA application line, enforce Python >=3.12, `aiida-core` >=2.9.4, and AiiDAlab >=26.9.0. On November 18 the user explicitly chose core 2.9.4 as the owned modern CI target, retiring the older core 2.8 matrix and migration exception. This is a support-policy decision, not evidence that older core versions fail. Distinguish intended policy from actual installed/declaration alignment. Preserve immutable legacy compatibility releases and respect mature upstream projects' own support policies.
 - A maintainer-approved compatibility window for a named branch or PR may temporarily override that general floor. Keep the exception narrowly scoped, test with the exact old and current interpreters, document why it exists and when it can be retired, and do not merge a separate runtime-migration branch until the compatibility window is intentionally closed.
-- The user-approved EMPA CP2K/backend/Surfaces/Nanoribbons and CDXML migration retains Python >=3.12 and `aiida-core>=2.8,<3`, with AiiDAlab >=26.9 for the apps. This is the named migration exception, not a change to the general platform floor. Do not raise its declared core floor merely because the installed/tested core is 2.9.2, or reintroduce Python 3.9/core 2.4 compatibility into this modern line. See `references/repository-ecosystem.md` for scope and legacy-version handling.
+- The earlier CP2K/backend/Surfaces/Nanoribbons/CDXML core >=2.8 migration window is historical and superseded for the owned modern line. Do not reintroduce its old requirements/CI while porting an older feature branch. See `references/repository-ecosystem.md` for scope and frozen legacy handling.
 - Make the remaining compatibility targets explicit before changing requirements: AiiDAlab, ipywidgets, and the relevant plugin/app versions. Discuss changes to those targets before editing dependency pins.
 - **STRICT — Evidence-gate every dependency or release-constraint change.** For a compatibility fix, record the exact failing command and environment with the existing constraint, identify and test the first version that works, and justify every upper bound with the first failing or unsupported version, an upstream API/support boundary, or a security requirement. An explicitly approved support-policy change is a separate justification: cite that decision and test its boundary, without inventing a failure on older versions. A newer version merely resolving, being installed, or appearing to work is not sufficient evidence. If neither boundary evidence nor an explicit policy decision exists, keep or restore the existing constraint. Include the justification in the commit or PR description.
 - **STRICT — Execute the release/installation preflight before PR-fix development or acceptance.** Reconstruct expectations from canonical agreed components and explicit include/held/deferred/frozen/uncertain decisions. Run `scripts/release_preflight.py check` in the target interpreter, checking declarations, installed metadata, actual import origins, source content and reviewed overlays independently. Save manifest/source fingerprints in handoffs and invalidate qualification after relevant changes. Acceptance requires PASS. A failed runtime remains unqualified, while read-only diagnosis and focused remediation on verified latest canonical development source may proceed under existing authorization and freshness rules. Never turn an old whole-file runtime candidate into the PR base. See [the executable preflight](references/release-preflight.md).
@@ -98,6 +98,21 @@ Treat `update live memory` as a command. When the AI user says it:
 5. Ask for approval before creating a new topic.
 6. Validate and show the proposed memory diff before committing or pushing,
    unless publication was already authorized.
+
+When asked to include other chats, inventory the accessible user conversations
+and shared handoff reports, deduplicate resumed segments, and read user-visible
+messages and evidence. Exclude guardian/automatic-review threads and internal
+reasoning. State which sources were accessible; do not imply access to every
+desktop chat. Curate decisions and unresolved work rather than copying session
+databases or transcripts. Never archive/delete chats as a side effect.
+
+Check both Git source and installed skill before saying either is stale. The
+installer normally copies files into the skills directory without `.git`;
+that alone says nothing about synchronization. Compare file hashes with the
+intended fetched commit, preserve dirty source worktrees, and distinguish a
+validated local draft, installed copy, pushed branch and merged main. A chat
+handoff is durably published only after the intended memory changes are on the
+agreed remote branch.
 
 Treat `check live memory` as a read-only command. When the AI user says it:
 

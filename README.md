@@ -43,6 +43,14 @@ python "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/insta
 The skill is available to Codex on the next turn. Invoke it explicitly with
 `$aiida-aiidalab-dev`, or let Codex select it automatically for matching work.
 
+The installer creates an installed file copy, not a Git checkout. Keep a
+separate source clone for edits and publication. To check synchronization,
+fetch the intended source branch and compare its skill files with the installed
+directory; missing `.git` in the installed copy is expected. Preserve unrelated
+changes in existing clones and use a clean current-base worktree for a focused
+update. Record whether an installed update comes from merged main or a local
+unpublished draft before handing work to another chat.
+
 ## Validate
 
 From the repository root, run:

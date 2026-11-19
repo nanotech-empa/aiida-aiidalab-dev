@@ -26,6 +26,14 @@ serial binary does not become MPI-capable by launching several copies.
 
 ## Workflow triage
 
+For CP2K WFN reuse, distinguish an optional automatically discovered candidate
+from a required user-supplied restart path. An old imported candidate may be
+unreadable while the selected destination works. Report/skip an unusable
+optional candidate and retain the normal fresh-SCF route; a real destination
+connection error or invalid explicit restart still requires diagnosis. Inspect
+the parent's actual walltime/restart handling before assuming a native timeout
+should stop all automatic continuation.
+
 - Ask for the scientific objective before choosing an app.
 - Periodic nanoribbon energy/spin comparisons may require the Nanoribbons/QE path with k-point sampling; a CP2K surface workflow without required k points is not equivalent.
 - Verify current prerequisites for Raman, STM/STS, AFM, PDOS, Bader, orbital, unfolding, and adsorption workflows.

@@ -71,23 +71,27 @@ Before saying that cross-repository work is complete or PR-ready:
 For EMPA-owned repositories covered by this playbook, use these default modern-line minimums, subject to an explicitly approved named exception:
 
 - Python >=3.12.
-- `aiida-core` >=2.9.2.
+- `aiida-core` >=2.9.4; core 2.9.4 is the selected owned modern CI target.
 - AiiDAlab >=26.9.0 (release `v26.09.0`).
 
-These modern-line targets were explicitly chosen on 2026-09-26. Align affected
+The core floor/CI target was explicitly revised on 2026-11-18; the other
+modern-line targets retain their earlier policy. Align affected
 CI matrices, tox/nox environments, constraints and classifiers in scoped
 compatibility work; report discrepancies rather than assuming alignment.
-Preserve the explicitly separate openBIS `v0.1.0` legacy production snapshot
-(Python 3.9/AiiDA 2.6), and respect mature upstream support policies.
+Preserve the separate Python 3.9/AiiDA 2.6.3 compatibility releases, including
+immutable legacy ELN v0.1.5 and openBIS v0.1.2, and respect mature upstream
+support policies. Modern ELN source reporting 0.1.5 metadata is not the same
+artifact as the frozen legacy release.
 
-### Approved EMPA migration window
+### Superseded EMPA migration window
 
 For the CP2K/backend/Surfaces/Nanoribbons and CDXML series discussed in the
 October 2026 release preparation, the user retained Python >=3.12 and
 `aiida-core>=2.8,<3`; the apps target AiiDAlab >=26.9 and ipywidgets 8.
 This includes aiida-cp2k #231/#234, Surfaces #326/#327, Nanoribbons #85,
-and EMPA widgets #10-12. Keep that window until the user explicitly revises it;
-the installed core 2.9.2 is validation evidence, not an automatic new lower bound.
+and EMPA widgets #10-12. The November 18 user decision superseded this window
+for the owned modern line. The former 2.8/2.9 CI results remain historical
+compatibility evidence; do not restore those targets from an older branch.
 Standalone cp2k-spm-tools retains its own Python >=3.11 policy.
 
 The modern application release need not preserve Python 3.9/core 2.6.3 support.

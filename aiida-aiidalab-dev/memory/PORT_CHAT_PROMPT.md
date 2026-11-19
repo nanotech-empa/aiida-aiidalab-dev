@@ -75,3 +75,11 @@ should not merely acknowledge or restate the instructions.
 Import chats sequentially when they share a single checkout. Merge or otherwise
 integrate one memory update before starting another, so two chats do not
 silently overwrite each other's work.
+
+For an explicitly requested cross-chat closing pass, list the accessible
+conversations/reports and coverage limits. Deduplicate resumed segments and
+exclude automatic-review threads, internal reasoning and secrets. Check the
+installed skill against fetched source hashes; an installed copy need not have
+`.git`. Keep unpublished scientific/app candidates and their next actions
+explicit. Preparing or installing a local memory draft does not publish it;
+report the remote branch/merge status before calling chats safe to archive.
