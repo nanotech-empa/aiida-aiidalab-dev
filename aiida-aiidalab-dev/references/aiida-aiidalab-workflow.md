@@ -532,3 +532,17 @@ reference/torsion and a raw-native orientation option. The UI's rounded axis
 strings must not silently replace precise tool arguments. Distinguish an added
 =CH2 group from adding one H to an existing CH termination; clarify consequential
 valence/hybridization/charge/spin choices. Guides cannot replace missing bindings.
+
+For an existing StructureData selected from chat, call the application's
+native database load action. Retain the original node identity through review
+and submission when the geometry stays unchanged. Copying only ASE geometry
+can strip the creator and break automatic WFN lookup despite identical atoms,
+cell and tags. Inspect saved creator links and destination access separately.
+
+For cross-app chat, the requested operation selects the destination notebook.
+The conversation carries the verified source result and stays available to
+resume with **Continue**. Verify the actual tool registry and link target
+for each declared app workflow. When import is requested, pass the exact
+openBIS simulation permID to **Import simulations**. The import GUI handles
+the archive and builds the result viewer URL with the receiving profile's
+local PK.

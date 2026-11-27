@@ -1,8 +1,8 @@
 # ELN and openBIS Integration
 
-- **Status:** Legacy ELN0.1.5 published immutably before modern ELN/openBIS integration. Modern stack aligned with real supported dependencies; production writes/releases and external reviews remain separate.
-- **Last updated:** 2026-11-18
-- **Latest verification:** November18 for native PythTB/Wannier stored-result and real browser export-review evidence, cross-user lineage discussion, shared-assistant draft and widgets-base PR832's maintainer merge. No server publication or runtime change is performed by this memory update.
+- **Status:** Legacy ELN 0.1.5 remains published immutably. The modern openBIS STM demo, archive import, native PythTB export and reviewed publication actions have merged source and dated acceptance evidence. Local demo schema and production publication are distinct.
+- **Last updated:** 2026-11-27
+- **Latest handoff:** [November 25–27 microscopy, archive import and assistant](#november-2527-openbis-microscopy-demo-and-assistant).
 - **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
 - **ORCA continuation verification:** November 11 for shared-export PR153's head/draft state; November 7/8 local adapter evidence retains its date. No new live export/schema test is claimed.
 - **Current verification:** 2026-11-06 for the ORCA export companion heads, installed review, legacy v0.1.2 and held-stack status below. Earlier numerical, schema and browser evidence retain their own dated source and limits.
@@ -11,7 +11,120 @@
 - **Last verified:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-25 for draft nanotech-empa/aiidalab-openbis#133 and the installed app at `ded3d24`, its focused/full tests, dev205 end-to-end molecular creation test, preview scaling and live-manifest cache synchronization; 2026-09-23 for nanotech-empa/aiidalab-openbis#128 AQE 4/AQE 5 compatibility at `a923dd46`, nanotech-empa/aiidalab-openbis#132 divergence, export-UI order and startup profiling/validation, and the original CDXML reconstruction/search inventory; 2026-09-16/17 for live multi-root/large-upload evidence and dev cleanup receipts; earlier dated records below retain their original validation scope
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md)
 
+## November 25–27: openBIS microscopy demo and assistant
+
+**Schema and inventory.** The target is the current
+[openBIS schema Markdown](https://github.com/nanotech-empa/aiidalab-openbis/blob/master/docs/openBIS_schema_documentation.md).
+[OpenBIS #164](https://github.com/nanotech-empa/aiidalab-openbis/pull/164)
+merged at `0a79c06`: products and precursor concepts use MOLECULE in their
+respective collections, while SUBSTANCE represents a physical vial or batch.
+The demo includes MEASUREMENT_SESSION and IMAGING_DATA. The migration copies
+reusable inventory, inventory files and their reference links. Prior
+experimental runs, derived samples and results remain on the source.
+Custom type and collection metadata drive the AiiDAlab selectors. Intact
+inventory rows can coexist with an empty material picker when classification
+metadata for the three substrate families, actions, instruments or components
+is missing. The approved local schema repair restored those classifications.
+The Inventory and Stock menus depend on effective ELN settings separately.
+[OpenBIS #161](https://github.com/nanotech-empa/aiidalab-openbis/pull/161)
+rejects blank sample names before writes and edits old unnamed samples by
+permID.
+
+For a modern AiiDAlab instance that needs the unreleased reusable importer and
+**Configure ELN**, the verified source reference from the separate setup chat
+is [ELN #93](https://github.com/aiidalab/aiidalab-eln/pull/93) at
+`fec283aa85d192b428fd42edc38dd47a8f74eefa`. The app installs with
+`aiidalab install --yes "aiidalab-eln@git+https://github.com/aiidalab/aiidalab-eln.git@fec283aa85d192b428fd42edc38dd47a8f74eefa"`
+and provides `apps/aiidalab-eln/eln_configure.ipynb`. Check an official
+release for the required implementation before pinning source. On
+November 27, the latest published release was still the separate legacy
+[v0.1.5](https://github.com/aiidalab/aiidalab-eln/releases/tag/v0.1.5).
+
+**Measurement and simulation paths.** Experimental data uses the persistent
+openBIS directory watchdog and the AS Imaging service. In the full rehearsal
+five SXM and fifteen DAT acquisitions produced twelve Gallery cards: five
+maps and seven DAT groups. Historical preview restoration, a fresh automatic
+SXM/DAT worker test and the later live retry/group replacement run each have
+separate evidence. The before/after uploader replay yielded identical request
+descriptors on the same server. A grouped experimental DAT under
+`original/default/` rendered. The original wave of synchronized preview
+errors remains unexplained. [OpenBIS #167](https://github.com/nanotech-empa/aiidalab-openbis/pull/167)
+merged the bounded preview retry and safe DAT-group replacement at `c77456b`;
+the live trial verified three cards, a replaced compatible DAT group and a
+clean diagnostic worker stop.
+
+A separate simulated SXM exposed a flat-file adapter constraint. The normal
+simulation export uses the app-owned layout accepted by the existing adapter.
+[OpenBIS #163](https://github.com/nanotech-empa/aiidalab-openbis/pull/163) and
+[Surfaces #368](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/368)
+merged STM/STS microscopy export. The base export carries the AiiDA archive
+and reviewed provenance into an experiment. Include microscopy files only
+from the viewer's explicit selection. The queue can retain a map alone,
+STS points as dI/dV versus bias, or STM profiles versus distance. Existing
+SPM_SIMULATION records receive only newly selected DATs. For SXM, preserve
+constant-isovalue topography or constant-height values, native units and
+periodicity when interpolating an oblique grid onto the export rectangle.
+See [STM/STS semantics](cp2k-spm-skew-cells.md#november-2427-stmsts-microscopy-export).
+
+**Local deployment and recovery.** The demo uses one openBIS server with two
+independent AiiDA profiles. A post-login failure on both browser profiles
+was traced to AS → DSS `eln-lims-api/isFileAuthUser`, blocked while its
+Java child opened a plugin JAR from a Mac gRPC-FUSE bind mount. Both that
+JAR and the plugin-properties bind blocked kernel reads; the underlying
+gRPC-FUSE trigger is unknown. Moving the full core-plugins tree, exact
+overlays and matching Nanonis venv to a Docker-managed volume retained
+the existing image and state volumes. Both fresh browser logins and Gallery
+previews passed after recovery. The private deployment guide, the presented
+workflow and the 15:18 English film are published. Reproducing the verified
+demo requires a separately supplied JAR and venv. The JAR's precise upstream
+source/revision and redistribution rights remain unverified. A fresh
+installation with stock Imaging remains a distinct acceptance test.
+[Deployment guide](https://github.com/nanotech-empa/openbis-local-microscopy)
+and [One Molecule, Two Scientists](https://github.com/nanotech-empa/openbis-local-microscopy/releases/tag/demo-v1).
+
+For repeated takes, stop and verify the exact monitor before touching its
+openBIS records. Reuse the same source acquisition folder and immutable bytes.
+Keep the utility ACTIONS_COLLECTION active and empty between takes. A
+recoverably deleted fixed-code collection still reserved its project/code in
+the database, causing the next process save to roll back. Restoring only
+the exact empty collection resolved that case. Preserve shared inventory,
+code/computer records, source calculations and out-of-scope Trash entries.
+
+**Assistant, import and publication.** The existing GUI owns archive import
+and produces the receiving instance's result link. The assistant's role is
+to find the correct saved simulation and pass its exact permID to that GUI.
+[OpenBIS #165](https://github.com/nanotech-empa/aiidalab-openbis/pull/165)
+and [assistant #15](https://github.com/nanotech-empa/aiidalab-ai-assistant/pull/15)
+implement preselection and handoff. The typed search and incomplete Codex
+diagnostic were subsequently merged as
+[openBIS #169](https://github.com/nanotech-empa/aiidalab-openbis/pull/169)
+`8de9876e5da9e56dc7a644449cb519f29ce6f19a` and
+[assistant #20](https://github.com/nanotech-empa/aiidalab-ai-assistant/pull/20)
+`4f3f1f8693d7a006aad7589dbaf4bc2bb6addf18`. Real Edge two-turn evidence
+found phenalenyl/Au(111) and opened the preselected import form. A separate
+brokerless import preserved the STM workflow UUID and displayed its
+topographies. On November 27, the live Edge imports still pointed to
+openBIS `789123b` and assistant `f60d651`. Align both together if deploying;
+verify the fresh kernel's actual revisions and retain the completed
+functional evidence.
+
+[OpenBIS #168](https://github.com/nanotech-empa/aiidalab-openbis/pull/168)
+and [assistant #18](https://github.com/nanotech-empa/aiidalab-ai-assistant/pull/18)
+add reviewable RESULT and DRAFT writes. Link MEASUREMENT_SESSION and selected
+SPM_SIMULATION records as parents of RESULT, and link DRAFT as a child of
+RESULT. Store ordered AUTHOR references on DRAFT and verify their readback.
+Resolve the ELN identity independently of the model login. Normalize scalar
+and list forms of object-list properties such as AFFILIATIONS. Funding is a
+user-selected optional reference to an existing GRANT when allowed by the
+server. The demo's PREMISE entry is ordinary inventory; no project-specific
+default belongs in app code. The final paired runtime check on Edge and the
+receiving instance verified preselection and both confirmation previews.
+
 ## November 18: native PythTB export and real server review
+
+The unpublished state described below was superseded by
+[openBIS #159](https://github.com/nanotech-empa/aiidalab-openbis/pull/159),
+merged as `4e3b0c5`. The original evidence retains its stated scope.
 
 The complete native PythTB/openBIS integration is a **local unpublished
 candidate**, not the deployed canonical adapter. Source/worktrees, ten actual
@@ -1772,6 +1885,10 @@ status is superseded). The [platform handoff](aiida-aiidalab-platform.md#novembe
 owns the completed non-ELN app merges and the separate legacy-version policy.
 
 ## Update History
+
+- **2026-11-27:** Added the live demo's schema, microscope pathways and
+  volume repair, and reconciled the merged search/import/publication actions
+  with actual installed revisions and acceptance evidence.
 
 - **2026-11-18:** Added native PythTB stored-result/single-root archive and actual post-VPN GUI review without publication; retained unpublished source/companion work. Recorded cross-user Data.source design limits and corrected PR832 to maintainer-merged but unreleased.
 

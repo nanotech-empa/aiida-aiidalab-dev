@@ -24,6 +24,19 @@ execution with parsed results/reopening. Reusing a preinstalled module is not
 fresh-install evidence. Match the executable variant and MPI to the Code; a
 serial binary does not become MPI-capable by launching several copies.
 
+## Shared assistant connection and simulation import
+
+ChatGPT/Codex needs the complete official CLI package for the Linux
+architecture and the user's own **Sign in with ChatGPT** session. A CLI with
+missing `codex-code-mode-host` can appear installed while app tools fail.
+For the EMPA distribution use the shared installer option `--with-codex`.
+OpenAI API, Anthropic and CSCS use their own keys in **Connection**.
+
+For a saved STM simulation, open the assistant's **Import simulations** link,
+confirm the selected record and click **Import into AiiDA**. Open the STM
+viewer from the link produced by that form. AiiDA uses the receiving profile's
+local PK while preserving the imported workflow UUID.
+
 ## Workflow triage
 
 For CP2K WFN reuse, distinguish an optional automatically discovered candidate

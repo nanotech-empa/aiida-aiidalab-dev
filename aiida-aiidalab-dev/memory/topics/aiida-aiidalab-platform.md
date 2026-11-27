@@ -1,8 +1,8 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
-- **Status:** Existing Edge agreed manual suite executed with explicit limits. Principal accepted app features are merged; the complete native PythTB/openBIS extension and setup/catalog remain unpublished candidates. Fresh-instance qualification and required official dependency releases remain distinct.
-- **Last updated:** 2026-11-18
-- **Latest handoff scope:** November 17–18 setup/schema 5 and personal Tigu/Daint preparation; production CP2K WFN correction; unpublished native PythTB/Wannier/openBIS candidate; cross-chat assistant/registry/research boundaries. This memory update performs no app activation, job control or acceptance.
+- **Status:** The accepted Edge suite retains its dated evidence and limitations. Native PythTB/openBIS, Setup/catalog and the late-November assistant changes are merged. Open review, deployment alignment and fresh-instance qualification are recorded separately.
+- **Last updated:** 2026-11-27
+- **Latest handoff:** [November 19–27 deployment and assistant](#november-1927-deployment-and-assistant), [openBIS demo and archive import](eln-openbis.md#november-2527-openbis-microscopy-demo-and-assistant).
 - **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
 - **Setup/readiness verification:** 2026-11-18 for schema 5 draft heads and 8890 UI-only evidence; November17 records 15 Tigu provider families, repaired CPU CP2K2026.2 and seven Daint image checks. The previous glibc blocker is resolved for that selected personal build. Full fresh-instance and shared Spack deployment qualification is not claimed; earlier evidence remains dated below.
 - **ORCA acceptance verification:** native/GUI evidence through 2026-11-10; PR heads, CI, installed component hashes and runtime rechecked November 11. See the current handoff below; older ORCA implementation/merge gates are historical.
@@ -22,6 +22,105 @@
 - **QE review verification:** 2026-10-12 for merged QE #1598 and companion verifiers, XSpec v0.4.1, deferred UI issues and core #7419 draft state. Local QE tests apply to `babda77`, not the later merged head; no deployment or live process repair was performed by this memory update.
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 - **Upload/retrieval verification:** 2026-10-12 for aiida-core #7726/#7730/#7731/#7732 heads, draft/review state, CI and the Fiza/Edan discussion on #7729; October 11 branch-update and CI-investigation evidence is recorded below. Implementation and local test evidence retain their original scope and limits.
+
+## November 19–27: deployment and assistant
+
+**Setup and native runtimes.** The app-aware setup UI and native-runtime catalog
+are merged as [Setup #14](https://github.com/nanotech-empa/aiidalab-empa-setup/pull/14)
+at `48d21d0` and [ALPS catalog #13](https://github.com/nanotech-empa/aiidalab-alps-files/pull/13)
+at `436ec24`. The catalog follow-up
+[ALPS #14](https://github.com/nanotech-empa/aiidalab-alps-files/pull/14) reached
+`c7ff1edc98fab78b53a9e5d4e3024f819036e50d`. Setup selects requirements from
+installed apps. The ordinary form hides Code/path choices, treats matching
+external Codes as reusable, and asks before hiding unexpected registrations.
+The user-facing remote target is Tigu. Personal Lmod evidence and an
+administrator-deployed Spack/module tree for several users are different
+qualifications. Keep per-user SSH/account/scratch and AiiDA registration separate.
+
+Inside a Mac container, localhost runs Linux ARM64; Intel/AMD Linux hosts also
+need architecture-matched recipes. The catalog still has ARM64-specific native
+locks and artifacts. Its x86_64 installation and registration matrix remains
+open. The official QE app supplies its own local QE 7.5 Codes. Keep the
+compatible PythonJob Code for QE-PP/Raman where required and treat BandUPpy as
+a native CalcJob. PythTB targets localhost and Tigu, Gaussian Tigu, and ORCA
+localhost/Tigu. Daint uses approved existing or access-controlled group uenvs.
+The Python 3.9 recipe and its six images are recorded separately in the
+[legacy Daint instructions](../../references/daint-alps.md#legacy-python-39-uenv-set).
+
+**Fresh assistant install.** [Setup #20](https://github.com/nanotech-empa/aiidalab-empa-setup/pull/20)
+introduced `scripts/install-empa-apps.py`. [Setup #23](https://github.com/nanotech-empa/aiidalab-empa-setup/pull/23)
+merged the complete optional runtime at `73996e54b0aff882262aa191ff8f88843ca15b48`.
+`--with-codex` installs the complete checksum-verified official Linux package
+with `codex-code-mode-host` beside Codex. This resolved an incomplete manual
+installation that could sign in but failed to start app tools. Both ARM64 and
+AMD64 official artifacts matched size, digest and executable architecture;
+the ARM64 app-server initialized in an empty temporary state. An actual AMD64
+launch and the fresh-install trial with and without this optional component
+remain open. Each user signs in separately. OpenAI API, Anthropic and CSCS
+Inference each use their own API keys.
+
+**Chat provenance and routing.** The fenalenyl/Au(111) STM case demonstrated
+that geometrically identical structures can differ in WFN reuse. A chat
+adapter had copied ASE coordinates into a creatorless StructureData. The
+original relaxation output had identical geometry and a reachable WFN. Use the
+host app's database Load action for a stored result to retain its UUID, creator
+and process ancestry. [Assistant #14](https://github.com/nanotech-empa/aiidalab-ai-assistant/pull/14)
+merged as `3f278e6`; 220 tests, CI and preflight passed on that revision.
+[Surfaces #367](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/367)
+declares the actual STM, NEB and PDOS destinations, and
+[assistant #17](https://github.com/nanotech-empa/aiidalab-ai-assistant/pull/17)
+preserves the correct workflow and applies reviewed staged form edits.
+Open the requested form and carry its conversation and selected source. The
+source workflow type by itself does not identify the requested destination.
+Keep app-owned scientific controls and explicit submission review.
+
+**Standalone chat and upstream dependencies.** Assistant main already exports
+an app `start.py` that displays the shared `AssistantPanel` directly. The user
+deferred a trial of text, image upload and the cross-app handoff with official
+Home. [Home #282](https://github.com/aiidalab/aiidalab-home/pull/282) remains
+open pending that decision. A successful standalone trial can replace the
+need for embedding the panel. On November 27,
+[widgets-base #820](https://github.com/aiidalab/aiidalab-widgets-base/pull/820)
+(ELN origin on derived structures) and
+[aiida-orca #89](https://github.com/ezpzbz/aiida-orca/pull/89) were still
+review-required. [Widgets-base #832](https://github.com/aiidalab/aiidalab-widgets-base/pull/832)
+already merged restoration of the stored source and styles on explicit Load
+of the same node. Check actual official package contents before claiming a
+release contains any of these changes.
+
+The November 19 structure-editor chat is already represented in the shared
+editing reference on skills main. Its later terminal investigation found
+that Notebook 7's **Terminal Theme → Inherit** can load either background
+depending on timing. An explicit **Light** or **Dark** worked in the tested
+browser. Check which frontend is active before diagnosing this as an image
+issue. [Docker stack #622](https://github.com/aiidalab/aiidalab-docker-stack/pull/622)
+routes the terminal to nbclassic in the corresponding stack.
+
+**Native tight binding and Surfaces.** [PythTB #8](https://github.com/nanotech-empa/aiidalab-tb/pull/8)
+merged at `902d3b00023f6d21a09c261cccc65bd72aaaff39`; subsequent frontend
+work including [PythTB #12](https://github.com/nanotech-empa/aiidalab-tb/pull/12)
+advanced main to `8f01b141214e01de131b07689e1890cc530d95f9`. Localhost and
+Tigu use the same Code-driven route for TB/MFH, orbitals and Wannier. Keep
+Wannier's reversible periodic-axis reorder inside the worker and restore the
+original coordinate frame in the results. The tested native evidence covers
+benzene and 7AGNR, ten isolated jobs and reopening/downloads; 157 app tests
+passed for the source-preserving port. Stored-result export merged as
+[openBIS #159](https://github.com/nanotech-empa/aiidalab-openbis/pull/159)
+at `4e3b0c5`. For the separate slab-selector fix,
+[Surfaces #366](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/366)
+retains chosen Au(111) sizes through the builder's own manager update. The
+accepted 8×5×4 and 10×6×4 builds have 320 and 480 Au atoms respectively.
+
+**Decision on remaining PRs.** On November 27 the organization inventory had
+27 open PRs, including six automated updates and twelve drafts. The user
+deferred this backlog. Preserve the research drafts and existing holds;
+evaluate general Tigu/Dyson/CASCI changes individually if revisited.
+GW reuse and general PDOS remain deferred to 2027. For later triage, the old
+Surfaces keyword/creation-date proposal still differs from the current
+modification-date-only Search, and the Gaussian custom-basis proposal needs
+a reproduction on current source. [Surfaces #184](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/184)
+and [Gaussian #35](https://github.com/nanotech-empa/aiida-gaussian/pull/35)
+remain open. No chemistry change or old PR disposition follows from this audit.
 
 ## November 17–18: complete setup candidate and deployment boundaries
 
@@ -5229,6 +5328,10 @@ These are separate from the backend/PBE0 work.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-11-27:** Published-state reconciliation for Setup/catalog, native
+  PythTB, shared assistant and openBIS microscopy. Added dated cross-chat WFN,
+  Daint and terminal findings and retained the open release/deployment checks.
 
 - **2026-11-18:** Curated six accessible conversations/reports: schema5 setup and 15-family Tigu/seven-image Daint preparation; production WFN correction/core2.9.4 policy; unpublished complete native PythTB/Wannier pair; assistant/registry/ORCA-scan proposals and preserved quantum research. Reverified PR832/622/623 merges while retaining release/installation and qualification limits. No new science or app activation.
 
