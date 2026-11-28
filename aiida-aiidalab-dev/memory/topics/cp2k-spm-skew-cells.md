@@ -1,13 +1,32 @@
 # CP2K SPM Tools and Skewed Cells
 
-- **Status:** Modern Surfaces/NEB/PDOS/shared cube and Nano original-cube/LDOS corrections merged and scoped actualGUI/native checks completed; scientific and timing limits retained.
-- **Last updated:** 2026-11-14
+- **Status:** Modern Surfaces/NEB/PDOS/shared cube and Nano original-cube/LDOS corrections merged and scoped actual GUI/native checks completed; scientific and timing limits retained.
+- **Last updated:** 2026-11-27
 - **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
 - **Current verification:** 2026-11-04 for the scoped source/PR/release continuation below; numerical and browser evidence retain their own dated source and limits.
 - **October 31 verification:** read-only release/PR/branch inspection and current continuation plan; no new runtime installation, numerical tests or deployment.
 - **October 14 verification:** five SPM feature PRs merged, threshold #36/issue #31 and memory issue #10 still open, latest published SPM v1.6.0, and the corrected aiida-cp2k #230/#231/#234 heads/CI. Numerical validation below retains its October 13 source and limits.
 - **Last verified:** 2026-10-14 for current PR/release/preview state and the gap-parser correction; 2026-10-11/12 for CP2K #230/#231/#232 and the skewed-tools/viewer PR state; mathematical and real-run evidence below retains its original dates.
 - **Related topics:** [platform](aiida-aiidalab-platform.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [spin systems](spin-polarized-systems.md)
+
+## November 24–27: STM/STS microscopy export
+
+The Surfaces viewer exports stored values. Constant-isovalue STM maps represent
+the constant-current analogue as a topographic height image. Constant-height
+STM and STS maps retain their own signal and known simulation units. STS
+point spectra use dI/dV versus the stored bias series. STM line profiles plot
+height or signal along distance at the selected bias. No experimental current
+calibration or artificial acquisition timestamps are inferred.
+
+Default the SXM area to the smallest Cartesian rectangle enclosing the two
+map cell vectors. For oblique grids, interpolate in the inverse lattice
+basis and wrap only the physically periodic directions. Nonperiodic areas
+outside the source grid have no calculated values. Keep the original arrays
+and conversion metadata and check orientation with the actual consumer.
+The user keeps the maps and optional curves in the viewer for export; an empty
+selection yields the ordinary archive/provenance export. Subsequent exports to
+the same simulation attach the new selected curves. See the
+[openBIS integration](eln-openbis.md#november-2527-openbis-microscopy-demo-and-assistant).
 
 ## November 13–14: GUI/native acceptance, cube/render and restart corrections
 
@@ -599,6 +618,8 @@ acceptance remain open. The prior pending #36/#10/#31 and upstream CP2K release
 claims are superseded, not reasons to recreate PRs.
 
 ## Update History
+
+- **2026-11-27:** Recorded STM/STS map, sampling and periodic export semantics.
 
 - **2026-11-14:** Modern Surfaces/NEB/PDOS/shared cube and Nano original-cube/LDOS corrections merged and scoped actualGUI/native checks completed; scientific and timing limits retained. Earlier dated science retains its original source identity; no test was rerun by this memory update.
 

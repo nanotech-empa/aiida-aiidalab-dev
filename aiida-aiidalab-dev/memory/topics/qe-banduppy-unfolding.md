@@ -1,11 +1,22 @@
 # QE and BandUPpy Unfolding
 
 - **Status:** Current owned app and backend canonical; full-path QE 7.5 hBN/reference B05 native/actualGUI/export/reopen passed with explicitly partial high-conduction and convergence scope.
-- **Last updated:** 2026-11-18
+- **Last updated:** 2026-11-27
 - **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
 - **Current verification:** 2026-11-04 for the scoped source/PR/release continuation below; numerical and browser evidence retain their own dated source and limits.
 - **Last verified:** 2026-10-12 for #216 merge and #208 current head/base/conflict/CI; September 23 implementation and scientific evidence retains its dated scope.
 - **Related topics:** [platform](aiida-aiidalab-platform.md), [spin systems](spin-polarized-systems.md)
+
+## November 26: opening the upstream QE-PP settings panel
+
+[Upstream QE-PP #52](https://github.com/aiidalab/aiidalab-qe-pp/pull/52) is
+still open as of November 27. A structure already selected when PP Settings
+opens requires the input-structure handler in `_initial_view()`; the usual
+change observer fires only for later selections. The discussed variant
+uses `_update_structure_dependent_data()` for the associated bands/NSCF
+lookup and menu update. Both local regression cases passed with initialization
+and subsequent change. Reviewer agreement in a comment is distinct from
+formal approval and merge.
 
 ## November 15–18: scientific interpretation and installer ownership
 
@@ -27,9 +38,9 @@ receipts; assistant PR4 remains draft, not an upstream QE fix.
 Local QE **7.5** installation/registration belongs to the official QE app.
 Schema5 setup recognizes its compatible Codes and guides app installation
 when absent. Native BandUPpy workers use Agg without changing notebook plotting;
-PythonJob remains present for the actual QE-PP consumers. The paired setup/
-catalog are still draft and fresh-instance acceptance is incomplete; see the
-[current installer handoff](aiida-aiidalab-platform.md#november-1718-complete-setup-candidate-and-deployment-boundaries).
+PythonJob remains present for the actual QE-PP consumers. The setup and
+catalog subsequently merged. Fresh-instance acceptance is incomplete. See
+the [current installer handoff](aiida-aiidalab-platform.md#november-1927-deployment-and-assistant).
 No official QE source change, dependency downgrade or new calculation is
 performed by this memory update. Later owned CP2K/backend pin/core-floor changes
 must be qualified separately from B05's original scientific fingerprint.
@@ -368,6 +379,9 @@ No new QE submission or final production deployment was performed by this
 memory update.
 
 ## Update History
+
+- **2026-11-27:** Recorded upstream QE-PP settings initialization review and
+  reconciled the merged Setup/catalog status.
 
 - **2026-11-18:** Added the separate stored-native eigenvalue-warning/interpretation follow-up and official-QE installer ownership, preserving B05 evidence and intentional reference shifts without new science.
 

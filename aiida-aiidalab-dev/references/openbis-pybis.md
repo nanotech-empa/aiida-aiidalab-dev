@@ -13,6 +13,25 @@ must update these documents together with the Python/LinkML definitions,
 provisioner and affected agent guidance. Reusing existing types does not require
 inventing a new schema or running a server migration.
 
+## ELN Settings and Inventory navigation
+
+- Before editing `ELN_SETTINGS` on `GENERAL_ELN_SETTINGS`, capture the stored
+  JSON and the effective `inventorySpaces` and `inventorySpacesReadOnly` on the
+  target instance. When the property is unset or a list is absent, resolve the
+  defaults with the installed ELN profile and the spaces visible to that
+  account. A missing list can inherit defaults. An explicit empty list hides
+  the corresponding navigation sections without deleting inventory data.
+- For the first persisted edit, start from the effective settings and carry
+  both inventory lists forward. For later edits, retain unrelated settings,
+  including both lists and all other object-type flags. Before writing a
+  `SHOW` or `SHOW_ON_NAV` change, review the diff against the effective settings
+  and save the prior state for recovery.
+- After a visibility change, read back both lists and verify Inventory, Stock,
+  and the intended object view in a fresh ELN session. For a first persisted
+  edit, exercise **Settings → Edit → Save** on an isolated demo and recheck the
+  lists and navigation. A readback of the changed flag alone misses settings
+  the form may serialize as empty on its next save.
+
 ## Shared app export entry points
 
 - Reuse the common exporter for experiment, molecule/material selection,
@@ -33,6 +52,28 @@ inventing a new schema or running a server migration.
   instantiating the common widget in a scratch notebook. Cross-app imports can
   expose generic `src` namespace collisions; package-relative imports and an
   isolated public bridge must preserve other apps' loaded modules.
+
+## Measurement watchdog and Imaging
+
+- Identify the watcher by folder, target ELN profile, measurement session
+  and process identity. Trace detection, stored originals, the AS Imaging
+  request, renderer, preview persistence and Gallery rendering independently.
+  OpenBIS metadata or DSS file-list success alone does not test this path.
+  Grouped DAT can produce fewer cards than original spectra. Match the
+  actual adapter, layout and parameters before attributing a rendering error.
+- Retry preview generation on the known dataset. Keep its originals when the
+  preview fails. For DAT-group replacement, read back the new complete group
+  before retiring its one verified predecessor. Preserve ambiguous legacy
+  group identities for review.
+- For a demo reset, stop the exact watcher and verify its exit and registry
+  before the scoped, reversible ELN cleanup. Preserve source acquisitions
+  and the reusable technical ACTIONS_COLLECTION. Entries in Trash may
+  continue to reserve their project/code.
+- When ELN login succeeds but the app stalls, inspect the actual pending
+  AS/DSS call and process stack before blaming the provider or renderer.
+  A Mac file bind can hang dependent Java classpath loading despite a
+  healthy container badge. Preserve verified overlays and named state
+  volumes. For the measured openBIS case, use the [volume migration guide](https://github.com/nanotech-empa/openbis-local-microscopy/blob/main/docs/migration-and-troubleshooting.md).
 
 ## Identifiers and Queries
 
@@ -59,6 +100,11 @@ inventing a new schema or running a server migration.
 - The current preproduction simulation contract has scalar `WFMS_UUID`: one main process per `AIIDA_NODE` and archive. Manual N-root input becomes N reviewed unclassified results and N derived archives; never upload the original in addition. Validate the root on import. See the dated single-root contract in `../memory/topics/eln-openbis.md`; do not reintroduce retired `AIIDA_ROOT_UUIDS`.
 - Split through a read-only archive backend, not by importing the entire source into the user's database. Preserve UUIDs and root call trees/data; do not traverse backward into unrelated creators/callers. Test shared inputs, chained data and nested calls, not only independent toy roots.
 - Local extras are mutable annotations, not a reason to delete/recreate a scientific node or replace its already published archive. Explicit user concept selections override suggestions. Never silently clear an unavailable openBIS origin; first distinguish deletion from access, instance or network failure, then obtain specific approval for a backed-up narrow reset.
+- For reviewed RESULT and DRAFT actions, resolve the ELN actor and the
+  selected measurement/simulation permIDs. Confirm and read back the
+  approved parent graph and ordered AUTHOR list under the server's actual
+  assignments. Reconcile a retry against existing records before a write.
+  Optional funding links use existing GRANT references selected by the user.
 
 ## Import and Download
 

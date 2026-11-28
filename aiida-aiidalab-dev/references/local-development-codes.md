@@ -47,6 +47,17 @@ draft/unmerged; check current heads and qualification before using them.
   recognize compatible existing Codes and guide installation of that app when
   missing, rather than offering to hide them or introducing a duplicate QE
   installer. Use its supported explicit Computer option where required.
+- For a native Localhost recipe, detect the Linux container's architecture
+  and select its own artifact and dependency lock. An app/bootstrap that
+  runs on x86_64 does not qualify an ARM64 scientific runtime for that host.
+  Maintain separate installation and registration evidence for both targets.
+- For the optional ChatGPT/Codex provider, use the shared EMPA Setup option
+  `scripts/install-empa-apps.py --with-codex`. Keep the complete official
+  platform package together, including `codex-code-mode-host` alongside
+  the resolved executable. A reported version or successful sign-in can
+  coexist with missing app tools. Initialize the app-server in empty
+  temporary state to verify startup; verify a real tool call separately.
+  Each user signs in with their own account. API providers use their own keys.
 - Keep PythonJob where the actual QE-PP dependency requires it, with a compatible
   Python Code on each supported Computer. Native PythTB execution is a separate
   CalcJob contract, not PythonJob. PythTB targets localhost/Tigu, not Daint;

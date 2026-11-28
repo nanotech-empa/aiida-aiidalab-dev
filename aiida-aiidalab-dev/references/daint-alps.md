@@ -80,6 +80,28 @@
 
 ## uenv Pattern
 
+### Legacy Python 3.9 uenv set
+
+Use these commands on Daint for the preserved Python 3.9 deployment with
+QE 7.4. Use the latest agreed catalog for the modern stack.
+[Pinned legacy catalog](https://github.com/nanotech-empa/aiidalab-alps-files/blob/c07b336b2e72dc2f1f302c80315eb1af02d67749/config.yml)
+
+```bash
+uenv image pull cp2k/2024.3:v2
+uenv image pull service::cp2k-spm-tools/1.5.0:1658742098
+uenv image pull quantumespresso/v7.4:v2
+uenv image pull service::critic2/1.2:1952527021
+uenv image pull service::ppafm/0.4.0:1829383183
+uenv image pull service::cubehandler/0.1.0:1771514270
+uenv image ls
+```
+
+The QE image also supplies Wannier90. The Critic2 uenv supplies Critic2,
+Python 3.9.13 for PythonJob and Phonopy. Loading and listing images verifies
+availability; perform Code registration and execution checks separately.
+
+### Selecting a variant
+
 Keep the prepend text and wrapper path reviewable. Any change to MPI environment, uenv, view, or executable path can change scientific/runtime behavior and should be discussed before patching.
 
 If the deployed uenv does not yet contain a required CLI, a temporary source

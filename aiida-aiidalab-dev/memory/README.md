@@ -45,6 +45,21 @@ cross-links from related topics.
 
 ## Work and repository routing
 
+For the November 27 handoff, start with
+[deployment, provenance and assistant](topics/aiida-aiidalab-platform.md#november-1927-deployment-and-assistant)
+and [openBIS microscopy, archive import and publication](topics/eln-openbis.md#november-2527-openbis-microscopy-demo-and-assistant).
+Those sections supersede the draft and unpublished states in the November 18 entries.
+
+The November 27 audit covered the current campaign, five independent local
+user chats (ORCA scans, structure editor/QE-PP, WFN provenance, legacy Daint
+uenvs and fresh ELN setup), and the shared desktop rehearsal, release and
+validation handoffs. Resumed turns were deduplicated. The older ORCA scan and
+structure-editor material was already recorded. Some desktop chats were
+available only through their handoffs. The installed developer skill matched
+26 of 27 canonical files before the edit. The remaining file was the reviewed
+Inventory/Stock guidance already present in the installed copy and local
+commit `a340ef4`. This update incorporates that delta.
+
 For the November18 chat handoff, start with
 [setup/schema5 and deployment boundaries](topics/aiida-aiidalab-platform.md#november-1718-complete-setup-candidate-and-deployment-boundaries),
 [production CP2K WFN discovery](topics/aiida-aiidalab-platform.md#november-18-production-cp2k-wfn-discovery-and-modern-core-policy),
@@ -72,10 +87,9 @@ instance's continuation is recorded separately there.
 | Deployment configuration and clean-instance installation | [Empa setup](https://github.com/nanotech-empa/aiidalab-empa-setup), [ALPS config](https://github.com/nanotech-empa/aiidalab-alps-files) | [Current complete setup candidate](topics/aiida-aiidalab-platform.md#november-1718-complete-setup-candidate-and-deployment-boundaries), [historical setup/readiness decisions](topics/aiida-aiidalab-platform.md#setup-readiness-and-localhost-acceptance-november-2026), [reusing installation procedures](../references/local-development-codes.md#reuse-maintained-installers) |
 | ORCA, CASSCF/CASCI, correlation/optical spectra, Dyson/Kondo and QPU/simulator energies | [ORCA app](https://github.com/nanotech-empa/aiidalab-orca), its [agent index](https://github.com/nanotech-empa/aiidalab-orca/blob/main/docs/agents/README.md), app-owned chat/test guides | [GUI acceptance and noncontiguous CAS](topics/aiida-aiidalab-platform.md#november-710-orca-gui-acceptance-and-noncontiguous-cas), [CASSCF/spin boundaries](topics/spin-polarized-systems.md#november-710-casscf-weights-and-prepared-orbital-identity), [shared export](topics/eln-openbis.md#november-711-orca-casscf-and-correlation-export-continuation) |
 
-The planned third instance has no verified runtime/profile/source identity yet.
-Before importing or replacing anything, compare its own versions and dirty
-sources with these dated records. A Git source handoff does not migrate AiiDA's
-database, binary repository, broker, authentication or external scratch files.
+For any new instance, compare its versions, actual imports and dirty sources
+with these dated records. Qualify its AiiDA database, repository, broker,
+authentication and external scratch separately from the Git source handoff.
 
 ## November 18 cross-chat synchronization audit
 
