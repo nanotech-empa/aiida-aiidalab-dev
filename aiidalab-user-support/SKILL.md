@@ -1,6 +1,6 @@
 ---
 name: aiidalab-user-support
-description: Safe, evidence-led support for EMPA AiiDAlab users, including app startup, storage, AiiDA process states, daemon and transport problems, CSCS SSH/MFA, Daint/ALPS availability, app upgrades, old-result access, and first-pass workflow selection. Use when a user reports a failed, stuck, queued, inaccessible, incompatible, or confusing calculation, asks how to choose or recover an AiiDAlab workflow, or says "update support memory" to incrementally curate new Slack evidence.
+description: Diagnose failed, stuck, inaccessible or incompatible AiiDAlab apps and workflows, including storage, daemon/transport, SSH/MFA, upgrades and old results. Use for support and “update support memory” requests. For ordinary navigation, record lookup or transfer use the corresponding domain skill.
 ---
 
 # AiiDAlab User Support

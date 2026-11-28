@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "sources": {
+    "empa": {
+      "repository": "nanotech-empa/aiida-aiidalab-dev",
+      "revision": "catalog-commit"
+    },
+    "qiskit": {
+      "repository": "Qiskit/skills",
+      "revision": "d031f752a3a088d66b9fdc2a0756814afb1054ea"
+    }
+  },
+  "skills": [
+    {
+      "id": "aiida-process-results",
+      "title": "Inspect calculation state, outputs and provenance",
+      "source": "empa",
+      "path": "skills/aiida-process-results",
+      "recommend_when": [["aiida.inspect"]],
+      "requires_skills": [],
+      "families": ["AiiDA"]
+    },
+    {
+      "id": "aiidalab-app-workflows",
+      "title": "Select an app, workflow or viewer",
+      "source": "empa",
+      "path": "skills/aiidalab-app-workflows",
+      "recommend_when": [["aiidalab.apps"]],
+      "requires_skills": [],
+      "families": ["AiiDAlab"]
+    },
+    {
+      "id": "openbis-records",
+      "title": "Find ELN records, samples and datasets",
+      "source": "empa",
+      "path": "skills/openbis-records",
+      "recommend_when": [["openbis.records"]],
+      "requires_skills": [],
+      "families": ["openBIS"]
+    },
+    {
+      "id": "aiida-openbis-transfer",
+      "title": "Import or export a stored simulation",
+      "source": "empa",
+      "path": "skills/aiida-openbis-transfer",
+      "recommend_when": [["openbis.import-aiida"],["openbis.export-aiida"]],
+      "requires_skills": ["aiida-process-results","aiidalab-app-workflows","openbis-records"],
+      "families": ["AiiDA","openBIS"]
+    },
+    {
+      "id": "aiidalab-quantum-workflows",
+      "title": "Use an app quantum-energy workflow",
+      "source": "empa",
+      "path": "skills/aiidalab-quantum-workflows",
+      "recommend_when": [["quantum.app-energy"]],
+      "requires_skills": ["aiida-process-results","aiidalab-app-workflows"],
+      "families": ["QPU"],
+      "optional_skills": ["simulate-fermionic-systems","select-sqd-eigensolver","select-error-mitigation","migrate-qiskit-ibm-runtime","managed-workflows-quickstart"]
+    },
+    {
+      "id": "simulate-fermionic-systems",
+      "title": "Simulate fermions and construct circuits",
+      "source": "qiskit",
+      "path": "skills/simulate-fermionic-systems",
+      "recommend_when": [["quantum.fermions"]],
+      "requires_skills": [],
+      "families": ["QPU"]
+    },
+    {
+      "id": "select-sqd-eigensolver",
+      "title": "Choose a solver for sample-based diagonalization",
+      "source": "qiskit",
+      "path": "skills/select-sqd-eigensolver",
+      "recommend_when": [["quantum.sqd"]],
+      "requires_skills": [],
+      "families": ["QPU"]
+    },
+    {
+      "id": "select-error-mitigation",
+      "title": "Select error mitigation",
+      "source": "qiskit",
+      "path": "skills/select-error-mitigation",
+      "recommend_when": [["quantum.mitigation"]],
+      "requires_skills": [],
+      "families": ["QPU"]
+    },
+    {
+      "id": "migrate-qiskit-ibm-runtime",
+      "title": "Migrate Qiskit Runtime code",
+      "source": "qiskit",
+      "path": "skills/migrate-qiskit-ibm-runtime",
+      "recommend_when": [["quantum.runtime-code"]],
+      "requires_skills": [],
+      "families": ["QPU"]
+    },
+    {
+      "id": "managed-workflows-quickstart",
+      "title": "Deploy to IBM Quantum Managed Workflows",
+      "source": "qiskit",
+      "path": "skills/managed-workflows-quickstart",
+      "recommend_when": [["quantum.managed-workflows"]],
+      "requires_skills": [],
+      "families": ["QPU"]
+    }
+  ]
+}
