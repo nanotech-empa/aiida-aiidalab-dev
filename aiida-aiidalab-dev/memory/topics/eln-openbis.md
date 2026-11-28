@@ -1,7 +1,7 @@
 # ELN and openBIS Integration
 
 - **Status:** Legacy ELN 0.1.5 remains published immutably. The modern openBIS STM demo, archive import, native PythTB export and reviewed publication actions have merged source and dated acceptance evidence. Local demo schema and production publication are distinct.
-- **Last updated:** 2026-11-27
+- **Last updated:** 2026-11-28
 - **Latest handoff:** [November 25–27 microscopy, archive import and assistant](#november-2527-openbis-microscopy-demo-and-assistant).
 - **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
 - **ORCA continuation verification:** November 11 for shared-export PR153's head/draft state; November 7/8 local adapter evidence retains its date. No new live export/schema test is claimed.
@@ -10,6 +10,38 @@
 - **Latest verification scope:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-26 for the stable legacy release, exact refreshed PR heads/bases/draft state, merge regressions and dependency-test limitations. September 25 dev205/browser evidence below applies to its dated head, not automatically to the refreshed stack.
 - **Last verified:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-25 for draft nanotech-empa/aiidalab-openbis#133 and the installed app at `ded3d24`, its focused/full tests, dev205 end-to-end molecular creation test, preview scaling and live-manifest cache synchronization; 2026-09-23 for nanotech-empa/aiidalab-openbis#128 AQE 4/AQE 5 compatibility at `a923dd46`, nanotech-empa/aiidalab-openbis#132 divergence, export-UI order and startup profiling/validation, and the original CDXML reconstruction/search inventory; 2026-09-16/17 for live multi-root/large-upload evidence and dev cleanup receipts; earlier dated records below retain their original validation scope
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md)
+
+## November 28: export and schema publication audit
+
+Fresh GitHub/default-branch inspection confirms that
+[nanotech-empa/aiidalab-openbis#156](https://github.com/nanotech-empa/aiidalab-openbis/pull/156)
+and [nanotech-empa/aiidalab-openbis#157](https://github.com/nanotech-empa/aiidalab-openbis/pull/157)
+were squash-merged on November15 as `a6c6618d6a619e01db64088851d2faeeebc5195e`
+and `f29517480072e55d9edd78bfeef3c3e2ae859203`; both remain in current master.
+Fabio's Markdown convention and authorship were retained and reconciled with
+the implemented schema. The associated app changes are all merged in the
+[sixteen-PR assistant audit](aiida-aiidalab-platform.md#november-28-assistant-chat-publication-audit).
+
+Supported automatic model exporters use MODEL_HAMILTONIAN, with spin, Hubbard,
+tight-binding, Wannier or general model information separate from the solver
+method (including ED/DMRG). ORCA analysis/preparation/state families use
+ELECTRONIC_STRUCTURE with explicit subtypes where no existing specialized
+category fits. Saved graph/spectrum previews and immutable result snapshots
+travel with the export. Unclassified remains an explicit manual fallback,
+not the automatic category for supported simulation cases.
+
+The shared assistant reused Fabio's typed laboratory query semantics while
+retaining his legacy notebook for comparison. Do not confuse that initial
+integration with complete feature parity. The later archive-import handoff is
+recorded in the [November25–27 continuation](#november-2527-openbis-microscopy-demo-and-assistant).
+
+New classification rules do not silently relabel old published objects or
+provision every server. The November15 scientific-chat test found the original
+spin-model export still labelled Unclassified. This audit verifies publication
+of the implementation, not a later migration of that record or renewed live
+server acceptance; no openBIS object was written. Historical statements below
+that describe earlier automatic ORCA exports as Unclassified retain their
+original dates and are superseded by this merged classification work.
 
 ## November 25–27: openBIS microscopy demo and assistant
 
@@ -1885,6 +1917,10 @@ status is superseded). The [platform handoff](aiida-aiidalab-platform.md#novembe
 owns the completed non-ELN app merges and the separate legacy-version policy.
 
 ## Update History
+
+- **2026-11-28:** Verified the merged Fabio-schema/classified-export pair and
+  linked the complete assistant-chat PR audit. Preserved the distinction
+  between new automatic export behavior, historical objects and server rollout.
 
 - **2026-11-27:** Added the live demo's schema, microscope pathways and
   volume repair, and reconciled the merged search/import/publication actions
