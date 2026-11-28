@@ -45,6 +45,17 @@ cross-links from related topics.
 
 ## Work and repository routing
 
+The November 28 [assistant-chat closure audit](topics/aiida-aiidalab-platform.md#november-28-assistant-chat-publication-audit)
+verified that all sixteen associated PRs are merged. In particular, the
+scientific assistant PR was merged on November 19; its earlier draft/unmerged
+description is superseded. The [export/schema handoff](topics/eln-openbis.md#november-28-export-and-schema-publication-audit)
+records the merged Fabio convention and classified exports. Deferred live audio,
+actual SSH recovery acceptance and the original scientific observations remain
+distinct follow-ups, not unpublished implementation. Before this correction,
+all 27 installed developer-skill files matched canonical main `7009452`; the
+stale status existed in both copies. This audit covers the present chat and its
+recorded reports, not every later campaign or desktop conversation.
+
 For the November 27 handoff, start with
 [deployment, provenance and assistant](topics/aiida-aiidalab-platform.md#november-1927-deployment-and-assistant)
 and [openBIS microscopy, archive import and publication](topics/eln-openbis.md#november-2527-openbis-microscopy-demo-and-assistant).
@@ -66,7 +77,8 @@ For the November18 chat handoff, start with
 the **unpublished** [native PythTB/Wannier pair](topics/aiida-aiidalab-platform.md#november-18-native-pythtb-mfh-wannier-and-stored-openbis-candidate)
 and its [real openBIS review](topics/eln-openbis.md#november-18-native-pythtb-export-and-real-server-review).
 The [other-chat handoffs](topics/aiida-aiidalab-platform.md#november-1518-other-chat-assistant-review-and-research-handoffs)
-distinguish the assistant draft, upstream merges and preserved older research.
+retain the assistant's dated scientific evidence, upstream merges and preserved
+older research; the November28 correction records its subsequent publication.
 
 Use this map when a fresh instance resumes a task. These are repository and
 memory owners, not claims that every local checkout is current. The other
