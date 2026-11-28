@@ -1,10 +1,18 @@
 # AiiDA/AiiDAlab skills
 
-This repository contains two complementary skills:
+The [assistant catalog](catalog.json) lists separately installable packages for AiiDA, AiiDAlab, openBIS and QPU. See the [catalog contract](docs/assistant-skill-catalog.md) for discovery, use across providers and updates.
 
-- [`aiida-aiidalab-dev`](aiida-aiidalab-dev/SKILL.md) for careful development.
-- [`aiidalab-user-support`](aiidalab-user-support/SKILL.md) for safe,
-  evidence-led end-user diagnosis and workflow guidance.
+| EMPA package | Task |
+| --- | --- |
+| [AiiDA process results](skills/aiida-process-results/SKILL.md) | Resolve calculation state, stored outputs and provenance |
+| [AiiDAlab app workflows](skills/aiidalab-app-workflows/SKILL.md) | Select the native app, editor, form or viewer |
+| [openBIS records](skills/openbis-records/SKILL.md) | Identify samples, collections and datasets |
+| [AiiDA ↔ openBIS transfer](skills/aiida-openbis-transfer/SKILL.md) | Export the selected result or restore a simulation archive |
+| [AiiDAlab quantum workflows](skills/aiidalab-quantum-workflows/SKILL.md) | Connect an app calculation and its provenance to specialist Qiskit guidance |
+
+Five external [Qiskit skills](https://github.com/Qiskit/skills) are referenced at a pinned upstream revision. Install an EMPA package from `skills/<id>`, including its catalog prerequisites for a composite workflow.
+
+The [developer playbook](aiida-aiidalab-dev/SKILL.md) and [user support skill](aiidalab-user-support/SKILL.md) keep their original installation paths and specialist audiences.
 
 ## Living memory
 
@@ -28,7 +36,18 @@ memory context for a question.
 
 ## Install
 
-Authenticate GitHub access for this private repository, then run:
+Authenticate GitHub access for this private repository. From a revision containing
+the catalog, install the transfer workflow and its prerequisites together:
+
+```bash
+python "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/install-skill-from-github.py" \
+  --repo nanotech-empa/aiida-aiidalab-dev \
+  --path skills/aiida-openbis-transfer skills/aiida-process-results \
+         skills/aiidalab-app-workflows skills/openbis-records
+```
+
+For a preview branch, pass `--ref` with the catalog commit. The existing developer
+and support packages are available separately:
 
 ```bash
 python "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/install-skill-from-github.py" \

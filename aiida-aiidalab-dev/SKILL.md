@@ -1,11 +1,13 @@
 ---
 name: aiida-aiidalab-dev
-description: Operational playbook for careful AiiDA, AiiDAlab, openBIS/pyBIS, Quantum ESPRESSO, aiidalab-qe-pp, CP2K, cp2k-spm-tools, BandUPpy, Julia/ITensor spin chains, Daint/ALPS, and EMPA app development. Use when Codex is asked to inspect, patch, test, install, submit, debug, optimize, or prepare PRs for AiiDA/AiiDAlab projects, QE or CP2K scientific post-processing workflows, ORCA molecular/CASCI/Dyson/Kondo and quantum-assisted energy workflows, spin-chain simulations, HPC wrappers/codes, or notebook/app tooling in this ecosystem. Also use when the AI user says "update live memory" to curate this chat, or "check live memory" to answer a question from the shared living memory.
+description: Develop, patch, test, release or deploy EMPA scientific apps and workflows for AiiDA, AiiDAlab, openBIS/pyBIS, ORCA, CP2K, Quantum ESPRESSO, BandUPpy, ITensor and Daint/ALPS. Includes maintainer procedures, scientific validation and cross-repository work. Use “update live memory” or “check live memory” for the shared development record.
 ---
 
 # AiiDA/AiiDAlab Development
 
 Use this skill as the shared operating procedure for EMPA AiiDA and AiiDAlab work. Treat it as guardrails, not as a substitute for reading the current code and checking the actual environment.
+
+For routine app use, select the companion skills for AiiDA process/results, AiiDAlab navigation, openBIS records, transfers or quantum energy. This package retains the detailed engineering procedures and development memory.
 
 ## Core Rules
 
