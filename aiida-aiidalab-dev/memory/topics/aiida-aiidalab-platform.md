@@ -1,7 +1,8 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** The accepted Edge suite retains its dated evidence and limitations. Native PythTB/openBIS, Setup/catalog and the late-November assistant changes are merged. Open review, deployment alignment and fresh-instance qualification are recorded separately.
-- **Last updated:** 2026-11-27
+- **Last updated:** 2026-11-28
+- **Assistant-chat publication verification:** November28 GitHub readback and fetched default branches confirm all sixteen associated PRs merged. This corrects the former scientific-assistant draft state; no runtime or scientific acceptance was repeated.
 - **Latest handoff:** [November 19–27 deployment and assistant](#november-1927-deployment-and-assistant), [openBIS demo and archive import](eln-openbis.md#november-2527-openbis-microscopy-demo-and-assistant).
 - **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
 - **Setup/readiness verification:** 2026-11-18 for schema 5 draft heads and 8890 UI-only evidence; November17 records 15 Tigu provider families, repaired CPU CP2K2026.2 and seven Daint image checks. The previous glibc blocker is resolved for that selected personal build. Full fresh-instance and shared Spack deployment qualification is not claimed; earlier evidence remains dated below.
@@ -377,19 +378,27 @@ actual registry; no provider response or server write is claimed by that check.
 
 ## November 15–18: other-chat assistant, review and research handoffs
 
-The shared assistant's baseline integration PR3 was squash-merged, and its
-core>=2.9.4 metadata PR5 merged as
-`adf14f7726466d477bfadec60465787d79ef16d2`. Its later scientific proposal is
-**not merged**: [assistant PR4](https://github.com/nanotech-empa/aiidalab-ai-assistant/pull/4),
-head `23a762bd60cc4aba596af72e264897a356a03ddc`, branch
-`feature/scientific-evidence-and-evals`, base638226bc. Fourteen real app-chat
+The shared assistant's baseline
+[nanotech-empa/aiidalab-ai-assistant#3](https://github.com/nanotech-empa/aiidalab-ai-assistant/pull/3)
+was squash-merged, and its core>=2.9.4 metadata
+[nanotech-empa/aiidalab-ai-assistant#5](https://github.com/nanotech-empa/aiidalab-ai-assistant/pull/5)
+merged as `adf14f7726466d477bfadec60465787d79ef16d2`.
+**November28 correction:** the scientific assistant
+[nanotech-empa/aiidalab-ai-assistant#4](https://github.com/nanotech-empa/aiidalab-ai-assistant/pull/4)
+was squash-merged on November19 as
+`68f4f2e71f7fba8966b1f89add7be4dacdccb73b`. Its seventeen changed files match
+the tested head `23a762bd60cc4aba596af72e264897a356a03ddc`, and the merge is
+present in current main. The earlier unmerged description is superseded.
+Fourteen real app-chat
 conversations covered nine scientific scenarios across seven apps plus focused
 retests; 154 isolated tests and wheel/lint/preflight passed. The suite exercised
 bounded stored NPZ/NPY inspection and scientific guidance, with actual source
 arrays checked separately. Non-CSCS SSH guidance was hypothetical; there was
 no SSH recovery, job resume/kill, QPU submission or openBIS write. Opt-in evals
-do not approve actions. Local proposal overlays are distinct from canonical
-main. Private report: `/home/jovyan/work/scientific-chat-20261115/REPORT.md`.
+do not approve actions. These are November15 acceptance results, not a fresh
+November28 rerun. Private report:
+`/home/jovyan/work/scientific-chat-20261115/REPORT.md`; its original draft-PR
+wording is historical.
 
 Fresh GitHub readback corrected two older holds: widgets-base
 [PR832](https://github.com/aiidalab/aiidalab-widgets-base/pull/832) was merged by
@@ -399,6 +408,51 @@ description, not the released-dependency requirement or permission to install
 an unreleased branch. [PR820](https://github.com/aiidalab/aiidalab-widgets-base/pull/820)
 remains open at f2773b82 with review requests. Its generic Data.source redesign
 and cross-user openBIS lineage are still unresolved; see the ELN/openBIS topic.
+
+### November 28: assistant-chat publication audit
+
+All sixteen PRs associated with this chat were checked directly on GitHub and
+are merged. The fifteen application/documentation merges remain ancestors of
+their fetched current default branches. The mandatory GitHub-reference rule is
+also merged in the developer-skill repository. No implemented change from this
+chat was found outside its PRs; the retained scientific review worktree was
+clean. Later edits in shared app checkouts belong to subsequent campaigns and
+were preserved, not folded into this audit.
+
+| Work | Merged PRs |
+| --- | --- |
+| Shared chat, researcher diagnostics, scientific evidence and generic SSH | [nanotech-empa/aiidalab-ai-assistant#2](https://github.com/nanotech-empa/aiidalab-ai-assistant/pull/2), [nanotech-empa/aiidalab-ai-assistant#3](https://github.com/nanotech-empa/aiidalab-ai-assistant/pull/3), [nanotech-empa/aiidalab-ai-assistant#4](https://github.com/nanotech-empa/aiidalab-ai-assistant/pull/4) |
+| Fabio schema convention and classified exports | [nanotech-empa/aiidalab-openbis#156](https://github.com/nanotech-empa/aiidalab-openbis/pull/156), [nanotech-empa/aiidalab-openbis#157](https://github.com/nanotech-empa/aiidalab-openbis/pull/157) |
+| Surface-chemistry chat and PDOS ±2 eV | [nanotech-empa/aiidalab-empa-surfaces#357](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/357), [nanotech-empa/aiidalab-empa-surfaces#358](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/358) |
+| Nanoribbon chat | [nanotech-empa/aiidalab-empa-nanoribbons#103](https://github.com/nanotech-empa/aiidalab-empa-nanoribbons/pull/103) |
+| ORCA file/CDXML imports and DMRG export | [nanotech-empa/aiidalab-orca#82](https://github.com/nanotech-empa/aiidalab-orca/pull/82) |
+| PythTB chat/export, HOMO selection and graph inspection | [nanotech-empa/aiidalab-tb#5](https://github.com/nanotech-empa/aiidalab-tb/pull/5), [nanotech-empa/aiidalab-tb#6](https://github.com/nanotech-empa/aiidalab-tb/pull/6), [nanotech-empa/aiidalab-tb#7](https://github.com/nanotech-empa/aiidalab-tb/pull/7) |
+| Model Hamiltonian preparation and export | [nanotech-empa/aiidalab-itensor-spectra#9](https://github.com/nanotech-empa/aiidalab-itensor-spectra/pull/9) |
+| BandUPpy reference handling and postprocessing chat | [nanotech-empa/aiidalab-empa-qe-postprocess#19](https://github.com/nanotech-empa/aiidalab-empa-qe-postprocess/pull/19), [nanotech-empa/aiidalab-empa-qe-postprocess#20](https://github.com/nanotech-empa/aiidalab-empa-qe-postprocess/pull/20) |
+| Repository-qualified references and deliberate closing links | [nanotech-empa/aiida-aiidalab-dev#73](https://github.com/nanotech-empa/aiida-aiidalab-dev/pull/73) |
+
+The PDOS PR's accidental automatic closure was corrected and the original PR
+was squash-merged on November15. A companion URL introduced with a closing
+keyword caused the closure; it was not evidence of a deliberate user hold.
+The merged strict reference rule addresses this failure. See the original
+`work/merge-assistant-prs-20261115/COMPLETION.md` and merge receipts for detail.
+
+Keep these follow-ups separate from implementation publication:
+
+- The user explicitly postponed hosted live audio with transcripts. Chat stays
+  the default; this audit does not activate audio or a paid API service.
+- Diagnosis/recovery is shared across every configured SSH computer. Resolve
+  the affected child's computer, transport and scheduler; machine-specific
+  documentation supplies access procedures. A real selected-process recovery
+  through the chat was not performed in this campaign. Do not revive historical
+  research jobs merely to supply a test.
+- The scientific trial reported native unconverged-eigenvalue warnings in its
+  BN unfolding example and an older openBIS spin-model record still carrying
+  its original Unclassified label. No subsequent resolution was established
+  by this publication audit; it did not re-query or change scientific records.
+  See the [export/schema boundary](eln-openbis.md#november-28-export-and-schema-publication-audit).
+- Long provenance searches and non-blocking host/viewer JavaScript messages
+  remain observations in the dated report, not additional uncommitted fixes.
 
 ### Registry and terminal followups from the coordination chat
 
@@ -5328,6 +5382,11 @@ These are separate from the backend/PBE0 work.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- **2026-11-28:** Corrected the scientific-assistant merge state, verified all
+  sixteen chat-related PRs, and separated intentional deferrals and unverified
+  live/scientific follow-ups from published implementation. No application,
+  scientific record or service was changed.
 
 - **2026-11-27:** Published-state reconciliation for Setup/catalog, native
   PythTB, shared assistant and openBIS microscopy. Added dated cross-chat WFN,
