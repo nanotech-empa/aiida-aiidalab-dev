@@ -1,6 +1,6 @@
 ---
 name: aiida-openbis-transfer
-description: Coordinate AiiDAlab selection, AiiDA provenance and openBIS record handling for export of a stored calculation or import of a saved simulation. Use for requests such as “archive this result in my sample” even when no product names are mentioned.
+description: Coordinate AiiDAlab selection, AiiDA provenance and openBIS record handling for export of a stored calculation or import of a saved simulation. Use for requests to archive a calculation, including requests that mention a physical sample instead of an experiment.
 ---
 
 # Transfer a stored scientific result
@@ -11,8 +11,9 @@ Use the installed app's native importer or shared exporter. Work from the identi
 
 1. Resolve the active app selection and its root UUID. For a whole ORCA entry the geometry/SCF workflow anchors the export. Use the shared exporter to discover associated analyses by stored provenance and geometry identity; preserve the narrower scope when the user selected an individual result.
 2. Check the discovered roots, result roles, completeness and stored payloads. Carry the selected source profile and UUIDs into the preview. Each reviewed main process keeps its own single-root archive. Leave remote-only files as references.
-3. Resolve the ELN instance, collection and selected material/sample by stable identifier. A verified selection permID disambiguates repeated names. With only a name, present the matching collection/permID pairs for a choice. Preview the proposed records, existing matches, parent relationships and missing datasets together with the source UUIDs. If the source selection, destination or discovered result set changes, regenerate the preview.
-4. Use the host's available review/publish action. If only navigation is exposed, open the native form and report that publication is pending there. On publication, verify returned permIDs, relationships, archive inventory and source UUIDs on the server. After an interruption, reconcile partial records and retry only the missing components; an unreadable inventory is an unresolved result.
+3. Ask which openBIS experiment should contain the simulation. Resolve the active ELN, project and collection of type `EXPERIMENT`. Disambiguate matching names by project, identifier and permID. Open the native review even when the experiment is still to be chosen. A physical `SAMPLE` is optional context and its permID never selects the experiment.
+4. Use the installed openBIS schema and exporter to classify each stored scientific result independently of its producing code (ORCA, CP2K or Quantum ESPRESSO). Follow the type's required and optional provenance. For example, an optimization links input model → geometry optimisation → final model. A minimum-energy path has both endpoint models as parents and at most its immediate preceding path. Never infer a sample, molecule or crystal parent from a chat selection. Refresh the review if the source, experiment or result set changes.
+5. Use the host's available review/publish action. If only navigation is exposed, open the native form and report that publication is pending there. On publication, verify returned permIDs, relationships, archive inventory and source UUIDs on the server. After an interruption, reconcile partial records and retry only the missing components; an unreadable inventory is an unresolved result.
 
 ## Import from openBIS
 
