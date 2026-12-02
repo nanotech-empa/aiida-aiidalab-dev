@@ -1,11 +1,29 @@
 # QE and BandUPpy Unfolding
 
 - **Status:** Current owned app and backend canonical; full-path QE 7.5 hBN/reference B05 native/actualGUI/export/reopen passed with explicitly partial high-conduction and convergence scope.
-- **Last updated:** 2026-11-27
+- **Last updated:** 2026-12-02
 - **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
 - **Current verification:** 2026-11-04 for the scoped source/PR/release continuation below; numerical and browser evidence retain their own dated source and limits.
 - **Last verified:** 2026-10-12 for #216 merge and #208 current head/base/conflict/CI; September 23 implementation and scientific evidence retains its dated scope.
 - **Related topics:** [platform](aiida-aiidalab-platform.md), [spin systems](spin-polarized-systems.md)
+
+## December 2: QE postprocessing and upstream review
+
+The [EMPA app release](https://github.com/nanotech-empa/aiidalab-empa-qe-postprocess/releases/tag/v0.1.0)
+contains the validation feedback for invalid unfolding submissions. In the
+hBN/Si export checks, a fixed-ion precursor supplies its archive without
+creating an optimized-geometry result. See the [ELN receipt](eln-openbis.md#december-2-experiment-selection-and-local-acceptance).
+
+The separate upstream [PP Settings change](https://github.com/aiidalab/aiidalab-qe-pp/pull/52)
+was still open at `880c9a4` on December 2. The discussed initialization/naming
+variant passed two local tests; the published head still needs the review
+follow-up. Recheck the bands list after switching the selected structure.
+The local reduced-cube-default candidate `4161182` changes the default for new
+calculations and preserves explicit choices; it does not implement the
+stronger CP2K preview reduction. The Si benchmark retained 36³ versus 9³
+points (64× in grid size). The default and the preview accuracy/size policy
+are separate upstream decisions. A full original left in the remote work
+directory remains available only while that directory exists.
 
 ## November 26: opening the upstream QE-PP settings panel
 
@@ -33,7 +51,7 @@ separate interpretation/convergence follow-up; it does not silently cancel the
 actual GUI/export evidence below, authorize a rerun or become a new blanket
 release blocker. The warning must accompany strong physical claims. Evidence:
 `/home/jovyan/work/scientific-chat-20261115/REPORT.md` and its reviewed case
-receipts; assistant PR4 remains draft, not an upstream QE fix.
+receipts. The earlier draft status was superseded by the [assistant publication audit](aiida-aiidalab-platform.md#november-28-assistant-chat-publication-audit).
 
 Local QE **7.5** installation/registration belongs to the official QE app.
 Schema5 setup recognizes its compatible Codes and guides app installation
@@ -379,6 +397,8 @@ No new QE submission or final production deployment was performed by this
 memory update.
 
 ## Update History
+
+- 2026-12-02 — [QE postprocessing and upstream review](#december-2-qe-postprocessing-and-upstream-review).
 
 - **2026-11-27:** Recorded upstream QE-PP settings initialization review and
   reconciled the merged Setup/catalog status.

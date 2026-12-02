@@ -1,7 +1,7 @@
 # Spin-Polarized Systems
 
 - **Status:** Accepted modern spin/optical/DMRG routes preserved; integrated mode candidate actualGUI passed with explicit external release and standard mass-table followup.
-- **Last updated:** 2026-11-14
+- **Last updated:** 2026-12-02
 - **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
 - **ORCA continuation:** November 7–10 CASSCF/SA, GUI spin checks and noncontiguous QRO/restricted qualification; Git/runtime status rechecked November 11. The older prototype's missing-CASSCF statement is superseded below.
 - **CP2K XPS verification:** 2026-11-11 for neutral-doublet/removal-channel bookkeeping, numbered-kind guesses and one accepted beta half-hole CoPc C1s state. Other molecular states and SOC/multiplet physics are not validated by that pilot.
@@ -16,6 +16,53 @@ Quantum spin-chain calculations implemented with Julia/ITensor are a distinct
 many-body topic rather than an extension of the electronic-structure spin
 channels indexed here. Their physics, checkpointing, and Daint orchestration
 are recorded in [ITensor spin chains](itensor-spin-chains.md).
+
+## December 2: neutral A2, Phoenix sampling and the fixed-space check
+
+The earlier Kingston-only account is superseded for neutral A2 CAS(32,32).
+The two Phoenix sectors used the same fixed ORCA Hamiltonian, 64 logical
+qubits and 1,500 circuits each. Both originally used 2,000 shots/circuit.
+Only the neutral M_S=0 sector repeated at 4,000 (six million shots, 256 s of
+measured QPU usage). Results were retrieved from the same provider job after
+a local monitoring interruption. The four charged acquisitions for Dyson
+transitions from the neutral also returned 12 million shots in total. Sampling
+alone does not produce charged-state CI vectors, Dyson maps or Kondo spectra.
+Dyson transitions *from the anion* have a separate orbital reference.
+AVAS was requested as a reviewed starting point for future active spaces;
+the historical A2 space used QRO/symmetry and Löwdin character.
+
+For E(triplet) − E(singlet), track the actual Hamiltonian, determinant list and
+spin sector. The December 2 Daint reference process
+`fccf918d-dd93-4e30-9a6b-bd75399e619c` reused the same 3,999,951
+spin-completed determinants. Redistributing them across four GPUs reproduced
+all four roots and spin assignments. The lowest singlet and triplet had
+residuals below 10⁻¹¹ Ha and gave **−577.38 meV in that space**. This validates
+the implementation at fixed basis; it does not establish the physical gap.
+The two disjoint 2,000-shot halves separately gave about −387 and −477 meV
+under the same approximate four-million determinant budget. Recovery, basis
+selection and spin completion are classical postprocessing steps.
+
+The independent Tigu DMRG singlet on the same Hamiltonian reached sweep
+convergence at M=2048, −4587.9175226777 Ha. At the December 2 05:43 UTC
+receipt, the triplet's last completed sweep (20) gave a **provisional
++18.42 meV** gap. Sweep convergence at one bond dimension is distinct from
+convergence in M. The observed/recovered full spin closures for M_S=0 were
+327,802,522 and 4,518,469,173 determinants; for M_S=1 they were 193,483,850
+and 2,892,365,470. The receipt had no resulting energies for these four
+cases. Before using a new gap, read the completed outputs; the two recovered
+cases are `bb16e04d-b3ee-4055-aac0-447f305f4688` and
+`4d8df123-014d-405e-a2a3-96ea17c93e16`. No new hardware acquisition was
+needed for those closures. Evidence: private quantum workspace
+`a2n-phoenix-ms0-4000-preflight-20261130/full-closures/`,
+`campaign-status.json` and `status-20261202T0543Z.json`. The Hamiltonian
+SHA-256 begins `03bbc1550af5`, reference configuration hash `788b987336df`.
+
+For the separate small CAS(14,14) reference, the imported-orbital replica
+gave +3.171 meV vs +3.172 meV in the common-orbital reference despite an
+approximately 30.7 meV shift in absolute energies. Do not compare those
+absolute energies with the CAS(32,32) selected-space gap. Research prototypes
+and desired orbital-selection/provider-recovery features remain separate
+from the released ORCA app's stored CASCI/SQD comparison.
 
 ## November 12–14: accepted modern spin routes and mode-candidate boundary
 
@@ -494,6 +541,8 @@ check includes doublets and quartets and matches the full reference within
 These tests do not certify an incomplete projected space as full-CAS converged.
 
 ## Update History
+
+- 2026-12-02 — [Neutral A2, Phoenix sampling and the fixed-space check](#december-2-neutral-a2-phoenix-sampling-and-the-fixed-space-check).
 
 - **2026-11-14:** Accepted modern spin/optical/DMRG routes preserved; integrated mode candidate actualGUI passed with explicit external release and standard mass-table followup. Earlier dated science retains its original source identity; no test was rerun by this memory update.
 

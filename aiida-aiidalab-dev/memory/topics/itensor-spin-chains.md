@@ -1,7 +1,7 @@
 # ITensor Spin Chains, Model Hamiltonians and Adaptive Spectra
 
 - **Status:** Complete general-spin/Hubbard Model app/backend integrated; tiny ED/DMRG/M06/M07 actualGUI/native cases closed with limits. Old paused research remains protected.
-- **Last updated:** 2026-11-18
+- **Last updated:** 2026-12-02
 - **Native preparation verification:** 2026-11-16 for the unchanged frozen Model environment prepared/imported on x86_64 Tigu and native Block2 module checks; no new ED/DMRG/spectral calculation or research continuation.
 - **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
 - **Handoff verification:** 2026-11-04 for published branch heads, November 2 squash merges and migration boundaries; no scientific calculation was rerun.
@@ -12,6 +12,21 @@ This topic covers Julia/ITensor spin and Hubbard model Hamiltonians, graph input
 DMRG/ED validation, Daint CPU optimization, and AiiDA orchestration. It is distinct
 from the electronic-structure spin-channel behavior indexed in
 [spin-polarized systems](spin-polarized-systems.md).
+
+## December 2: Model app release and scope of the solver lock
+
+In [Model app 0.3.1](https://github.com/nanotech-empa/aiidalab-itensor-spectra/releases/tag/v0.3.1),
+Spin and Hubbard preview kernels share a local Julia solver lock. The two-kernel
+browser case observed one Julia process at peak, two competing requests rejected,
+and Stop terminating the corresponding owner. These were local previews. The
+AiiDA form separately remembers the last accepted inputs and UUID, returns that
+UUID on a queued duplicate, and allows an intentional identical submission
+after re-arming. That guarantee is per form and does not extend across kernel
+restarts. The [submission regression](https://github.com/nanotech-empa/aiidalab-itensor-spectra/pull/16)
+used isolated submission boundaries and the real builder. The native Spin and
+Hubbard reference cases are separate evidence. The saved-spectrum round trip
+produced twelve downloads; the unrecovered-partial subcase had no selectable
+fixture in that run.
 
 ## November 17–18: source capsules and fresh installation boundary
 
@@ -1312,6 +1327,8 @@ special-casing one benchmark.
   52da05d2-7c91-4332-a40d-e1ade9787b98
 
 ## Update History
+
+- 2026-12-02 — [Model app release and scope of the solver lock](#december-2-model-app-release-and-scope-of-the-solver-lock).
 
 - **2026-11-18:** Reconciled public backend source and non-editable source-capsule preparation with the frozen Julia environment; retained the Daint installation-task and fresh-native-acceptance boundary without resuming research.
 

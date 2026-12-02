@@ -1,13 +1,25 @@
 # CP2K Unfolding and Sparse Overlap
 
 - **Status:** Current CP2K hBN workflow and projections qualified functionally on the finite path; official releases and broader scientific/ALPS coverage remain distinct.
-- **Last updated:** 2026-11-14
+- **Last updated:** 2026-12-02
 - **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
 - **Current verification:** 2026-11-04 for the scoped source/PR/release continuation below; numerical and browser evidence retain their own dated source and limits.
 - **October 31 verification:** read-only release/PR/branch inspection and current continuation plan; no new runtime installation, numerical tests or deployment.
 - **October 14 verification:** geometry/core/CLI/frontends merged, Surfaces #284 and ALPS #11 refreshed/green or locally validated, and exact current preview pins. October 13 native graphene validation retains its exact assembled source.
 - **Last verified:** 2026-10-14 for current PR/release/preview state; 2026-10-12 for the #199 merge, tools #24 review gate and backend #228 CI; October 11 audit checked all four tools PRs. September 26 numerical results and older real CP2K/Daint tests retain their original dates.
 - **Related topics:** [platform](aiida-aiidalab-platform.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md)
+
+## December 2: archived hBN results in the released viewer
+
+[Surfaces 2.0.0](https://github.com/nanotech-empa/aiidalab-empa-surfaces/releases/tag/v2.0.0)
+includes the correction that invalidates the two unfolding previews when
+primitive vectors change, and the download of the archived unfolding arrays.
+On the hBN browser fixture, restoring the original input restored both
+previews; the two downloads matched the stored NPZs, including all 46 arrays.
+These checks cover UI state and preservation of stored results. They do not
+extend the scientific convergence claims of the November 14 test.
+[Preview change](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/372) ·
+[Archive downloads](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/373).
 
 ## November 14: maintained Surfaces hBN unfolding acceptance
 
@@ -533,6 +545,8 @@ Official SPM v1.6.0 still predates the feature bundle; no new unfolding
 scientific calculation or ALPS acceptance was performed by this memory update.
 
 ## Update History
+
+- 2026-12-02 — [Archived hBN results in the released viewer](#december-2-archived-hbn-results-in-the-released-viewer).
 
 - **2026-11-14:** Current CP2K hBN workflow and projections qualified functionally on the finite path; official releases and broader scientific/ALPS coverage remain distinct. Earlier dated science retains its original source identity; no test was rerun by this memory update.
 

@@ -1,8 +1,8 @@
 # ELN and openBIS Integration
 
 - **Status:** Legacy ELN 0.1.5 remains published immutably. The modern openBIS STM demo, archive import, native PythTB export and reviewed publication actions have merged source and dated acceptance evidence. Local demo schema and production publication are distinct.
-- **Last updated:** 2026-11-28
-- **Latest handoff:** [November 25–27 microscopy, archive import and assistant](#november-2527-openbis-microscopy-demo-and-assistant).
+- **Last updated:** 2026-12-02
+- **Latest handoff:** [December 2 experiment selection and local acceptance](#december-2-experiment-selection-and-local-acceptance), following the [November microscopy and import handoff](#november-2527-openbis-microscopy-demo-and-assistant).
 - **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
 - **ORCA continuation verification:** November 11 for shared-export PR153's head/draft state; November 7/8 local adapter evidence retains its date. No new live export/schema test is claimed.
 - **Current verification:** 2026-11-06 for the ORCA export companion heads, installed review, legacy v0.1.2 and held-stack status below. Earlier numerical, schema and browser evidence retain their own dated source and limits.
@@ -10,6 +10,40 @@
 - **Latest verification scope:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-26 for the stable legacy release, exact refreshed PR heads/bases/draft state, merge regressions and dependency-test limitations. September 25 dev205/browser evidence below applies to its dated head, not automatically to the refreshed stack.
 - **Last verified:** 2026-10-09 for the CDXML component recovery, installed test sources, runtime boundary and validation; 2026-09-25 for draft nanotech-empa/aiidalab-openbis#133 and the installed app at `ded3d24`, its focused/full tests, dev205 end-to-end molecular creation test, preview scaling and live-manifest cache synchronization; 2026-09-23 for nanotech-empa/aiidalab-openbis#128 AQE 4/AQE 5 compatibility at `a923dd46`, nanotech-empa/aiidalab-openbis#132 divergence, export-UI order and startup profiling/validation, and the original CDXML reconstruction/search inventory; 2026-09-16/17 for live multi-root/large-upload evidence and dev cleanup receipts; earlier dated records below retain their original validation scope
 - **Related topics:** [platform and repositories](aiida-aiidalab-platform.md)
+
+## December 2: experiment selection and local acceptance
+
+The shared exporter routes a calculation to an openBIS **EXPERIMENT**.
+Resolve it within the target ELN by project and identifier/permID. A selected
+physical SAMPLE can supply context but cannot identify the destination
+experiment or create a scientific parent link. Opening the native review with
+no experiment is supported; publication is a separate action. Result type and
+stored provenance determine the scientific links. Optimization links the
+input model to the optimization and final model; a minimum-energy path has
+both endpoints and at most its direct predecessor. This supersedes the
+sample-as-destination wording used in the initial GUI handoff.
+[Shared exporter](https://github.com/nanotech-empa/aiidalab-openbis/pull/170) ·
+[ORCA review](https://github.com/nanotech-empa/aiidalab-orca/pull/86).
+
+The [model/SCF export correction](https://github.com/nanotech-empa/aiidalab-openbis/pull/171)
+preserves PythTB provenance and distinguishes fixed-ion QE from a geometry
+optimization. For hBN the precursor contributed its archive, the sole scientific
+result was band unfolding, its stored NPZ matched byte for byte and a repeated
+GUI export preserved the graph/datasets. A Si ionic relaxation supplied the
+positive optimized-geometry preview control. The returning
+[ORCA viewer](https://github.com/nanotech-empa/aiidalab-orca/pull/87) and
+[import link](https://github.com/nanotech-empa/aiidalab-openbis/pull/173)
+were checked with a reused local workflow and matching optimized XYZ; this
+case did not exercise a new cross-profile import.
+
+The [AFS resolver](https://github.com/nanotech-empa/aiidalab-openbis/pull/172)
+passed local demo checks for empty/populated owners and a checksummed worker
+download. Production endpoint, permissions and an actual checksummed transfer
+remain site acceptance items. Dataset-store access alone does not verify AFS.
+The [microscopy bootstrap](https://github.com/nanotech-empa/openbis-local-microscopy/blob/46f7fe12dd0c4f339c0cc9ed8ced3f5aaee08726/docs/inventory-bootstrap.md)
+documents the two demo accounts and how to preserve existing inventory
+visibility. Collection paths are in `fixtures/local-schema.json`; example
+objects and relationships are in `fixtures/inventory.json`.
 
 ## November 28: export and schema publication audit
 
@@ -1917,6 +1951,8 @@ status is superseded). The [platform handoff](aiida-aiidalab-platform.md#novembe
 owns the completed non-ELN app merges and the separate legacy-version policy.
 
 ## Update History
+
+- 2026-12-02 — [Experiment selection and local acceptance](#december-2-experiment-selection-and-local-acceptance).
 
 - **2026-11-28:** Verified the merged Fabio-schema/classified-export pair and
   linked the complete assistant-chat PR audit. Preserved the distinction

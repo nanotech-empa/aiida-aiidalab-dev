@@ -34,6 +34,8 @@ inventing a new schema or running a server migration.
 
 ## Shared app export entry points
 
+- Across chat, native review and publication, carry the selected source UUID, ELN instance, destination EXPERIMENT permID and form revision. A physical SAMPLE can be retained as context; it does not supply the experiment or create a scientific parent. If the experiment is still unknown the review can open with no destination. Check the result type and stored provenance before proposing relationships.
+
 - Reuse the common exporter for experiment, molecule/material selection,
   preview, provenance mapping, duplicate checks and retry. For a whole-entry
   action such as ORCA's, the app supplies the geometry/SCF workflow UUID; scope

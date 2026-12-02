@@ -43,6 +43,14 @@ Categories are navigation aids, not ownership boundaries. A session may update
 several topics. Put the detailed fact in its primary topic and add concise
 cross-links from related topics.
 
+## December 2 cross-chat reconciliation
+
+Start with the [catalog delivery and release baseline](topics/aiida-aiidalab-platform.md#december-2-catalog-delivery-and-november-release-baseline), [ELN export destination](topics/eln-openbis.md#december-2-experiment-selection-and-local-acceptance) and [A2 fixed-space validation](topics/spin-polarized-systems.md#december-2-neutral-a2-phoenix-sampling-and-the-fixed-space-check). The application integration requested in the skill-design chat shipped in assistant 0.3.0. The five external packages still come from the pinned Qiskit repository. Developer memory, local Codex skills and the per-user embedded assistant store have distinct update paths.
+
+Coverage was the current skill-design conversation plus six other local user conversations active or touched since November 27: the GUI/release campaign, quantum prototype, openBIS closure, Structure Editor/QE-PP, stored-calculation diagnosis and legacy Daint uenv lookup. The latter two ended with previously recorded material. Related desktop installation/fixture work was available through shared handoffs and Git, not every desktop conversation. Resumed turns were counted once; automated reviews and internal reasoning were excluded. The prior [November 28 publication audit](topics/aiida-aiidalab-platform.md#november-28-assistant-chat-publication-audit) already covered the sixteen merged assistant-related PRs.
+
+Before this update, the Codex developer package matched all 27 files at `69fa94c`; 25 of 27 still matched the fetched main `5d2579f`. The differences were the developer entry point and the relocated pyBIS lookup guide. All 40 files of the five installed Qiskit packages matched the pinned upstream commit `d031f752a3a088d66b9fdc2a0756814afb1054ea`, also its December 2 main head. The five EMPA end-user skills were available in the catalog and absent from this Codex skill directory. Installed assistant 0.3.0 carried all ten entries in its seed; this user's default embedded store had no `user-skills/` directory at inspection. Prior isolated GUI installations belong to their test stores.
+
 ## Work and repository routing
 
 The November 28 [assistant-chat closure audit](topics/aiida-aiidalab-platform.md#november-28-assistant-chat-publication-audit)
