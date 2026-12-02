@@ -1,9 +1,9 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** The accepted Edge suite retains its dated evidence and limitations. Native PythTB/openBIS, Setup/catalog and the late-November assistant changes are merged. Open review, deployment alignment and fresh-instance qualification are recorded separately.
-- **Last updated:** 2026-11-28
+- **Last updated:** 2026-12-02
 - **Assistant-chat publication verification:** November28 GitHub readback and fetched default branches confirm all sixteen associated PRs merged. This corrects the former scientific-assistant draft state; no runtime or scientific acceptance was repeated.
-- **Latest handoff:** [November 19–27 deployment and assistant](#november-1927-deployment-and-assistant), [openBIS demo and archive import](eln-openbis.md#november-2527-openbis-microscopy-demo-and-assistant).
+- **Latest handoff:** [December 2 catalog and release baseline](#december-2-catalog-delivery-and-november-release-baseline). Earlier [deployment](#november-1927-deployment-and-assistant) and [archive import](eln-openbis.md#november-2527-openbis-microscopy-demo-and-assistant) records retain their historical scope.
 - **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
 - **Setup/readiness verification:** 2026-11-18 for schema 5 draft heads and 8890 UI-only evidence; November17 records 15 Tigu provider families, repaired CPU CP2K2026.2 and seven Daint image checks. The previous glibc blocker is resolved for that selected personal build. Full fresh-instance and shared Spack deployment qualification is not claimed; earlier evidence remains dated below.
 - **ORCA acceptance verification:** native/GUI evidence through 2026-11-10; PR heads, CI, installed component hashes and runtime rechecked November 11. See the current handoff below; older ORCA implementation/merge gates are historical.
@@ -23,6 +23,67 @@
 - **QE review verification:** 2026-10-12 for merged QE #1598 and companion verifiers, XSpec v0.4.1, deferred UI issues and core #7419 draft state. Local QE tests apply to `babda77`, not the later merged head; no deployment or live process repair was performed by this memory update.
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 - **Upload/retrieval verification:** 2026-10-12 for aiida-core #7726/#7730/#7731/#7732 heads, draft/review state, CI and the Fiza/Edan discussion on #7729; October 11 branch-update and CI-investigation evidence is recorded below. Implementation and local test evidence retain their original scope and limits.
+
+## December 2: catalog delivery and November release baseline
+
+The handoff to the GUI campaign was completed. The November 28 draft and
+queued-message state is superseded by the [merged skill catalog](https://github.com/nanotech-empa/aiida-aiidalab-dev/pull/78),
+[assistant integration](https://github.com/nanotech-empa/aiidalab-ai-assistant/pull/21),
+[ORCA review adapter](https://github.com/nanotech-empa/aiidalab-orca/pull/86) and
+[shared openBIS selector](https://github.com/nanotech-empa/aiidalab-openbis/pull/170).
+The assistant 0.3.0 starter seed points to catalog commit
+`5d2579f3a3eef0ab6a64940b8c27bbde3655034c`. Home and embedded panels
+offer missing prerequisites, separate new packages from updates, and allow
+multiple skills in one turn. Only the registered tools can act. Installations
+are per assistant user; this Codex session has its own skill directory.
+Release 0.3.0 uses bundled guidance and explicitly configured site guidance
+for general knowledge retrieval; the presence of a private developer checkout
+is not a request to add its memory to embedded users' conversations.
+See the [released user instructions](https://github.com/nanotech-empa/aiidalab-ai-assistant/blob/v0.3.0/README.md#user-skills).
+
+The isolated browser campaign exercised first use, discovery after adding openBIS,
+one changed package, an unchanged repeat check and selecting two skills from
+BandUPpy. The button was observed on seven app pages plus the Home panel.
+A real ChatGPT/Codex turn inspected the selected ORCA result and opened its
+native review. The experiment correction is recorded in [ELN memory](eln-openbis.md#december-2-experiment-selection-and-local-acceptance).
+A second turn compared three simulator-sampled doublet levels to the matching
+classical calculation (maximum absolute difference about 5 × 10⁻¹¹ Ha).
+Other commercial provider tool transports used deterministic tests; the
+campaign does not establish live scientific parity across providers. Receipts:
+`assistant-user-skills-20261128/HANDOFF.md` for the early candidate,
+`experiment-export-20261128/DESKTOP-HANDOFF.md` and `MERGES.json` for the
+subsequent experiment-based review and canonical revisions.
+
+On November 29, 39 PRs were squash-merged in the release operation. All twelve
+GitHub release records were rechecked on December 2. This supersedes the
+draft-only list from November 28. Release references for a fresh installation:
+
+| Component | Published release | Component | Published release |
+| --- | --- | --- | --- |
+| Backend | [2.0.0](https://github.com/nanotech-empa/aiida-nanotech-empa/releases/tag/v2.0.0) | SPM tools | [1.6.1](https://github.com/nanotech-empa/cp2k-spm-tools/releases/tag/v1.6.1) |
+| Assistant | [0.3.0](https://github.com/nanotech-empa/aiidalab-ai-assistant/releases/tag/v0.3.0) | ORCA | [0.1.0](https://github.com/nanotech-empa/aiidalab-orca/releases/tag/v0.1.0) |
+| Surfaces | [2.0.0](https://github.com/nanotech-empa/aiidalab-empa-surfaces/releases/tag/v2.0.0) | Nanoribbons | [2.3.0](https://github.com/nanotech-empa/aiidalab-empa-nanoribbons/releases/tag/v2.3.0) |
+| Setup | [2026.0215](https://github.com/nanotech-empa/aiidalab-empa-setup/releases/tag/v2026.0215) | openBIS | [26.11.0](https://github.com/nanotech-empa/aiidalab-openbis/releases/tag/v26.11.0) |
+| QE postprocess | [0.1.0](https://github.com/nanotech-empa/aiidalab-empa-qe-postprocess/releases/tag/v0.1.0) | PythTB | [0.1.0](https://github.com/nanotech-empa/aiidalab-tb/releases/tag/v0.1.0) |
+| Model Hamiltonians | [0.3.1](https://github.com/nanotech-empa/aiidalab-itensor-spectra/releases/tag/v0.3.1) | Coffee | [26.11.0](https://github.com/nanotech-empa/aiidalab-nanotech-coffee/releases/tag/v26.11.0) |
+
+The November 29 release receipt verified backend and SPM wheel/sdist hashes
+against PyPI. Edge's 26-entry preflight passed (manifest prefix `97bcb4782bae`,
+source `f9d7ee81aaf4`). Twelve launcher cards and 28 links were exercised;
+Setup **Inspect** checked 72 executable paths. Apply was disabled on the shared
+profile. Published sources, an updated running instance and a freshly built
+image are different acceptance levels. The existing scientific matrix remained
+94 PASS, 18 PARTIAL, 12 BLOCKED, one WITHDRAWN. See the private
+`local-platform-test-recipe-20261128/RELEASE-INTEGRATION/RELEASE-RESULTS.md`
+and the [portable installation protocol](https://github.com/nanotech-empa/openbis-local-microscopy/pull/4).
+
+External decisions rechecked December 2: [optional Home](https://github.com/aiidalab/aiidalab-home/pull/282)
+and [ELN molecular drawings](https://github.com/aiidalab/aiidalab-eln/pull/96)
+remain open. The [2.9 backport](https://github.com/cpignedoli/aiida-core/pull/1)
+and [main restart change](https://github.com/cpignedoli/aiida-core/pull/2) remain in the fork for human
+review. The restart acceptance used an isolated profile; Edge's default restart
+module matched official AiiDA 2.9.4 in the release check. No release here
+resolves the [upstream QE-PP follow-ups](qe-banduppy-unfolding.md#december-2-qe-postprocessing-and-upstream-review).
 
 ## November 19–27: deployment and assistant
 
@@ -5382,6 +5443,8 @@ These are separate from the backend/PBE0 work.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- 2026-12-02 — [Catalog delivery and November release baseline](#december-2-catalog-delivery-and-november-release-baseline).
 
 - **2026-11-28:** Corrected the scientific-assistant merge state, verified all
   sixteen chat-related PRs, and separated intentional deferrals and unverified

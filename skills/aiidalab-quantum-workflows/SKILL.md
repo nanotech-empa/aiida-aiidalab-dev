@@ -9,6 +9,10 @@ Inspect the active app's installed guide and tools first. For ORCA use `orca.qua
 
 Keep three calculations distinct: direct ORCA CASCI, a classical reference that diagonalizes the full exported active-space Hamiltonian, and a solve restricted to configurations selected by measurement or simulation. Match Hamiltonian, sector, state/root and energy convention (including offsets and units) before reporting a difference. If assignments are unresolved, give the labeled energies separately. Fixed spin projection alone does not prove a spin-pure state.
 
+For a signed singlet–triplet gap, state the sign convention and how total spin was assigned. Record the determinant set (or its digest), sector and shot provenance, including any classical recovery and spin completion. Reproducing energies and small residuals on the same Hamiltonian and determinants checks the eigensolve. To assess convergence of the gap, compare both spin-resolved energies as the selected space changes. For a DMRG reference, distinguish sweep convergence at fixed bond dimension from convergence with bond dimension.
+
+If local monitoring of a hardware acquisition stops, look up the saved provider job identity and result status before suggesting a retry. A completed acquisition may need only result retrieval. Report the measured QPU time separately from queue time, dry-run estimates and classical processing.
+
 Consult only the upstream skills relevant to the question:
 
 | Decision | Qiskit skill |

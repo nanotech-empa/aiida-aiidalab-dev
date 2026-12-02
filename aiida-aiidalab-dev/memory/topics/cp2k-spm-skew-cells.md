@@ -1,13 +1,24 @@
 # CP2K SPM Tools and Skewed Cells
 
 - **Status:** Modern Surfaces/NEB/PDOS/shared cube and Nano original-cube/LDOS corrections merged and scoped actual GUI/native checks completed; scientific and timing limits retained.
-- **Last updated:** 2026-11-27
+- **Last updated:** 2026-12-02
 - **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
 - **Current verification:** 2026-11-04 for the scoped source/PR/release continuation below; numerical and browser evidence retain their own dated source and limits.
 - **October 31 verification:** read-only release/PR/branch inspection and current continuation plan; no new runtime installation, numerical tests or deployment.
 - **October 14 verification:** five SPM feature PRs merged, threshold #36/issue #31 and memory issue #10 still open, latest published SPM v1.6.0, and the corrected aiida-cp2k #230/#231/#234 heads/CI. Numerical validation below retains its October 13 source and limits.
 - **Last verified:** 2026-10-14 for current PR/release/preview state and the gap-parser correction; 2026-10-11/12 for CP2K #230/#231/#232 and the skewed-tools/viewer PR state; mathematical and real-run evidence below retains its original dates.
 - **Related topics:** [platform](aiida-aiidalab-platform.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [spin systems](spin-polarized-systems.md)
+
+## December 2: saved camera and original render
+
+In the [saved-view correction](https://github.com/nanotech-empa/aiidalab-empa-surfaces/pull/371),
+the selected charge-difference volume reopened with its saved camera. The
+full-grid rendering used the original 180³ grid; the 800 × 800 GUI PNG
+matched the native output byte for byte without a new CP2K calculation. The
+fixture distinguishes a real camera edit from display precision on restore.
+The November release published [SPM tools 1.6.1](https://github.com/nanotech-empa/cp2k-spm-tools/releases/tag/v1.6.1)
+and the [Surfaces consumer](https://github.com/nanotech-empa/aiidalab-empa-surfaces/releases/tag/v2.0.0).
+This viewer acceptance did not retest skewed-cell extrapolation.
 
 ## November 24–27: STM/STS microscopy export
 
@@ -618,6 +629,8 @@ acceptance remain open. The prior pending #36/#10/#31 and upstream CP2K release
 claims are superseded, not reasons to recreate PRs.
 
 ## Update History
+
+- 2026-12-02 — [Saved camera and original render](#december-2-saved-camera-and-original-render).
 
 - **2026-11-27:** Recorded STM/STS map, sampling and periodic export semantics.
 

@@ -65,6 +65,8 @@ For routine app use, select the companion skills for AiiDA process/results, AiiD
 - **STRICT — Close the Git lifecycle after merge.** Once a PR is merged or closed and its content is verified on the target branch, inspect every linked worktree for uncommitted or unique changes, preserve anything still needed, then remove the obsolete worktree and delete its local and remote branch. Never assume GitHub removed local state; audit with `git worktree list`, `git branch -vv`, and the authoritative PR state. See `references/github-prs.md`.
 - For reported bugs or proposed features, first analyze the situation and propose a concise action path. Then move toward focused branches, implementation, validation, and draft PRs when the change belongs in version control.
 
+In assistant integration work, distinguish the developer skill installation, the catalog revision in the installed assistant's `skill-seed.json`, and the packages selected in that assistant user's **Skills** panel. Compare each against its own source. Consult the [release handoff](memory/topics/aiida-aiidalab-platform.md#december-2-catalog-delivery-and-november-release-baseline) when an older report describes this feature as a pending PR.
+
 ## Reference Routing
 
 Read only the reference needed for the current task:
