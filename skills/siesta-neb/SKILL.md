@@ -1,9 +1,28 @@
 ---
 name: siesta-neb
-description: Prepare or interpret a native SIESTA/FLOS nudged elastic band in AiiDAlab, including walltime restarts, force convergence and forward/reverse sampled barrier stability.
+description: Prepare or interpret native SIESTA/FLOS NEB paths in AiiDAlab, distinguish their controls from CP2K, and assess walltime recovery, forces and barrier stability.
 ---
 
-Choose the SIESTA app and workflow `neb`. The replica editor comes from Empa Surfaces. SIESTA and FLOS evaluate the path. Load the initial endpoint in the main viewer for shared electronic settings, spin and constraints. Preserve site order, kinds, cell, periodic boundaries and fixed positions across replicas. Cartesian interpolation follows the supplied coordinates. Inspect periodic crossings and possible collisions. Zero interpolated images per interval submits the explicit path when intermediate replicas are supplied.
+## Identify the engine
+
+SIESTA and CP2K in Surfaces share an editor and the workflow name `neb`. Check the requested engine, the active app and any source process. If ambiguous, ask which engine to use. For CP2K use the Surfaces guide and its current controls. For a comparison explain both without changing the draft. For SIESTA use its app ID from `list_apps` with `open_app` workflow `neb`. If already on that page, read `app_get_state` directly.
+
+## Prepare a SIESTA draft
+
+Use the latest revision for each `app_update_draft`, `app_select_atoms` or `app_prepare_action`. Use only the fields and actions returned on this page. Read the resulting state after each change.
+
+1. Set `neb_initial_pk` and `neb_final_pk` to stored StructureData PKs. For new structures, guide the user to click **From viewer** on the appropriate row to store each one. An import alone does not fill the row. Use `insert_after_initial` or the displayed intermediate insert actions for extra structures and fill the new PK fields in path order.
+2. Set `neb_interpolated_images` per interval. With A supplied structures and M interpolated per interval, the total is `1 + (A - 1) * (M + 1)`. Seven total needs M = 5 for two endpoints, M = 2 for three supplied structures or M = 0 for seven explicit structures. Require at least one internal image. Check `context.siesta_neb.planned_images` when available. Verify site order, kinds, cell, periodic boundaries and Cartesian interpolation for collisions or periodic crossings.
+3. Use `show_initial_replica` to load the first endpoint for the shared electronic settings, even for an unconstrained path. Check `context.siesta_neb.initial_in_viewer` when available. For fixed atoms select one-based sites, use `fix_selected` and check `context.fixed_sites_one_based`. Their coordinates must coincide in every supplied replica. Recheck selections after changing structures.
+4. Choose protocol before code and resources. Use the displayed spring and force tolerance fields in eV/Å² and eV/Å. `neb_barrier_tol_ev` is text, empty by default. Check the visible settings with the user. Submission is through **Submit SIESTA NEB**.
+
+## Explain SIESTA limits
+
+- Both endpoints stay fixed. If needed, offer separate SIESTA relaxations with consistent settings and constraints, then use their final structures. Automatic endpoint optimization, frame alignment and rotation removal are CP2K form options. For isolated molecules prepare the same orientation and center before interpolation. Avoid reflecting or permuting atoms during alignment. The camera controls only change the view.
+- FLOS evaluates images sequentially. MPI ranks cooperate on each image. Do not divide resources into replica groups or set CP2K `NPROC_REP`. Check the executable before assuming OpenMP support. The tested ARM64 localhost SIESTA 5.4.2 build reports MPI only. Start a small NH₃ test with one MPI rank and one thread.
+- SIESTA recovery uses its own checkpoints. The Surfaces fields `neb.restart_from`, `neb.replica_count` and `neb.replicas_per_group`, and the tool `review_neb_continuation`, apply to CP2K. Never switch engine to satisfy a missing option without the user's choice.
+
+## Interpret a SIESTA result
 
 For a result, open `neb_results` with the NEB WorkChain UUID. From History follow **Open selected SIESTA result**. Read the viewer's `app_get_state` for the displayed UUID, path, iteration, directional barriers (eV), maximum internal-image force (eV/Å) and stopping criterion. Inspect current process state separately if the page has been open during a running calculation. A highest-energy endpoint warrants particular care when interpreting a sampled activation barrier.
 
