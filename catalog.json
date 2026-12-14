@@ -58,6 +58,33 @@
       "optional_skills": ["simulate-fermionic-systems","select-sqd-eigensolver","select-error-mitigation","migrate-qiskit-ibm-runtime","managed-workflows-quickstart"]
     },
     {
+      "id": "siesta-workbench",
+      "title": "Set up SIESTA calculations and recover relaxations",
+      "source": "empa",
+      "path": "skills/siesta-workbench",
+      "recommend_when": [["siesta.workbench"]],
+      "requires_skills": ["aiida-process-results","aiidalab-app-workflows"],
+      "families": ["AiiDA","AiiDAlab"]
+    },
+    {
+      "id": "siesta-analysis",
+      "title": "Reuse SIESTA results for PDOS, fat bands and STM",
+      "source": "empa",
+      "path": "skills/siesta-analysis",
+      "recommend_when": [["siesta.analysis"]],
+      "requires_skills": ["aiida-process-results","aiidalab-app-workflows"],
+      "families": ["AiiDA","AiiDAlab"]
+    },
+    {
+      "id": "siesta-neb",
+      "title": "Prepare and interpret native SIESTA NEB paths",
+      "source": "empa",
+      "path": "skills/siesta-neb",
+      "recommend_when": [["siesta.neb"]],
+      "requires_skills": ["aiida-process-results","aiidalab-app-workflows"],
+      "families": ["AiiDA","AiiDAlab"]
+    },
+    {
       "id": "simulate-fermionic-systems",
       "title": "Simulate fermions and construct circuits",
       "source": "qiskit",

@@ -1,6 +1,6 @@
 # Skill catalog for the AiiDAlab assistant
 
-`catalog.json` is the installable inventory for the embedded assistant. Its five EMPA packages contain operating guidance; the five Qiskit entries point to complete packages in the upstream repository. Developer procedures, private living memory and support history have separate audiences and are outside this inventory. Package installation and per-request skill selection are independent.
+`catalog.json` is the installable inventory for the embedded assistant. The EMPA packages contain operating guidance. The Qiskit entries point to complete packages in the upstream repository. Developer procedures, private living memory and support history have separate audiences and are outside this inventory. Package installation and per-request skill selection are independent.
 
 ## Discover and install
 
@@ -13,6 +13,7 @@ Each entry has a stable `id`, display title, searchable families, package direct
 | `aiidalab.apps`, `aiida.inspect` | Installed app inventory/navigation; profile-backed process inspection |
 | `openbis.records` | Configured integration for record lookup or a native records page |
 | `openbis.import-aiida`, `openbis.export-aiida` | Native archive import or stored-result export route, respectively |
+| `siesta.workbench`, `siesta.analysis`, `siesta.neb` | SIESTA app manifest advertising calculation setup, electronic continuations and native NEB respectively |
 | `quantum.app-energy` | Installed app guide/page for a quantum-energy workflow, e.g. ORCA's quantum-energy guide |
 | `quantum.fermions`, `quantum.sqd` | A declared fermionic workflow or sampled-subspace solver |
 | `quantum.mitigation`, `quantum.runtime-code`, `quantum.managed-workflows` | Specific mitigation, Runtime programming or IBM Managed Workflows capability or user interest |
