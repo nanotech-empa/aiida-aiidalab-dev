@@ -18,11 +18,15 @@ Use the latest revision for each `app_update_draft`, `app_select_atoms` or `app_
 
 ## Explain SIESTA limits
 
-- Both endpoints stay fixed. If needed, offer separate SIESTA relaxations with consistent settings and constraints, then use their final structures. Automatic endpoint optimization, frame alignment and rotation removal are CP2K form options. For isolated molecules prepare the same orientation and center before interpolation. Avoid reflecting or permuting atoms during alignment. The camera controls only change the view.
+- The NEB itself holds both endpoints fixed. Check whether each structure is already relaxed with the selected SIESTA settings. When the form offers `neb_relax_endpoints`, set it to true if the user requests both relaxations first. Explain that submission runs two extra fixed-cell CG relaxations in sequence with the NEB electronic settings, fixed atoms and force tolerance. Once both pass, the app interpolates through any supplied intermediate structures and starts NEB automatically. With the option off, use the supplied endpoints directly. If the field is absent, offer separate consistent relaxations. The CP2K field `neb.optimize_endpoints` belongs to Surfaces.
+- For isolated molecules prepare the same orientation and center before interpolation. SIESTA does not automatically remove rigid motion. Avoid reflecting or permuting atoms during alignment. The camera controls only change the view.
+- When available, `neb_optimizer` selects `cg` (default), `fire` or `lbfgs` for the moving replicas. With FIRE warn that FLOS 0.2.2 can hold atom 1 in place in an image where all atomic NEB forces are nonzero. `neb_climbing_after` controls the ordinary steps before climbing becomes eligible. Keep these options separate from endpoint relaxation.
 - FLOS evaluates images sequentially. MPI ranks cooperate on each image. Do not divide resources into replica groups or set CP2K `NPROC_REP`. Check the executable before assuming OpenMP support. The tested ARM64 localhost SIESTA 5.4.2 build reports MPI only. Start a small NH₃ test with one MPI rank and one thread.
 - SIESTA recovery uses its own checkpoints. The Surfaces fields `neb.restart_from`, `neb.replica_count` and `neb.replicas_per_group`, and the tool `review_neb_continuation`, apply to CP2K. Never switch engine to satisfy a missing option without the user's choice.
 
 ## Interpret a SIESTA result
+
+For `siesta_app.neb`, inspect `endpoint_relaxations` for the two original PKs, relaxation processes and verified structure PKs. A paused preparation child needs inspection before a native NEB can start. Distinguish the parent from its `siesta.neb_recovery` child and report which one paused.
 
 For a result, open `neb_results` with the NEB WorkChain UUID. From History follow **Open selected SIESTA result**. Read the viewer's `app_get_state` for the displayed UUID, path, iteration, directional barriers (eV), maximum internal-image force (eV/Å) and stopping criterion. Inspect current process state separately if the page has been open during a running calculation. A highest-energy endpoint warrants particular care when interpreting a sampled activation barrier.
 
