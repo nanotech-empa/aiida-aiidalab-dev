@@ -1,7 +1,7 @@
 # AiiDA/AiiDAlab Platform and Repositories
 
 - **Status:** The accepted Edge suite retains its dated evidence and limitations. Native PythTB/openBIS, Setup/catalog and the late-November assistant changes are merged. Open review, deployment alignment and fresh-instance qualification are recorded separately.
-- **Last updated:** 2026-12-02
+- **Last updated:** 2026-12-24
 - **Assistant-chat publication verification:** November28 GitHub readback and fetched default branches confirm all sixteen associated PRs merged. This corrects the former scientific-assistant draft state; no runtime or scientific acceptance was repeated.
 - **Latest handoff:** [December 2 catalog and release baseline](#december-2-catalog-delivery-and-november-release-baseline). Earlier [deployment](#november-1927-deployment-and-assistant) and [archive import](eln-openbis.md#november-2527-openbis-microscopy-demo-and-assistant) records retain their historical scope.
 - **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
@@ -23,6 +23,41 @@
 - **QE review verification:** 2026-10-12 for merged QE #1598 and companion verifiers, XSpec v0.4.1, deferred UI issues and core #7419 draft state. Local QE tests apply to `babda77`, not the later merged head; no deployment or live process repair was performed by this memory update.
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 - **Upload/retrieval verification:** 2026-10-12 for aiida-core #7726/#7730/#7731/#7732 heads, draft/review state, CI and the Fiza/Edan discussion on #7729; October 11 branch-update and CI-investigation evidence is recorded below. Implementation and local test evidence retain their original scope and limits.
+
+## December 24 A2 execution and app handoff
+
+**Last verified 2026-12-24** from the research workspace, the AiiDA ledger
+and retrieved results. Read the [scientific handoff](spin-polarized-systems.md#december-24-a2-spin-and-dyson-benchmarks)
+before changing the solver, spin sector or orbital reference. The local
+`A2_LIVE_MEMORY.md` indexes the receipts. These are research prototypes.
+The established app routes and the December 2 catalog record remain separate.
+
+- Keep explicit AiiDA codes for the native integral export, circuit
+  preparation, simulator, physical sampler and classical solver.
+  Use the actual executable and parser for each role. Preserve provider
+  job identity across interruptions, distinguish provider queue state from
+  local process state, and resume retrieval before considering a resubmission.
+  Confirm the intended entitlement, backend, calibration, physical layout,
+  dry run and user-approved time margin before any hardware use.
+- On Daint the validated Fulqrum route kept Hamiltonian operations on
+  GPUs and used grouped MPI exchanges through host memory. Check
+  Hermiticity, linearity, normalization, residuals and total spin.
+  Distinguish diagnostics printed by a long step from a scheduler timeout.
+  A successful batch exit alone did not guarantee valid multiroot output.
+- VibeMaquis was promising for single roots in this comparison. The
+  24-root startup problem involved the initial local dimension and
+  Davidson restart space. A separate experimental build passed small
+  checks. Verify it against Block2 for the actual charge sector before
+  scaling. Euler CPU setup and qualification records are local inputs
+  to a future setup review. Check allocation limits independently of
+  cluster inventory.
+- When integrating the research path, show the active orbital identities,
+  reference charge, filters, budgets, spin completion and any omitted
+  weight before launch. The results view should distinguish measured
+  counts from signed CI coefficients and display energies, spin and
+  uncertainties alongside the selected basis size. Keep the classical
+  path accessible. This handoff changes no installed scientific worker,
+  application, skill catalog release or resource allocation.
 
 ## December 2: catalog delivery and November release baseline
 
@@ -5443,6 +5478,8 @@ These are separate from the backend/PBE0 work.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- 2026-12-24 — [A2 execution and app handoff](#december-24-a2-execution-and-app-handoff) with solver qualification limits.
 
 - 2026-12-02 — [Catalog delivery and November release baseline](#december-2-catalog-delivery-and-november-release-baseline).
 

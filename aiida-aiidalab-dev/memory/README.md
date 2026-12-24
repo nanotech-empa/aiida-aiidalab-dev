@@ -43,6 +43,15 @@ Categories are navigation aids, not ownership boundaries. A session may update
 several topics. Put the detailed fact in its primary topic and add concise
 cross-links from related topics.
 
+## December 24 A2 project handoff
+
+For A2, start with the [scientific decisions and experiments](topics/spin-polarized-systems.md#december-24-a2-spin-and-dyson-benchmarks)
+and [execution and app handoff](topics/aiida-aiidalab-platform.md#december-24-a2-execution-and-app-handoff).
+The project workspace holds a private `A2_LIVE_MEMORY.md` with the numerical
+tables and pointers to the archived runs. Check that record before repeating
+an experiment. The December 2 provisional triplet and pending large-space
+results below are historical snapshots.
+
 ## December 2 cross-chat reconciliation
 
 Start with the [catalog delivery and release baseline](topics/aiida-aiidalab-platform.md#december-2-catalog-delivery-and-november-release-baseline), [ELN export destination](topics/eln-openbis.md#december-2-experiment-selection-and-local-acceptance) and [A2 fixed-space validation](topics/spin-polarized-systems.md#december-2-neutral-a2-phoenix-sampling-and-the-fixed-space-check). The application integration requested in the skill-design chat shipped in assistant 0.3.0. The five external packages still come from the pinned Qiskit repository. Developer memory, local Codex skills and the per-user embedded assistant store have distinct update paths.
