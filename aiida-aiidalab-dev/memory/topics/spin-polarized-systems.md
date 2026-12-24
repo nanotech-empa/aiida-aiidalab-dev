@@ -1,7 +1,7 @@
 # Spin-Polarized Systems
 
 - **Status:** Accepted modern spin/optical/DMRG routes preserved; integrated mode candidate actualGUI passed with explicit external release and standard mass-table followup.
-- **Last updated:** 2026-12-02
+- **Last updated:** 2026-12-24
 - **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
 - **ORCA continuation:** November 7–10 CASSCF/SA, GUI spin checks and noncontiguous QRO/restricted qualification; Git/runtime status rechecked November 11. The older prototype's missing-CASSCF statement is superseded below.
 - **CP2K XPS verification:** 2026-11-11 for neutral-doublet/removal-channel bookkeeping, numbered-kind guesses and one accepted beta half-hole CoPc C1s state. Other molecular states and SOC/multiplet physics are not validated by that pilot.
@@ -16,6 +16,96 @@ Quantum spin-chain calculations implemented with Julia/ITensor are a distinct
 many-body topic rather than an extension of the electronic-structure spin
 channels indexed here. Their physics, checkpointing, and Daint orchestration
 are recorded in [ITensor spin chains](itensor-spin-chains.md).
+
+## December 24 A2 spin and Dyson benchmarks
+
+**Verified 2026-12-24** against the campaign receipts, completed AiiDA
+outputs and a fresh audit of the five nested diagonalizations. Start with
+`A2_LIVE_MEMORY.md` at the root of the private quantum-orbitals research
+workspace. It links the local numerical records, including the proposal
+evidence and negative results. This entry updates the [December 2 snapshot](#december-2-neutral-a2-phoenix-sampling-and-the-fixed-space-check).
+The [platform handoff](aiida-aiidalab-platform.md#december-24-a2-execution-and-app-handoff)
+covers execution, validation and the future app.
+
+### Which calculation is being compared
+
+- The neutral fixed-orbital CAS(32,32) retains the original fourteen active
+  orbitals. The neutral spin sectors share one ORCA integral export and
+  orbital order. Different occupation counts restrict the same Hamiltonian.
+  Changing the initial charge for the second spectrum changes the orbital
+  reference. Preserve the complete orbital map, phases, integrals and core
+  constant for each panel. AVAS remains a reviewed option for future work.
+- At zero spin projection, identify singlet and triplet roots by total spin.
+  Equal alpha and beta counts allow both. Unit projection excludes the
+  singlet and can contain higher spin. Separately selected spaces may yield
+  different approximations to the same multiplet. Exchange of alpha and
+  beta flips the projection. To reuse the other sector's spatial occupations,
+  regenerate every legal spin assignment in the target sector and solve
+  again. Never transfer amplitudes between spin sectors by relabeling bits.
+- The independent Block2 triplet completed. Its earlier provisional sweep
+  is superseded. Use the Block2 singlet at bond dimension 2048 as the
+  common energy zero. Quote energies in meV and compute triplet minus
+  singlet before rounding. Sweep stability, convergence with bond
+  dimension and agreement between solvers are separate checks. The
+  VibeMaquis and Block2 triplet gaps still differ at the same nominal
+  bond dimension. Exa-DMRG showed direction dependence in the triplet
+  endpoint. Resolve root identity, orbital ordering, initialization,
+  spin conventions and comparable variational energies before assigning
+  a physical gap. The fixed-space solver agreement below remains valid.
+- The Dyson target is the two panels of the original reference spectrum.
+  In the neutral panel combine singlet and triplet **intensities** with
+  equal initial multiplet populations. Include the doublet channel from
+  each and the quartet from the triplet, in both charge directions.
+  The anion starts from its doublet and reaches singlets and triplets.
+  Keep 24 final roots per sector. Truncating the reference poles to 20
+  changes the spectrum. Reproducing the original small-space peaks
+  validates the analysis convention only. The larger space still needs
+  final states, signed transition amplitudes, spin factors and norm checks.
+  Orbital maps alone do not establish Kondo screening.
+
+### What was tried and what to test next
+
+1. Separate hardware sampling, electron-number recovery, determinant
+   selection, spin completion and diagonalization. Keep the raw outcomes.
+   Record the policy and size at each step. A fixed determinant budget
+   can hide the effect of more sampling. The two billion-scale recovery
+   attempts named in the December 2 entry ended without usable spectra.
+   Check solver output before scaling further.
+2. Long, compressed and redesigned SqDRIFT families are distinct. Shorter
+   circuits, more valid shots and more distinct configurations each
+   measure different things. Keep the two-qubit count and both depth
+   metrics separate. Record the circuit family, randomizations, shots
+   per circuit and total shots for each spin projection.
+3. One, two and eight starting determinants were already tested. Adding
+   selected hardware configurations to a basis extracted from the singlet
+   MPS alone can favor one spin. A separate paired comparison uses both
+   MPS supports, with and without the selected hardware contribution.
+   Verify the results of this pair before repeating it.
+4. The latest neutral test started from recovered, spin-completed Phoenix
+   configurations. Generate single and double substitutions from the
+   largest CI coefficients in both spin roots. Rank new spatial occupations
+   by the maximum absolute Hamiltonian coupling times the source coefficient.
+   Restore all spin partners. Reoptimize the CI coefficients in each nested
+   space, then repeat from previously unexpanded sources using updated
+   coefficients. All five solves passed inclusion, spin, residual and
+   variational checks. No DMRG coefficients entered this selection and
+   no new hardware was used. This supersedes the restricted four-vector
+   estimate. The remaining energy error is significant.
+5. Equal-shot resampling of archived data favored more distinct circuits
+   over deeper sampling of the same circuits for finding new relevant
+   occupations. This does not establish an energy gain or equal device
+   time. Compare classical expansion, the existing recipe and circuits
+   aimed at still-missing occupations on the simulator. Give the classical
+   branch the same references. Match the size of spin-complete spaces,
+   count exclusive contributions and measure energy by spin. Keep DMRG
+   for evaluation. Validate on independent seeds before deciding on
+   further hardware. A2 is a development case.
+
+**Evidence.** The AiiDA execution `85ff5378-7b7b-4f0b-8bd4-b237a8bfd1c8`
+and its audited series identify the nested experiment. The local record
+distinguishes the mixed DMRG bases from this Phoenix-derived sequence.
+The scientific results remain research data. No conclusion about full-CAS
+convergence, a resolved physical splitting or quantum advantage follows.
 
 ## December 2: neutral A2, Phoenix sampling and the fixed-space check
 
@@ -541,6 +631,8 @@ check includes doublets and quartets and matches the full reference within
 These tests do not certify an incomplete projected space as full-CAS converged.
 
 ## Update History
+
+- 2026-12-24 — [A2 spin and Dyson benchmarks](#december-24-a2-spin-and-dyson-benchmarks) and the controls for the next sampling test.
 
 - 2026-12-02 — [Neutral A2, Phoenix sampling and the fixed-space check](#december-2-neutral-a2-phoenix-sampling-and-the-fixed-space-check).
 
