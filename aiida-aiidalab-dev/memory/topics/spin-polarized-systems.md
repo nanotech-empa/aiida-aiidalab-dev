@@ -17,6 +17,33 @@ many-body topic rather than an extension of the electronic-structure spin
 channels indexed here. Their physics, checkpointing, and Daint orchestration
 are recorded in [ITensor spin chains](itensor-spin-chains.md).
 
+## December 24 SIESTA starting moments and projections
+
+**Verified 2026-12-24** against the [workbench tests](https://github.com/nanotech-empa/aiidalab-empa-siesta/blob/f0ea76b92e26958f9ea3e04ca9e59d5945f22b65/tests/test_runtime.py)
+and [native reference files](https://github.com/nanotech-empa/aiidalab-empa-siesta/blob/f0ea76b92e26958f9ea3e04ca9e59d5945f22b65/tests/fixtures/pdos/README.md).
+See the [platform handoff](aiida-aiidalab-platform.md#december-24-siesta-workbench-and-recovery)
+for source revisions, recovery and reuse of the final electronic state.
+
+For collinear **Spin Polarized** calculations, assign signed moments in μB
+to one-based unit-cell sites. With explicit assignments the other sites start
+at zero. **Use SIESTA defaults** removes the block. The form also omits it
+when spin is off. A structure change invalidates prior assignments. Reload
+the initial NEB replica before setting site values. The same electronic
+settings apply to both optional endpoint relaxations and the band.
+
+The AiiDA dictionary key is `%block DMInitSpin` because attribute keys cannot
+contain dots. SIESTA accepts this spelling of `DM.InitSpin`. The FDF regression
+checks opposite moments on two sites and removal of one assignment. These
+are initial guesses. Check the converged spin populations separately.
+
+The December controls compared unpolarized and collinear HSX projections
+against SIESTA 5.4.2 for the same Hamiltonian. With sisl 0.20 the PDOS
+agreed within 5 × 10⁻¹⁰ states/eV per orbital across 52 orbitals and 351
+energies. Spin-resolved band energies and site weights matched the native
+`fat` files at their printed precision (0.0001 eV and 0.00001 respectively).
+These controls cover the projection implementation. Noncollinear and
+spin-orbit cases require separate validation.
+
 ## December 24 A2 spin and Dyson benchmarks
 
 **Verified 2026-12-24** against the campaign receipts, completed AiiDA
@@ -631,6 +658,8 @@ check includes doublets and quartets and matches the full reference within
 These tests do not certify an incomplete projected space as full-CAS converged.
 
 ## Update History
+
+- 2026-12-24 — Added [SIESTA site initialization and spin-resolved reference checks](#december-24-siesta-starting-moments-and-projections).
 
 - 2026-12-24 — [A2 spin and Dyson benchmarks](#december-24-a2-spin-and-dyson-benchmarks) and the controls for the next sampling test.
 

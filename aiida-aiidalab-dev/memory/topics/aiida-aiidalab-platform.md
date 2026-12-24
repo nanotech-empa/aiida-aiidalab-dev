@@ -3,7 +3,7 @@
 - **Status:** The accepted Edge suite retains its dated evidence and limitations. Native PythTB/openBIS, Setup/catalog and the late-November assistant changes are merged. Open review, deployment alignment and fresh-instance qualification are recorded separately.
 - **Last updated:** 2026-12-24
 - **Assistant-chat publication verification:** November28 GitHub readback and fetched default branches confirm all sixteen associated PRs merged. This corrects the former scientific-assistant draft state; no runtime or scientific acceptance was repeated.
-- **Latest handoff:** [December 2 catalog and release baseline](#december-2-catalog-delivery-and-november-release-baseline). Earlier [deployment](#november-1927-deployment-and-assistant) and [archive import](eln-openbis.md#november-2527-openbis-microscopy-demo-and-assistant) records retain their historical scope.
+- **December handoffs:** [SIESTA and native NEB](#december-24-siesta-workbench-and-recovery), [A2 execution](#december-24-a2-execution-and-app-handoff) and [catalog and release baseline](#december-2-catalog-delivery-and-november-release-baseline). Earlier [deployment](#november-1927-deployment-and-assistant) and [archive import](eln-openbis.md#november-2527-openbis-microscopy-demo-and-assistant) records retain their historical scope.
 - **Campaign verification:** 2026-11-14 for the current source/PR/release inventory and recorded November11–14 acceptance. Historical native/GUI evidence keeps its own source fingerprint; this memory update runs no scientific acceptance.
 - **Setup/readiness verification:** 2026-11-18 for schema 5 draft heads and 8890 UI-only evidence; November17 records 15 Tigu provider families, repaired CPU CP2K2026.2 and seven Daint image checks. The previous glibc blocker is resolved for that selected personal build. Full fresh-instance and shared Spack deployment qualification is not claimed; earlier evidence remains dated below.
 - **ORCA acceptance verification:** native/GUI evidence through 2026-11-10; PR heads, CI, installed component hashes and runtime rechecked November 11. See the current handoff below; older ORCA implementation/merge gates are historical.
@@ -23,6 +23,223 @@
 - **QE review verification:** 2026-10-12 for merged QE #1598 and companion verifiers, XSpec v0.4.1, deferred UI issues and core #7419 draft state. Local QE tests apply to `babda77`, not the later merged head; no deployment or live process repair was performed by this memory update.
 - **Related topics:** [ELN/openBIS](eln-openbis.md), [QE unfolding](qe-banduppy-unfolding.md), [CP2K unfolding](cp2k-unfolding-sparse-overlap.md), [CP2K SPM](cp2k-spm-skew-cells.md), [spin systems](spin-polarized-systems.md), [ITensor spin chains](itensor-spin-chains.md)
 - **Upload/retrieval verification:** 2026-10-12 for aiida-core #7726/#7730/#7731/#7732 heads, draft/review state, CI and the Fiza/Edan discussion on #7729; October 11 branch-update and CI-investigation evidence is recorded below. Implementation and local test evidence retain their original scope and limits.
+
+## December 24 SIESTA workbench and recovery
+
+**Verified 2026-12-24** against GitHub, the ARM64 installation, the December
+test reports and the December 22 AiiDA outputs. The December 14–15 merges
+supersede the development branch instructions. Use the paired revisions
+below when reproducing the NEB work.
+
+| Component | Merged changes | Revision checked locally |
+| --- | --- | --- |
+| Workbench on `main` | [Port and analysis](https://github.com/nanotech-empa/aiidalab-empa-siesta/pull/1), [endpoint preparation and NEB controls](https://github.com/nanotech-empa/aiidalab-empa-siesta/pull/3) | `f0ea76b92e26958f9ea3e04ca9e59d5945f22b65` |
+| EMPA plugin on `develop` | [Compatibility and recovery](https://github.com/nanotech-empa/aiida_siesta_plugin/pull/1), [FLOS driver and climbing checks](https://github.com/nanotech-empa/aiida_siesta_plugin/pull/2) | `0d9e99be1c25c1d6ef910784b59a2a58d34e0902` |
+| Bootstrap on `main` | [Optional SIESTA selection](https://github.com/nanotech-empa/aiidalab-empa-setup/pull/32) | `a5c04f819a90f432e17f0cf3fc155ea70846bc55` |
+| Runtime catalog on `main` | [Shared MPI and Spack overlay](https://github.com/nanotech-empa/aiidalab-alps-files/pull/21) | `60b21387829a0af4b54a2c3cf83b654d8c29a751` |
+
+Masoumeh Alihosseini's December 10 workbench superseded the preliminary
+prototype. The port followed her launcher and retained the builders,
+pseudopotentials, FDF preview and result views. The app pins the EMPA fork
+of `aiida-siesta`, preserving upstream modules, entry points and attribution.
+For sisl 0.20 read `orb.zeta`, retain the historical `"Z"` metadata key and
+keep the reader's spherical orbital. Reconstructing it shortened the Si 3s
+cutoff from 3.156554 to 3.090100 Å. Tests checked 98 orbitals from six ION
+files for identical quantum labels, occupations, radial samples and cutoffs.
+The upstream [DM input](https://github.com/siesta-project/aiida_siesta_plugin/pull/131)
+and [parser exit code](https://github.com/siesta-project/aiida_siesta_plugin/pull/132)
+changes merged separately. Review the remaining fork changes with the
+upstream maintainers before replacing the pin.
+
+### Installation and qualification
+
+- The [Setup example](https://github.com/nanotech-empa/aiidalab-empa-setup/blob/a5c04f819a90f432e17f0cf3fc155ea70846bc55/docs/siesta-development.md)
+  uses the first merge. For endpoint preparation use
+  `--with-siesta f0ea76b92e26958f9ea3e04ca9e59d5945f22b65` with the EMPA
+  installer. This full SHA selects the app, which pins its own plugin.
+  The installer manages the whole app set. Review its dry run first.
+  Setup's Localhost selection handles the executable and Code separately.
+- The registered `siesta-5.4.2-native@localhost` uses `siesta.siesta`.
+  The [runtime recipes](https://github.com/nanotech-empa/aiidalab-alps-files/blob/60b21387829a0af4b54a2c3cf83b654d8c29a751/docs/siesta-installation.md)
+  reuse a compatible, fingerprinted CP2K/QE OpenMPI 5.0.11 provider or
+  install a shared prefix. Existing Codes keep their providers. ORCA's
+  OpenMPI 4.1.8 stays separate. ARM64 silicon PSF and PSML controls agreed
+  at one and two ranks within 10⁻⁷ eV and 10⁻⁷ eV/Å per pair.
+- **Open** — Native Intel/AMD execution and shared Tigu acceptance remain
+  unverified. The [wider Tigu deployment](https://github.com/nanotech-empa/aiidalab-alps-files/pull/20)
+  was still a draft. Add SIESTA before concretizing the shared Spack
+  environment. Regenerate `tigu_stack_source_id` from the combined sources
+  with `source_bundle()` in `scripts/apply-tigu-stack.py`. Confirm the
+  build, module, shared prefix and PSF/PSML checks with the administrator
+  before registering a shared Code.
+- The December 15 tests used AiiDAlab 26.6.0 below the declared 26.9.0
+  minimum. **Superseded locally** — on December 24 the instance had
+  AiiDAlab 26.10.0, Python 3.12.11, AiiDA 2.9.4, widgets-base 3.0.1,
+  ipywidgets 8.1.8 and sisl 0.20.0. `pip check` passed. The earlier smoke
+  tests alone did not qualify a fresh installation. The December 15 source
+  preflight passed with manifest `5c0f047593cf` and source fingerprint
+  `149ff5920c05` (prefixes). These identify the earlier deployment only.
+- The form exposes Grimme D3. The installed ARM64 executable contains
+  the SIESTA 5.4.2 build guard `Need to compile with DFTD3 support`
+  (`Src/read_options.F90`). The silicon check succeeded with dispersion
+  off. A D3-enabled build and a separate regression are still needed.
+
+### Relaxations and deferred analysis
+
+Fixed atoms moved out of the viewer into **Constraints**. Display copies
+map to original sites. Edits invalidate previous selections. The generated
+`Geometry.Constraints` matched the archive on Si(100). Three fixed atoms
+moved by at most 1.4 × 10⁻⁹ Å while the free atom moved 0.228 Å.
+See [initial moments and spin controls](spin-polarized-systems.md#december-24-siesta-starting-moments-and-projections).
+
+`siesta.recovery` allows five automatic walltime resubmissions across the
+optimization. The sixth timeout pauses for inspection. Each explicit play
+permits one further attempt. An unhandled or excepted child pauses immediately.
+Use the latest complete XV geometry. If the matching DM is absent, look
+back through compatible attempts in the same run and record both sources.
+Without a compatible DM start a fresh SCF. With the second DM deliberately
+withheld after two real timeouts, the third job used XV from attempt two
+and DM from attempt one. Agreement with the uninterrupted slab control
+was within 1.1 × 10⁻⁸ Å and 2.8 × 10⁻⁵ eV/Å.
+
+Start from the final electronic CalcJob in History. Look for archived data,
+linked continuations, active requests and the work directory. Reopen a
+covering PDOS, fat-band path or STM window. Distinguish an unreachable
+computer from missing files. For changed sampling, check geometry and
+species and record the HSX digest. A compatible HSX can supply PDOS.
+Band dispersion needs an unfolded HSX. A Γ-folded file requires a new
+fixed-geometry SCF to obtain one. A missing LDOS window also needs an
+explicit calculation. Explain the cost and DM availability before submission.
+The inherited automatic XC, geometry optimizer choices and surface STM
+interpretation still require scientific review.
+
+### Native SIESTA NEB
+
+Open **SIESTA → NEB**. The app reuses the Surfaces replica editor, atom
+order, cell and periodicity checks, Cartesian interpolation and viewer.
+Check the periodic images, orientation and center before interpolation.
+Fixed sites must coincide in every supplied structure. **Show** on the
+initial replica loads the shared settings. Rendering the viewer while
+hidden had produced a zero-sized canvas. Chromium verified both endpoints
+and reopening after the fix. Edge on macOS remains a separate check.
+
+The band holds both ends fixed. By default it uses the supplied structures.
+**Relax both endpoints with SIESTA before NEB** invokes `siesta_app.neb`
+(`SiestaNEBWorkChain`). It runs two sequential fixed-cell CG relaxations,
+checks the output structures, fixed sites and mobile forces, preserves
+manual intermediates and starts the band automatically when both pass.
+Inspect the relevant child if preparation pauses. The band itself uses
+`siesta.neb_recovery` (`SiestaNEBRecoveryWorkChain`) in both routes.
+
+The tested driver uses Lua-enabled SIESTA 5.4.2 and FLOS 0.2.2 with the
+`middleclass` submodule. Images run sequentially with MPI ranks working
+together on each image. The driver records the optimizer and the number
+of ordinary steps in the Lua input. CG is the default. Five ordinary
+steps make step six the first eligible for climbing. Zero allows climbing
+immediately. A qualifying energy maximum must actually climb before
+success. The iteration counter survives a restart.
+
+- The driver writes a complete evaluated path atomically. Check numeric
+  image order, converged SCFs, full-precision energies and forces against
+  the native output. A 12-image regression catches lexicographic sorting
+  of image 10 before image 2 and rejects incomplete cycles.
+  Restart from that trajectory with fresh SCFs and
+  optimizer state. A missing or inconsistent checkpoint, an unhandled
+  failure or exhaustion of five automatic walltime restarts pauses the run.
+  Inspect the checkpoint before playing a paused process.
+- By default success requires native force convergence. At a confirmed
+  walltime only, a positive barrier tolerance permits a second criterion.
+  Subtract each endpoint energy from the sampled maximum. Both directional
+  ranges over three consecutive verified climbing profiles must fit the
+  tolerance. Count a repeated restart path once and reset the window if
+  fresh SCFs change its energies. A spin-polarized H + H₂ run exercised
+  barrier acceptance above the force threshold. A water-dimer restart
+  reached force convergence with barrier acceptance disabled.
+- A trajectory step here identifies a replica in one path. The barrier
+  history runs over FLOS iterations. Download the path or a replica as
+  extended XYZ without storing new nodes. **Save image in AiiDA** explicitly
+  creates a linked structure and exposes its clickable identifier. This
+  supersedes the proposal to create a node for every replica on completion.
+
+### NH3 inversion with seven images
+
+**December 15 controls.** Use two aligned endpoints and five interpolated
+images. The reference used a 12 Å cubic cell, PBE, DZP, 50 meV energy
+shift, 350 Ry mesh cutoff, Γ sampling, PSML potentials, four MPI ranks,
+five ordinary steps and a 0.040 eV/Å force threshold.
+
+The first CG run used endpoints that had not been relaxed with these
+SIESTA settings. A long plateau near 0.209 eV concealed large forces.
+At step 488, image 2 stretched its N–H bonds to about 1.135 Å, became
+the climbing maximum and raised the sampled barrier to 0.640 eV.
+The best maximum force through step 496 was 0.05267 eV/Å. All mobile
+images first passed together at step 497. Check forces, climbing index
+and geometry before interpreting a spike or a flat barrier trace.
+
+With both endpoints relaxed in SIESTA, the same comparison gave the
+following results. The 600-step stop applied only to these tests.
+
+| Optimizer | Steps | Maximum force (eV/Å) | Forward / reverse barrier (eV) |
+| --- | ---: | ---: | --- |
+| CG | 39 | 0.03610 | 0.220912 / 0.220900 |
+| FIRE | 24 | 0.02560 | 0.220913 / 0.220901 |
+| L-BFGS | 600 | 2.61183 | Stopped without convergence |
+
+The isolated automatic preparation reproduced the manual CG run through
+all 39 steps at file precision. [Native FIRE](https://github.com/siesta-project/flos/blob/756672a6d3437d65cfc094e24e28f390fe50e315/flos/optima/fire.lua#L229-L254)
+checks convergence before zeroing the first atom's force for the move
+when all atomic forces are nonzero. This held nitrogen in each mobile
+image. Keep the warning. No dummy site was introduced. For L-BFGS, 268
+of 600 profiles would have passed a 0.1 eV stability test despite the
+unconverged path. Centering and proper rotations reduced its final path
+length from 17.819 to 1.070 Å in a diagnostic replay. The driver does
+not remove rigid motion. A molecular alignment method needs separate testing.
+
+**December 22 end-to-end run, rechecked December 24.** The December 15
+manual CG benchmark UUID was absent from the active profile. For a retrievable example
+use parent `120ba12b-99b8-4c2a-9981-a2bd27c57f16` and native child
+`80f07cb5-b9b5-43e7-a1e4-fdc1dcac2358`. Both relaxations and the band
+finished successfully on localhost. This CG run used two ranks and
+0.020 eV/Å. At step 42, image 3 was climbing and planar within 10⁻⁵ Å.
+The maximum force was 0.019696 eV/Å. Recomputing both barriers from
+trajectory `74eeacab-35b1-43b9-a6c0-94689edbc159` gave 0.220912 and
+0.220900 eV. Barrier acceptance was disabled. The comparison checks the
+workflow and its output interpretation. It does not estimate DFT accuracy.
+
+### SIESTA and the embedded assistant
+
+[Three catalog skills](https://github.com/nanotech-empa/aiida-aiidalab-dev/pull/82)
+and [endpoint guidance](https://github.com/nanotech-empa/aiida-aiidalab-dev/pull/83)
+merged on December 14–15. On December 24 the installed user copies of
+`siesta-workbench`, `siesta-analysis` and `siesta-neb` matched the source
+files even though the installed assistant's seed omitted SIESTA.
+Check the active user catalog independently of the seed and developer skill.
+
+Both Surfaces and SIESTA declare `neb`. Select the engine explicitly.
+`open_app` returns the destination link. Continue in the target chat,
+read `app_get_state`, use the current revision for each edit and inspect
+the updated form. Verify five interpolations for seven total images,
+`show_initial_replica`, `neb_relax_endpoints` and `neb_climbing_after`.
+CP2K replica groups, alignment and CP2K continuation tools do not apply.
+The native submission button starts the job. Verify its UUID in History.
+
+December 15 checks passed 44 app tests, 130 plugin tests with two skips
+and three catalog tests. The merged app and plugin passed CI. After
+installing the new workflow entry point, the daemon restart timed out
+during shutdown. Checking daemon status first and starting the original
+two workers restored service with all 23 process states, pauses and
+checkpoint digests unchanged. No general restart is needed for memory edits.
+
+**Open assistant observations from December 22.** A request for an
+illustration took 140 seconds and generated two images. The chat stored a
+text response. An illustration is not NEB evidence. Check stoichiometry
+before sharing it. Consider progress feedback and explicit artifact access.
+Separately, both Codex clients returned the requested model first in
+`model/list`. The editable Model field retained the previous selection
+across chat deletion. Browser autocomplete may filter the suggestions.
+A temporary panel accepted the new identifier without sending a prompt.
+Clear the field and refresh the catalog before diagnosing missing access.
+A full selector remains a proposal.
 
 ## December 24 A2 execution and app handoff
 
@@ -5478,6 +5695,8 @@ These are separate from the backend/PBE0 work.
   its declared base and then verify the complete stack.
 
 ## Update History
+
+- 2026-12-24 — Added [SIESTA installation, recovery and analysis](#december-24-siesta-workbench-and-recovery), the [NH₃ comparison](#nh3-inversion-with-seven-images) and [assistant checks](#siesta-and-the-embedded-assistant).
 
 - 2026-12-24 — [A2 execution and app handoff](#december-24-a2-execution-and-app-handoff) with solver qualification limits.
 
