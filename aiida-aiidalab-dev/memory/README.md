@@ -36,12 +36,21 @@ evidence, failed approaches, known limitations, and open follow-ups.
 | [QE and BandUPpy unfolding](topics/qe-banduppy-unfolding.md) | QE supercell band unfolding, BandUPpy, AiiDA workflows, AiiDAlab submission/search/viewer notebooks, and HPC execution |
 | [CP2K unfolding and sparse overlap](topics/cp2k-unfolding-sparse-overlap.md) | Sparse CP2K overlap parsing, localized-basis unfolding, workflow provenance, CLI migration, validation, and production scaling |
 | [CP2K SPM tools and skewed cells](topics/cp2k-spm-skew-cells.md) | STM/STS and orbital post-processing, non-orthogonal cells, FFT extrapolation, visualization geometry, and Daint codes |
-| [Spin-polarized systems](topics/spin-polarized-systems.md) | Cross-cutting spin behavior and validation for QE, BandUPpy, CP2K, SPM tools, and viewers |
+| [Spin-polarized systems](topics/spin-polarized-systems.md) | Cross-cutting spin behavior and validation for SIESTA, QE, BandUPpy, CP2K, SPM tools, and viewers |
 | [ITensor spin chains and model Hamiltonians](topics/itensor-spin-chains.md) | Spin/Hubbard graph input, ED/DMRG validation, CPU scaling, checkpointed spectra, adaptive Daint allocation, and AiiDA provenance |
 
 Categories are navigation aids, not ownership boundaries. A session may update
 several topics. Put the detailed fact in its primary topic and add concise
 cross-links from related topics.
+
+## December 24 SIESTA handoff
+
+Start with the [workbench, installation and recovery](topics/aiida-aiidalab-platform.md#december-24-siesta-workbench-and-recovery),
+[NH₃ inversion checks](topics/aiida-aiidalab-platform.md#nh3-inversion-with-seven-images)
+and [site moments and spin projections](topics/spin-polarized-systems.md#december-24-siesta-starting-moments-and-projections).
+The [assistant handoff](topics/aiida-aiidalab-platform.md#siesta-and-the-embedded-assistant)
+distinguishes a draft from a submitted calculation. The December 22 run
+provides a complete example with both endpoint relaxations.
 
 ## December 24 A2 project handoff
 
@@ -104,6 +113,7 @@ instance's continuation is recorded separately there.
 
 | Work | Repositories | Memory to read |
 | --- | --- | --- |
+| SIESTA, electronic analysis and native NEB | [Workbench](https://github.com/nanotech-empa/aiidalab-empa-siesta), [EMPA plugin fork](https://github.com/nanotech-empa/aiida_siesta_plugin), EMPA Setup and ALPS files | [Revisions and runtime](topics/aiida-aiidalab-platform.md#december-24-siesta-workbench-and-recovery), [NEB and restart](topics/aiida-aiidalab-platform.md#native-siesta-neb), [spin](topics/spin-polarized-systems.md#december-24-siesta-starting-moments-and-projections) |
 | Shared conversational assistant and app integrations | [AiiDAlab AI assistant](https://github.com/nanotech-empa/aiidalab-ai-assistant), each host app's `assistant.json` and app-owned agent/workflow guides | [Platform: shared assistant](topics/aiida-aiidalab-platform.md#shared-ai-assistant-repository-and-openbis-migration-plan-november-13-2026), [ELN/openBIS assistant migration](topics/eln-openbis.md#shared-assistant-migration-audit-november-13-2026) |
 | QE / BandUPpy unfolding | [Empa QE postprocess](https://github.com/nanotech-empa/aiidalab-empa-qe-postprocess), [backend](https://github.com/nanotech-empa/aiida-nanotech-empa), [BandUPpy](https://github.com/band-unfolding/banduppy) | [QE/BandUPpy](topics/qe-banduppy-unfolding.md) |
 | CP2K unfolding and STM/SPM | [SPM](https://github.com/nanotech-empa/cp2k-spm-tools), backend, [Surfaces](https://github.com/nanotech-empa/aiidalab-empa-surfaces) | [Unfolding](topics/cp2k-unfolding-sparse-overlap.md), [SPM/skewed cells](topics/cp2k-spm-skew-cells.md) |
