@@ -4,6 +4,7 @@ The [assistant catalog](catalog.json) lists separately installable packages for 
 
 | EMPA package | Task |
 | --- | --- |
+| [Jupyter notebooks](skills/jupyter-notebooks/SKILL.md) | Create and correct course notebooks; students execute the cells |
 | [AiiDA process results](skills/aiida-process-results/SKILL.md) | Resolve calculation state, stored outputs and provenance |
 | [AiiDAlab app workflows](skills/aiidalab-app-workflows/SKILL.md) | Select the native app, editor, form or viewer |
 | [openBIS records](skills/openbis-records/SKILL.md) | Identify samples, collections and datasets |

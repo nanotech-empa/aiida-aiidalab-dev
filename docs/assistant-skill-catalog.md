@@ -10,6 +10,7 @@ Each entry has a stable `id`, display title, searchable families, package direct
 
 | Capability | Evidence to map in the host |
 | --- | --- |
+| `notebooks.edit` | Workspace discovery and registered notebook read/create/edit file tools; no kernel execution |
 | `aiidalab.apps`, `aiida.inspect` | Installed app inventory/navigation; profile-backed process inspection |
 | `openbis.records` | Configured integration for record lookup or a native records page |
 | `openbis.import-aiida`, `openbis.export-aiida` | Native archive import or stored-result export route, respectively |

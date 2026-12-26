@@ -12,6 +12,15 @@
   },
   "skills": [
     {
+      "id": "jupyter-notebooks",
+      "title": "Create and correct student Jupyter notebooks",
+      "source": "empa",
+      "path": "skills/jupyter-notebooks",
+      "recommend_when": [["notebooks.edit"]],
+      "requires_skills": [],
+      "families": ["AiiDAlab"]
+    },
+    {
       "id": "aiida-process-results",
       "title": "Inspect calculation state, outputs and provenance",
       "source": "empa",
